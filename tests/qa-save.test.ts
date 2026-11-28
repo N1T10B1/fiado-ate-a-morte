@@ -4,6 +4,7 @@
  * do estado recarregado; o fim tem de ser idêntico ao da partida sem recarga.
  */
 import { describe, expect, it } from 'vitest';
+import { RULES_VERSION } from '../src/core/config';
 import { applyAction, createRun, type Action, type RunState } from '../src/core/run';
 import { BACKUP_KEY, loadRun, parse, SAVE_KEY, saveRun, serialize, type KeyValueStore } from '../src/persistence/save';
 
@@ -99,7 +100,7 @@ describe('QA — save danificado', () => {
     ['null', 'null'],
     ['array', '[]'],
     ['string', '"save"'],
-    ['sem schemaVersion', JSON.stringify({ rulesVersion: 'p1-0.1', state: {} })],
+    ['sem schemaVersion', JSON.stringify({ rulesVersion: RULES_VERSION, state: {} })],
     ['schemaVersion 0', JSON.stringify({ schemaVersion: 0 })],
     ['schemaVersion 1.5', JSON.stringify({ schemaVersion: 1.5 })],
     ['schemaVersion "1"', JSON.stringify({ schemaVersion: '1' })],
@@ -141,7 +142,9 @@ describe('QA — save danificado', () => {
 
   it('schema do futuro e regras diferentes → incompatible, com backup', () => {
     const fut = JSON.stringify({ schemaVersion: 2, rulesVersion: 'p9', state: {} });
-    const old = withState(() => undefined).replace('"rulesVersion":"p1-0.1"', '"rulesVersion":"p0-old"');
+    const env = JSON.parse(serialize(good())) as Record<string, unknown>;
+    env['rulesVersion'] = 'p0-old';
+    const old = JSON.stringify(env);
     for (const raw of [fut, old]) {
       const store = memStore();
       store.setItem(SAVE_KEY, raw);
