@@ -9,6 +9,7 @@ Substitui `tasks/THREADS.md` e `tasks/CODEX-001.md` (mantidos como histórico). 
 | P0-02c | 09 | aberta | — | docs/TEST_PLAN.md, tests/fixtures/** | fixtures de entrada/log esperado para candle/skull/feather, fronteiras de maldição, 256/257 eventos, combo 60 ou alternativa |
 | P0-04 | 03 | aberta | — | docs/ART_BIBLE.md | escala, luz, silhuetas, materiais, paleta, critérios da folha de referência; nenhum asset gerado |
 | P0-05 | 04 | aberta | P0-04 (rascunho) | docs/ASSET_MANIFEST.json, docs/ASSET_REQUESTS.md | schema do manifesto e checklist técnico; amostra de 3–5 pedidos em rascunho, status "não enviado" |
+| P0-04b | pesquisa de arte | proposta (PR) | P0-04 (rascunho) | docs/art/DIRECAO_ARTE_UI.md, docs/art/prompts/ | referências pesquisadas, direção da UI e 38 prompts, um por imagem do jogo completo; nada enviado ao ChatGPT |
 | P0-06 | 05 | aberta | — | docs/UX.md | wireframes texto/ASCII ou SVG para 360 px e desktop, estados, fluxo toque/teclado, prévia e log |
 | P0-07a | 06 | aberta | — | docs/AUDIO_BIBLE.md | mapa evento→som usando `EVENT_TYPES` de `src/core/events.ts`, presets ZzFX/Web Audio propostos, mixer e testes |
 | P0-07b | 07 | aberta | — | docs/NARRATIVE.md, src/ui/strings.ts (só chaves novas) | tom, glossário, textos mínimos (tributo, sino, vitória, derrota) em pt-BR com chaves i18n |
