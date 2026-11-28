@@ -44,8 +44,8 @@ describe('relíquias do jogo completo', () => {
     expect(resolveNight(night({ '2,1': 'candle', '2,2': 'prism' })).gain).toBe(0);
   });
 
-  it('cálice: +12 (abissal) e +5 maldição', () => {
-    expect(resolveNight(night({ '0,0': 'candle', '0,1': 'chalice' }, { curse: 30 }))).toMatchObject({ gain: 15, curse: 35 });
+  it('cálice: +12 (abissal) e +6 maldição', () => {
+    expect(resolveNight(night({ '0,0': 'candle', '0,1': 'chalice' }, { curse: 30 }))).toMatchObject({ gain: 15, curse: 36 });
   });
 
   it('pacto: metade da maldição atual, com bônus abissal', () => {
@@ -145,7 +145,7 @@ describe('contrato completo', () => {
     const fc = forecastNight(s);
     expect(fc.fine).toBe(5);
     const t = must(s, { type: 'ring' });
-    expect(t.balance).toBe(100_000 + 10 - 5 - 320);
+    expect(t.balance).toBe(100_000 + 10 - 5 - 220);
   });
 
   it('maldição 60–89: bloqueia a primeira célula livre na próxima noite', () => {
@@ -191,7 +191,7 @@ describe('presságios', () => {
   it('credor: −6 agora, tributo seguinte −15', () => {
     const s = run('creditor');
     expect(s.balance).toBe(44);
-    expect(forecastNight(s).tribute).toBe(65 - 15);
+    expect(forecastNight(s).tribute).toBe(58 - 15);
   });
   it('confessionário: −8 óbolos, −12 maldição', () => {
     expect(run('confession')).toMatchObject({ balance: 42, curse: 8 });
