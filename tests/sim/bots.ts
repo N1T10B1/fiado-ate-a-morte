@@ -47,7 +47,7 @@ function bestBuy(s: RunState): Action | null {
       if (v > (best?.v ?? base)) best = { a, v };
     });
   });
-  return best?.a ?? null;
+  return (best as { a: Action } | null)?.a ?? null;
 }
 
 /** Bot ganancioso com busca local: compra o que mais aumenta o rendimento futuro e rearranja por trocas. */
