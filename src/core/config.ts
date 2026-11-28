@@ -1,4 +1,4 @@
-/** Configuração de balanceamento do protótipo P1. Hipóteses (GDD/D006), revisar com simulação. */
+/** Configuração de balanceamento. Hipóteses (GDD/D006/D032), revisadas com tests/sim (SIM_FULL=N). */
 import { BASE_RELICS, RELIC_IDS, type Rarity, type RelicId } from './relics';
 
 export const RULES_VERSION = 'alpha-0.1';
@@ -66,7 +66,7 @@ export const FULL_CONFIG: RunConfig = {
   finalAudit: true,
   auditFinePerIdle: 5,
   omenChancePct: 50,
-  tributes: [10, 22, 40, 65, 100, 150, 220, 320],
+  tributes: [10, 22, 38, 58, 85, 120, 165, 220],
 };
 
 export const CONTRACTS: Readonly<Record<ContractId, RunConfig>> = { short: DEFAULT_CONFIG, full: FULL_CONFIG };

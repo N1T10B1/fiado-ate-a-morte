@@ -73,7 +73,7 @@ export const RELICS: Readonly<Record<RelicId, RelicDef>> = {
   maw: { id: 'maw', trigger: 'wake', rarity: 'uncommon', price: 8, tags: ['devouring'] },
   urn: { id: 'urn', trigger: 'wake', rarity: 'rare', price: 12, tags: ['devouring'] },
   clock: { id: 'clock', trigger: 'wake', rarity: 'uncommon', price: 9, tags: ['temporal'] },
-  calendar: { id: 'calendar', trigger: 'start', rarity: 'common', price: 4, tags: ['temporal'] },
+  calendar: { id: 'calendar', trigger: 'start', rarity: 'common', price: 5, tags: ['temporal'] },
 };
 
 /** Valores numéricos dos efeitos (fonte única para motor, testes e textos). */
@@ -88,7 +88,7 @@ export const EFFECT = {
   toothPerDestroyed: 3,
   threadCurse: 2,
   chaliceGain: 12,
-  chaliceCurse: 5,
+  chaliceCurse: 6,
   saltCurse: -3,
   rosaryCurse: -8,
   rosaryGain: 4,
