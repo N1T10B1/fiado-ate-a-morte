@@ -7,3 +7,4 @@ export * from './relics';
 export * from './config';
 export * from './resolve';
 export * from './run';
+export * from './omens';

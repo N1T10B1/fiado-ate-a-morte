@@ -1,4 +1,8 @@
 # Changelog
+## v0.4.0 — 2026-11-28
+- Jogo completo alpha com placeholders: contrato completo de 8 noites com 24 relíquias, penalidades da maldição, presságios e Auditoria; contrato curto mantém o P1.
+- Menu, desafio do dia, diário e recordes (perfil separado do save), configurações, inglês, tutorial e áudio sintetizado.
+- Bot de balanceamento (curto 56%, completo 22,7%). Decisões D028–D032 e `docs/FULL_GAME.md`. 156 testes.
 ## v0.3.0 — 2026-11-27
 - P1-002 a P1-005: resolvedor das 12 relíquias, partida completa de 5 noites e UI placeholder jogável com laboratório de combos. 105 testes, build e teste de fumaça no navegador.
 - Combo 60 virou fixture. Simulação de fumaça aleatória/gananciosa. `npm run build:single` para o artefato de playtest. Sandbox HTML provisório removido.

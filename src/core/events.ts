@@ -1,6 +1,6 @@
 /**
  * Log de resolução. O motor produz o log; animação, áudio e UI apenas o reproduzem.
- * Tipos mínimos do Prompt Mestre + ARM_MULTIPLIER e NO_EFFECT, só informativos (D019).
+ * Tipos mínimos do Prompt Mestre + ARM_MULTIPLIER e NO_EFFECT (D019) + ARM_WARD, CURSE_BLOCKED e REACTIVATE (D028).
  */
 import type { InstanceId } from './grid';
 
@@ -14,6 +14,9 @@ export const EVENT_TYPES = [
   'DESTROY',
   'ARM_MULTIPLIER',
   'NO_EFFECT',
+  'ARM_WARD',
+  'CURSE_BLOCKED',
+  'REACTIVATE',
   'END_NIGHT',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -26,7 +29,11 @@ export type NoEffectReason =
   | 'no_prior_gain'
   | 'no_skull'
   | 'no_wake_target'
-  | 'no_sacrifice';
+  | 'no_sacrifice'
+  | 'no_curse'
+  | 'no_destroyed'
+  | 'no_prior_night'
+  | 'no_reactivation_target';
 
 export type NightOutcome = 'complete' | 'curse_defeat' | 'truncated' | 'balance_overflow';
 
@@ -52,6 +59,9 @@ export type GameEvent =
   | (Base<'DESTROY'> & { readonly sourceId: InstanceId; readonly targetId: InstanceId })
   | (Base<'ARM_MULTIPLIER'> & { readonly sourceId: InstanceId })
   | (Base<'NO_EFFECT'> & { readonly sourceId: InstanceId; readonly reason: NoEffectReason })
+  | (Base<'ARM_WARD'> & { readonly sourceId: InstanceId })
+  | (Base<'CURSE_BLOCKED'> & { readonly sourceId: InstanceId; readonly byId: InstanceId; readonly delta: number })
+  | (Base<'REACTIVATE'> & { readonly sourceId: InstanceId; readonly targetId: InstanceId })
   | (Base<'END_NIGHT'> & { readonly night: number; readonly outcome: NightOutcome });
 
 /** Distribui Omit sobre a união (Omit simples colapsaria os campos específicos). */

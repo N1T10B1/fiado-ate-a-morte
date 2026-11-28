@@ -4,7 +4,8 @@
  * fronteira estável: recarregar no meio da animação restaura o pós-noite, sem pagar de novo.
  * Save inválido nunca é apagado: vai para uma chave de backup e o jogador recomeça.
  */
-import { DEFAULT_CONFIG, RULES_VERSION } from '../core/config';
+import { CONTRACTS, DEFAULT_CONFIG, RULES_VERSION } from '../core/config';
+import { isOmenId } from '../core/omens';
 import { isRelicId } from '../core/relics';
 import { isValidRngState } from '../core/rng';
 import type { RunState } from '../core/run';
@@ -107,7 +108,8 @@ const isInt = (v: unknown, min: number, max: number): v is number =>
 export function validateState(v: unknown): string | null {
   if (typeof v !== 'object' || v === null) return 'state';
   const s = v as Record<string, unknown>;
-  const cfg = DEFAULT_CONFIG;
+  if (s['contract'] !== 'short' && s['contract'] !== 'full') return 'contract';
+  const cfg = CONTRACTS[s['contract']];
   if (s['rulesVersion'] !== RULES_VERSION) return 'rules_version';
   if (typeof s['seedText'] !== 'string') return 'seed';
   if (!isValidRngState(s['rng'])) return 'rng';
@@ -116,7 +118,14 @@ export function validateState(v: unknown): string | null {
   if (!isInt(s['curse'], 0, cfg.curseMax)) return 'curse';
   if (!isInt(s['destroyedThisRun'], 0, 10_000)) return 'destroyed';
   if (!isInt(s['rerollCost'], 0, cfg.maxBalance)) return 'reroll';
-  if (!['organize', 'reward', 'won', 'lost'].includes(s['phase'] as string)) return 'phase';
+  if (!['organize', 'reward', 'omen', 'won', 'lost'].includes(s['phase'] as string)) return 'phase';
+  if (!isInt(s['freeRerolls'], 0, 100)) return 'free_rerolls';
+  if (!isInt(s['tributeDiscount'], 0, cfg.maxBalance)) return 'tribute_discount';
+  if (s['omen'] !== null && !isOmenId(s['omen'])) return 'omen';
+  if ((s['phase'] === 'omen') !== (s['omen'] !== null)) return 'omen_phase';
+  const blocked = s['blockedCell'] as Record<string, unknown> | null;
+  if (blocked !== null && (typeof blocked !== 'object' || !isInt(blocked['row'], 0, cfg.gridSize - 1) || !isInt(blocked['col'], 0, cfg.gridSize - 1)))
+    return 'blocked_cell';
   const inst = s['instances'] as Record<string, unknown> | null;
   if (typeof inst !== 'object' || inst === null || Array.isArray(inst)) return 'instances';
   for (const [k, i] of Object.entries(inst)) {
@@ -171,7 +180,8 @@ function validLastNight(v: unknown): boolean {
   if (typeof v !== 'object') return false;
   const n = v as Record<string, unknown>;
   return (
-    isInt(n['night'], 1, DEFAULT_CONFIG.tributes.length) &&
+    isInt(n['night'], 1, CONTRACTS.full.tributes.length) &&
+    isInt(n['fine'], 0, DEFAULT_CONFIG.maxBalance) &&
     Array.isArray(n['events']) &&
     (n['events'] as unknown[]).every((e) => typeof e === 'object' && e !== null && typeof (e as Record<string, unknown>)['type'] === 'string') &&
     isInt(n['gain'], 0, DEFAULT_CONFIG.maxBalance) &&

@@ -53,7 +53,7 @@ describe('save', () => {
     ['JSON inválido', '{nope'],
     ['não objeto', '42'],
     ['sem versão', JSON.stringify({ state: {} })],
-    ['estado sem campos', JSON.stringify({ schemaVersion: 1, rulesVersion: 'p1-0.1', state: {} })],
+    ['estado sem campos', JSON.stringify({ schemaVersion: 1, rulesVersion: 'alpha-0.1', state: {} })],
   ])('corrompido (%s): vai para backup, nunca é perdido', (_, raw) => {
     const st = memStore({ [SAVE_KEY]: raw });
     const r = loadRun(st);
