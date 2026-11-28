@@ -1,4 +1,4 @@
-# Tarefas e threads — v0.3.0
+# Tarefas e threads — v0.4.0
 Substitui `tasks/THREADS.md` e `tasks/CODEX-001.md` (mantidos como histórico). Cada tarefa: dono, dependência, arquivos, aceitação. Estado atual resumido em `docs/STATE.md`.
 
 ## Quadro
@@ -22,6 +22,11 @@ Substitui `tasks/THREADS.md` e `tasks/CODEX-001.md` (mantidos como histórico). 
 | P1-006 | 02 | **feito (PR #6)** | P1-004 | src/persistence/save.ts, tests/save.test.ts, src/ui/app.ts | save versionado em localStorage, validação de invariantes, backup de save danificado/incompatível, reload sem pagar duas vezes |
 | P1-007 | 08 + 09 | parcial | P1-004 | tests/simulation.test.ts, docs/BALANCE.md | fumaça aleatória/gananciosa feita; faltam sinergia/conservadora, milhares de seeds e relatório |
 | P1-008 | 09 + Rafael | aguardando | P1-005/006/007 | docs/PLAYTEST.md | playtest e E2E conforme ambiente |
+| ALPHA-01 | 02 | **feito (PR #6)** | pedido do Rafael 2026-11-28 | src/core/*, tests/full-game.test.ts | 24 relíquias, contratos, penalidades, Auditoria, presságios (D028–D031) |
+| ALPHA-02 | 02 | **feito (PR #6)** | ALPHA-01 | tests/sim/* | bot e relatório de balanceamento (D032) |
+| ALPHA-03 | 02 | **feito (PR #6)** | ALPHA-01 | src/ui/*, src/audio/*, src/persistence/profile.ts, tests/profile.test.ts | menu, presságios, perfil/diário, desafio do dia, configurações, pt/en, tutorial, áudio |
+| ALPHA-04 | Rafael | aguardando | ALPHA-03 | — | jogar o artefato e listar o que lapidar |
+| ART-01 | thread de arte | em andamento (PR #11) | — | public/assets/**, docs/ASSET_* | assets e UI com os IDs combinados |
 
 ## Build de playtest
 `npm run build:single` gera `dist-single/grave-credit.html` (build real, um arquivo). É o que está publicado como artefato para o Rafael. O sandbox HTML anterior foi removido: o jogo agora roda o motor de `src/core`.

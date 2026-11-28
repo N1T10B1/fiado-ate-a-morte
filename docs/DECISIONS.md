@@ -43,3 +43,14 @@ Implementação seguiu as propostas D001–D004/D006/D009 como hipóteses; os po
 | A08 | APROVADA | Anel mantido como está (= D025): destrói o primeiro vizinho ocupado em N/L/S/O, inclusive a vela que o despertou; no P1 sempre tem alvo. Rafael escolheu manter em 2026-11-28. Código não muda. | `tests/resolve.test.ts` ("anel sempre tem alvo") |
 | D026 | HIPÓTESE | Achados C-01…C-06 do QA: log já cobre olho preparado, sem efeito, valor da cópia e resultado da noite; `maxEvents` é parâmetro. Saldo nunca é truncado: se saldo + ganho passar de 1e9, a noite termina com `balance_overflow` e `ring` é recusado sem gravar; venda acima do teto é recusada. Noite truncada também é recusada (`resolution_truncated`), estado fica como antes do sino (QA-Q02). Compra em célula ocupada é recusada (`cell_occupied`). | `tests/qa-fixtures.test.ts`: as 46 fixtures de resolução do QA passam contra `src/core` |
 | D027 | HIPÓTESE | Save: envelope `{schemaVersion: 1, rulesVersion, state}` em localStorage (`grave-credit.run`), gravado após cada ação aceita. Como `ring` já grava o resultado da noite no estado antes da animação, não existe estado intermediário a salvar. Versão de regras diferente não é migrada no P1: o save vai para backup e a partida recomeça com aviso. O laboratório não é salvo. | `tests/save.test.ts` |
+
+## v0.4.0 — 2026-11-28 (jogo completo alpha)
+Pedido do Rafael: jogo completo com placeholders, lapidar depois do playtest. Detalhes em `docs/FULL_GAME.md`.
+
+| ID | Status | Decisão | Evidência |
+|---|---|---|---|
+| D028 | HIPÓTESE | 12 relíquias novas, duas ou três por arquétipo (lanterna, pá, prisma, cálice, pacto, sal, terço, água benta, boca do porão, urna, relógio, calendário), só no contrato completo. Eventos `ARM_WARD`, `CURSE_BLOCKED`, `REACTIVATE`. Relógio permite no máximo 2 ativações por instância por noite. Cálice e pacto recebem o bônus abissal. | `tests/full-game.test.ts` |
+| D029 | HIPÓTESE | No contrato completo, as penalidades adiadas em D017 entram: tormenta bloqueia a primeira célula livre na próxima noite; abismo consome a última relíquia em ordem de leitura. Faixa congelada na abertura; nada na última noite. O contrato curto continua sem penalidades. | `tests/full-game.test.ts` |
+| D030 | HIPÓTESE | Auditoria: na última noite do contrato completo, multa de 5 por relíquia que não ativou, cobrada com o tributo. | `tests/full-game.test.ts` |
+| D031 | HIPÓTESE | Seis presságios entre noites (50% de chance, da noite 2 até a penúltima), sempre recusáveis, sorteados pelo PRNG de gameplay. | `tests/full-game.test.ts` |
+| D032 | HIPÓTESE | Curva do completo 10/22/38/58/85/120/165/220; cálice comum 5 (+12/+6); calendário comum 5 (+2 por noite passada). Bot com 300 seeds: curto 56%, completo 22,7%. Calendário e cálice dominam as bancadas vencedoras: revisar no playtest. | `tests/sim/balance.test.ts` (`SIM_FULL=300`) |

@@ -1,5 +1,5 @@
-# Estado do projeto — v0.3.0
-Data: 2026-11-27 | Fase: P1 jogável em PR (#6), aguardando playtest | Coordenação: thread 00 (Claude)
+# Estado do projeto — v0.4.0
+Data: 2026-11-28 | Fase: jogo completo alpha com placeholders em PR (#6), aguardando playtest do Rafael | Coordenação: thread 00 (Claude)
 
 ## Estado verificável
 - Nome oficial do jogo: **Grave Credit** (D010, decisão do diretor em 2026-11-27). Repositório mantém o nome `fiado-ate-a-morte`.
@@ -14,14 +14,19 @@ Data: 2026-11-27 | Fase: P1 jogável em PR (#6), aguardando playtest | Coordena�
 - **P1-006 feito**: `src/persistence/save.ts` grava a partida após cada ação aceita (fronteira estável), valida invariantes ao carregar e guarda save danificado ou de outra versão em `grave-credit.run.corrupt` antes de recomeçar. Verificado no navegador: recarregar no meio da animação do sino retoma o pós-noite sem pagar duas vezes. 117 testes no total.
 - Não existe ainda: simulação com estratégias de sinergia/conservadora (P1-007), E2E Playwright versionado, áudio, arte. Nenhum asset solicitado.
 
+- **Jogo completo alpha (v0.4.0, 2026-11-28)**, pedido do Rafael: contratos curto (regras do P1) e completo (8 noites, 24 relíquias, penalidades da maldição, presságios, Auditoria), menu, desafio do dia, diário/perfil, configurações (idioma pt/en, volumes, mudo, velocidade, movimento), tutorial de 3 passos e áudio sintetizado. Design em `docs/FULL_GAME.md`, decisões D028–D032 (hipóteses).
+- Evidência (2026-11-28): typecheck ok; **156 testes** passando (+2 de simulação longa opcionais); build ok. Fumaça no Chromium headless: menu, partida completa até a derrota, presságio aceito e reload, configurações em inglês, laboratório e 390 px sem rolagem horizontal, sem erros de console.
+- Balanceamento por bot (300 seeds): curto 56%, completo 22,7%. Risco: calendário e cálice dominam as bancadas vencedoras.
+- Arte e UI final: thread separada (PR #11). A UI já usa os IDs combinados como molduras placeholder.
+
 ## Gates
 - P0-G (contratos D001–D009 e dados): aberto. P1-001 não dependia deles (D012).
 - P1-G: não iniciado.
 
 ## Próxima revisão
-1. Rafael: jogar o artefato de playtest e dizer o que ficou confuso ou sem graça; revisar/mesclar o PR #6.
+1. Rafael: jogar o artefato do jogo completo e dizer o que lapidar; revisar/mesclar o PR #6.
 2. Threads 01/09 conferem a semântica implementada (D001–D004, D019–D021) contra suas propostas; divergência vira decisão, não ajuste silencioso.
-3. Próximo código: P1-007 (simulações de sinergia/conservadora com relatório, com a thread 08) e correções do playtest.
+3. Próximo código: correções do playtest, integrar a arte aprovada da thread de arte (PR #11) e revisar a dominância de calendário/cálice.
 
 ## Handoff incremental
 Após cada integração: ID da tarefa, commit/PR, arquivos, testes, decisões, riscos e próximo ID. Histórico completo no Git e em CHANGELOG.
