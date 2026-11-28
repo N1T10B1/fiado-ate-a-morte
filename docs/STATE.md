@@ -7,6 +7,7 @@ Data: 2026-11-27 | Fase: P0 aberto, P1-001 entregue em PR | Coordenação: threa
 - P0 da v0.1.1 já estava na main (PR #1). Nada foi apagado; `tasks/THREADS.md` e `tasks/CODEX-001.md` foram substituídos por `docs/TASKS.md` e mantidos como histórico.
 - **P1-001 implementado** na branch `claude/project-thread-uw8i40`: Vite 8.4 + TypeScript 5.9 estrito + Vitest 5.1; `src/core/` com grade 5×5, PRNG xorshift32 serializável, fila FIFO persistente e tipos do log. Node 22.23.5, npm 10.9.9.
 - Evidência (2026-11-27): `npm ci` ok; `npm run typecheck` ok (3 configs); `npm test` 4 arquivos / 42 testes passando; `npm run build` ok (JS 3,27 kB). Página de fundação renderizada em Chromium headless a 360 px sem erros nem rolagem horizontal.
+- **Pesquisa de arte e UI (2026-11-28)** em PR: `docs/art/DIRECAO_ARTE_UI.md` (referências, direção da interface, inventário) e `docs/art/prompts/` com 58 prompts prontos para o ChatGPT, um por imagem. Nenhum enviado; aguardam a bíblia (PR #7) e a amostra.
 - Não existe ainda: resolvedor de relíquias, economia, mercado, UI de jogo, saves, áudio, arte. Nenhum asset solicitado.
 
 ## Gates
