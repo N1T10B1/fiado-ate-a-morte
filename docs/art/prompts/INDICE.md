@@ -42,3 +42,23 @@ Um arquivo por imagem, na ordem de geração. Veja a ordem e o fluxo em `../DIRE
 | 36 | `end_defeat_debt` | Ilustração de derrota por dívida | D (telas) | 1024×1024, opaco | [36_end_defeat_debt.md](36_end_defeat_debt.md) |
 | 37 | `bg_shop_desktop_cursed` | Fundo da loja amaldiçoada (computador) | D (telas, P3, opcional) | 1536×1024, opaco | [37_bg_shop_desktop_cursed.md](37_bg_shop_desktop_cursed.md) |
 | 38 | `char_owner_hand` | Mão do proprietário (recompensa) — opcional | D (telas, depende de decisão) | 1536×1024, fundo transparente | [38_char_owner_hand.md](38_char_owner_hand.md) |
+| 39 | `relic_lantern` | Lanterna de cemitério (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [39_relic_lantern.md](39_relic_lantern.md) |
+| 40 | `relic_shovel` | Pá de coveiro (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [40_relic_shovel.md](40_relic_shovel.md) |
+| 41 | `relic_prism` | Prisma de lágrimas (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [41_relic_prism.md](41_relic_prism.md) |
+| 42 | `relic_chalice` | Cálice negro (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [42_relic_chalice.md](42_relic_chalice.md) |
+| 43 | `relic_pact` | Contrato em sangue (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [43_relic_pact.md](43_relic_pact.md) |
+| 44 | `relic_salt` | Sal grosso (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [44_relic_salt.md](44_relic_salt.md) |
+| 45 | `relic_rosary` | Terço de ossos (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [45_relic_rosary.md](45_relic_rosary.md) |
+| 46 | `relic_holywater` | Água benta (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [46_relic_holywater.md](46_relic_holywater.md) |
+| 47 | `relic_maw` | Boca do porão (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [47_relic_maw.md](47_relic_maw.md) |
+| 48 | `relic_urn` | Urna funerária (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [48_relic_urn.md](48_relic_urn.md) |
+| 49 | `relic_clock` | Relógio parado (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [49_relic_clock.md](49_relic_clock.md) |
+| 50 | `relic_calendar` | Calendário rasgado (relíquia) | B2 (relíquias do jogo completo) | 1024×1024, fundo transparente | [50_relic_calendar.md](50_relic_calendar.md) |
+| 51 | `omen_candle_gift` | Presságio: A vela que não apaga | E (presságios e telas) | 1536×1024, opaco | [51_omen_candle_gift.md](51_omen_candle_gift.md) |
+| 52 | `omen_creditor` | Presságio: Credor impaciente | E (presságios e telas) | 1536×1024, opaco | [52_omen_creditor.md](52_omen_creditor.md) |
+| 53 | `omen_confession` | Presságio: Confessionário | E (presságios e telas) | 1536×1024, opaco | [53_omen_confession.md](53_omen_confession.md) |
+| 54 | `omen_bone_auction` | Presságio: Leilão de ossos | E (presságios e telas) | 1536×1024, opaco | [54_omen_bone_auction.md](54_omen_bone_auction.md) |
+| 55 | `omen_rumor` | Presságio: Mercador de rumores | E (presságios e telas) | 1536×1024, opaco | [55_omen_rumor.md](55_omen_rumor.md) |
+| 56 | `omen_hungry_floor` | Presságio: O assoalho tem fome | E (presságios e telas) | 1536×1024, opaco | [56_omen_hungry_floor.md](56_omen_hungry_floor.md) |
+| 57 | `screen_audit` | Tela da Auditoria do Proprietário | E (presságios e telas) | 1536×1024, opaco | [57_screen_audit.md](57_screen_audit.md) |
+| 58 | `screen_contract_select` | Tela de escolha de contrato | E (presságios e telas) | 1536×1024, opaco | [58_screen_contract_select.md](58_screen_contract_select.md) |

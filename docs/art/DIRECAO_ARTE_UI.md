@@ -4,7 +4,7 @@ v0.1 | 2026-11-28 | thread de pesquisa de arte | status: **proposta**, parte de 
 Este documento não troca nenhuma regra da bíblia visual: ele a completa com a pesquisa de referências, a direção da interface e a lista de **todas** as imagens do jogo completo, cada uma com o seu prompt em `docs/art/prompts/` (um arquivo por imagem, prontos para colar no ChatGPT).
 
 ## 1. Resumo
-- **Assets:** 38 imagens no total, em quatro lotes. O lote A é a amostra que já existia (vela, espelho, livro, fundo da loja, sino). Os outros 33 são novos: as 9 relíquias que faltavam, 10 ícones, 7 peças de interface, 4 fundos e 3 ilustrações de fim de partida, e 1 opcional.
+- **Assets:** 58 imagens no total, em seis lotes. O lote A é a amostra que já existia (vela, espelho, livro, fundo da loja, sino). Os outros 53 são novos: as 21 relíquias que faltavam (o jogo completo tem 24, `src/core/relics.ts` no PR #6), 10 ícones, 7 peças de interface, 4 fundos, 3 ilustrações de fim de partida, 6 presságios, 2 telas do jogo completo (auditoria e escolha de contrato) e 1 opcional.
 - **UI:** a interface continua feita em código (HTML/CSS). A arte entra onde um objeto pintado ajuda a leitura: relíquias, sino, etiquetas do mercado, lacre, molduras e fundos. Texto nunca vai dentro de imagem.
 - **Conceito da interface:** *a tela é o balcão e a papelada da loja.* A régua do topo é o cabeçalho do livro-caixa; o mercado é uma fileira de etiquetas de preço com barbante; o livro-caixa é papel antigo; o sino é o único objeto que o jogador "toca".
 
@@ -80,7 +80,11 @@ Ordem de geração. O índice com links está em [`prompts/INDICE.md`](prompts/I
 | **A — amostra** | primeiro; define o padrão | 01 vela, 02 espelho, 03 livro, 04 fundo da loja (computador), 05 sino de invocar |
 | **B — relíquias** | depois da amostra aprovada | 06 crânio, 07 moeda, 08 pena, 09 sino dos mortos, 10 fio, 11 dente, 12 olho, 13 ampulheta, 14 anel |
 | **C — interface** | em paralelo com o B | 15–18 ícones da régua (óbolos, tributo, maldição, noite), 19–24 ícones de família, 25 etiqueta de preço, 26 lacre, 27 moldura 9-slice, 28 textura de madeira, 29 textura de papel, 30 ícone do app, 31 emblema do título |
-| **D — telas** | por último | 32 fundo da loja (celular), 33 fachada do título, 34 vitória, 35 derrota por maldição, 36 derrota por dívida, 37 loja amaldiçoada (P3, opcional), 38 mão do proprietário (opcional, depende de decisão) |
+| **B2 — relíquias do jogo completo** | logo depois do B | 39 lanterna de cemitério, 40 pá de coveiro, 41 prisma de lágrimas, 42 cálice negro, 43 contrato em sangue, 44 sal grosso, 45 terço de ossos, 46 água benta, 47 boca do porão, 48 urna funerária, 49 relógio parado, 50 calendário rasgado |
+| **D — telas** | depois das relíquias | 32 fundo da loja (celular), 33 fachada do título, 34 vitória, 35 derrota por maldição, 36 derrota por dívida, 37 loja amaldiçoada (P3, opcional), 38 mão do proprietário (opcional, depende de decisão) |
+| **E — presságios e telas do jogo completo** | por último | 51–56 presságios entre noites (a vela que não apaga, credor impaciente, confessionário, leilão de ossos, mercador de rumores, o assoalho tem fome), 57 auditoria do proprietário, 58 escolha de contrato |
+
+A numeração segue a ordem em que os itens foram pedidos, não a de geração: gere o B2 logo depois do B. As silhuetas das 24 relíquias foram escolhidas para não se repetirem (por exemplo: a pá fica na diagonal oposta à pena, o cálice tem haste fina e a urna é bojuda, o relógio tem argola e tampa e a moeda não). Os seis ícones de família já cobrem todas as 24.
 
 Ordem dentro do lote A (igual à de `arte/prompts-amostra-chatgpt.md`): a vela sozinha primeiro; quando ela estiver boa, as outras quatro com a vela anexada.
 
