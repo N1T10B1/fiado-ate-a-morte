@@ -62,3 +62,11 @@ Um arquivo por imagem, na ordem de geração. Veja a ordem e o fluxo em `../DIRE
 | 56 | `omen_hungry_floor` | Presságio: O assoalho tem fome | E (presságios e telas) | 1536×1024, opaco | [56_omen_hungry_floor.md](56_omen_hungry_floor.md) |
 | 57 | `screen_audit` | Tela da Auditoria do Proprietário | E (presságios e telas) | 1536×1024, opaco | [57_screen_audit.md](57_screen_audit.md) |
 | 58 | `screen_contract_select` | Tela de escolha de contrato | E (presságios e telas) | 1536×1024, opaco | [58_screen_contract_select.md](58_screen_contract_select.md) |
+| 59 | `ui_mockup_desktop` | Tela da partida no computador (referência) | F (interface completa) | 1536×1024, opaco | [59_ui_mockup_desktop.md](59_ui_mockup_desktop.md) |
+| 60 | `ui_mockup_mobile` | Tela da partida no celular (referência) | F (interface completa) | 1024×1536, opaco | [60_ui_mockup_mobile.md](60_ui_mockup_mobile.md) |
+| 61 | `ui_curse_meter` | Medidor de maldição | F (interface completa) | 1536×1024, fundo transparente | [61_ui_curse_meter.md](61_ui_curse_meter.md) |
+| 62 | `ui_bench_slot` | Casa da bancada | F (interface completa) | 1024×1024, fundo transparente | [62_ui_bench_slot.md](62_ui_bench_slot.md) |
+| 63 | `ui_button_plate` | Placa de botão (9-slice) | F (interface completa) | 1536×1024, fundo transparente | [63_ui_button_plate.md](63_ui_button_plate.md) |
+| 64 | `ui_receipt_dialog` | Recibo (diálogos) | F (interface completa) | 1024×1536, fundo transparente | [64_ui_receipt_dialog.md](64_ui_receipt_dialog.md) |
+| 65 | `ui_market_card` | Ficha do mercado | F (interface completa) | 1536×1024, fundo transparente | [65_ui_market_card.md](65_ui_market_card.md) |
+| 66 | `icon_actions_sheet` | Folha de ícones de ação | F (interface completa) | 1536×1024, fundo transparente | [66_icon_actions_sheet.md](66_icon_actions_sheet.md) |
