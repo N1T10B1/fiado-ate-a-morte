@@ -47,9 +47,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .hint { font-size: .85rem; color: var(--parchment-dim); margin: 0; }
 
 .benchbox { display: grid; gap: 10px; min-width: 0; }
-.bench { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 10px; background: var(--wood); border-radius: 4px; box-shadow: inset 0 0 0 1px #00000055, inset 0 10px 30px #00000066; max-width: 520px; width: 100%; margin: 0 auto; }
+.bench { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 10px; background: linear-gradient(160deg, #26333a, #18222a); /* placeholder de tex_marble_counter (ART_BIBLE v0.2 §8) */ border-radius: 4px; box-shadow: inset 0 0 0 1px #00000055, inset 0 10px 30px #00000066; max-width: 520px; width: 100%; margin: 0 auto; }
 .cell { aspect-ratio: 1; max-width: 100%; border: 1px dashed #ded0b52a; border-radius: 3px; background: #16151c55; position: relative; padding: 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; min-width: 0; transition: background .15s, box-shadow .15s, transform .15s; }
-.cell.filled { border: 1px solid var(--gold); background: var(--wood-hi); }
+.cell.filled { border: 1px solid var(--gold); background: #2e3d45; }
 .cell.sel { box-shadow: 0 0 0 2px var(--candle); }
 .cell.target { box-shadow: 0 0 0 2px var(--spectral) inset; }
 .cell.blocked { background: #a3474722; }
