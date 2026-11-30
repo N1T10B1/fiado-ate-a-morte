@@ -6,7 +6,7 @@
 | Onde aparece | Fundo do livro-caixa, da ficha de detalhe e dos cartões do mercado, escurecida pelo código para manter o contraste do texto. |
 | Tamanho para gerar | 1024×1024, opaco |
 | Arquivo final (eu exporto) | `public/assets/textures/tex_paper.webp` 512 px, repetível |
-| Anexar no ChatGPT | Anexe o fundo aprovado `bg_shop_desktop` e acrescente no fim: "Use a imagem anexada como referência de traço, paleta e luz." |
+| Anexar no ChatGPT | Anexe a imagem aprovada da vela (`relic_candle`) e acrescente no fim: "Use a imagem anexada como referência de luz, traço, hachura e ângulo de câmera." |
 
 Abra uma conversa nova no ChatGPT, cole o bloco abaixo inteiro e mande. Se precisar refazer, peça só a correção na mesma conversa (por exemplo "mesma imagem, mas sem a fumaça").
 

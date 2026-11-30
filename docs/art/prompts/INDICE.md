@@ -31,7 +31,7 @@ Um arquivo por imagem, na ordem de geração. Veja a ordem e o fluxo em `../DIRE
 | 25 | `ui_price_tag` | Etiqueta de preço (mercado) | C (interface) | 1536×1024, fundo transparente | [25_ui_price_tag.md](25_ui_price_tag.md) |
 | 26 | `ui_wax_seal` | Lacre de cera (tributo pago) | C (interface) | 1024×1024, fundo transparente | [26_ui_wax_seal.md](26_ui_wax_seal.md) |
 | 27 | `ui_panel_frame` | Moldura de painel (9-slice) | C (interface) | 1024×1024, fundo transparente | [27_ui_panel_frame.md](27_ui_panel_frame.md) |
-| 28 | `tex_wood_counter` | Textura de madeira do balcão | C (interface) | 1024×1024, opaco | [28_tex_wood_counter.md](28_tex_wood_counter.md) |
+| 28 | `tex_marble_counter` | Textura de mármore do balcão | C (interface) | 1024×1024, opaco | [28_tex_marble_counter.md](28_tex_marble_counter.md) |
 | 29 | `tex_paper` | Textura de papel (livro-caixa e cartões) | C (interface) | 1024×1024, opaco | [29_tex_paper.md](29_tex_paper.md) |
 | 30 | `app_icon` | Ícone do aplicativo (favicon) | C (interface) | 1024×1024, opaco | [30_app_icon.md](30_app_icon.md) |
 | 31 | `ui_emblem_title` | Emblema da tela de título | C (interface) | 1024×1024, fundo transparente | [31_ui_emblem_title.md](31_ui_emblem_title.md) |

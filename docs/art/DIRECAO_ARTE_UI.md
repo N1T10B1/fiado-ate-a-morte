@@ -12,6 +12,8 @@ Este documento não troca nenhuma regra da bíblia visual: ele a completa com a 
 Estudar, não copiar. Nenhuma referência abaixo entra num prompt pelo nome; os prompts descrevem só material, técnica e composição (bíblia, seção 2).
 
 ### 2.1 Cenário: o armazém brasileiro real
+> **Atualização 2026-11-30 (ART_BIBLE v0.2, seção 8):** a pedido do Rafael, os fundos agora mostram o armazém de fiado colado ao muro de um cemitério, com a parede do fundo feita de gavetas funerárias, balcão de mármore e paleta fria própria (só nos fundos). Os prompts 04, 32, 33 e 37 seguem esse cenário. A pesquisa abaixo continua valendo para os objetos do ofício (caderneta, recibos no prego, balança, vidros de bala, barbante); as prateleiras de madeira e o ladrilho saíram dos fundos. Por coerência, a textura da bancada (28) virou mármore na paleta dos fundos, e as ilustrações de fim, presságios e telas (34–36, 51–58) mostram o balcão de mármore, mas continuam na paleta quente das relíquias e anexam relíquias como referência, não o fundo.
+
 Matérias sobre vendas e mercearias antigas que ainda funcionam deram objetos concretos, que entraram nos prompts dos fundos:
 - **Venda de Gaspar Lopes, perto de Alfenas (MG)**, citada como a mais antiga do Brasil em funcionamento: prateleiras abarrotadas em cômodos escuros, **notas e moedas pregadas no teto com taxinha**, sinos à venda, ferro de passar a carvão, lamparina, papel de embrulho, baleiro, garrafa de pinga com rolha e avisos como "fiado só amanhã" escritos no balcão ([Click Petróleo e Gás](https://clickpetroleoegas.com.br/a-venda-mais-antiga-do-brasil-ainda-funcionando-aberta-ha-quase-200-anos-em-minas-sem-reforma-cheia-de-reliquias-btl96/)).
 - **Mercearias de Belém (PA)**: **caderninho de fiado aberto sobre o balcão**, crânio de búfalo usado para brincar com os fregueses, rádio a pilha empoeirado, **filtro de barro**, **baú de peroba** para farinha, charque vendido a retalho ([DOL](https://dol.com.br/especiais/868281/museus-secretos-veja-curiosidades-das-mercearias-de-belem); [DOL, mercearias atravessam o tempo](https://dol.com.br/especiais/868282/mercearias-atravessam-o-tempo-e-contam-a-historia-da-cidade?d=1)).
@@ -42,7 +44,7 @@ Como os prompts lidam com isso:
 | Camada | Feita por | Exemplos |
 |---|---|---|
 | Fundo | imagem (`bg_*`) | loja no computador, loja no celular, fachada no título |
-| Superfícies | textura em baixa opacidade + cor lisa da paleta | madeira da bancada, papel do livro-caixa |
+| Superfícies | textura em baixa opacidade + cor lisa da paleta | mármore da bancada, papel do livro-caixa |
 | Molduras | imagem 9-slice (`ui_panel_frame`) ou borda CSS | painéis do mercado e do livro-caixa, diálogos |
 | Objetos | imagem (`relic_*`, `ui_bell_button`, `ui_price_tag`, `ui_wax_seal`) | relíquias, sino, etiquetas, lacre |
 | Ícones | imagem monocromática recolorida por CSS (`icon_*`) | óbolos, tributo, maldição, noite, famílias |
@@ -79,7 +81,7 @@ Ordem de geração. O índice com links está em [`prompts/INDICE.md`](prompts/I
 |---|---|---|
 | **A — amostra** | primeiro; define o padrão | 01 vela, 02 espelho, 03 livro, 04 fundo da loja (computador), 05 sino de invocar |
 | **B — relíquias** | depois da amostra aprovada | 06 crânio, 07 moeda, 08 pena, 09 sino dos mortos, 10 fio, 11 dente, 12 olho, 13 ampulheta, 14 anel |
-| **C — interface** | em paralelo com o B | 15–18 ícones da régua (óbolos, tributo, maldição, noite), 19–24 ícones de família, 25 etiqueta de preço, 26 lacre, 27 moldura 9-slice, 28 textura de madeira, 29 textura de papel, 30 ícone do app, 31 emblema do título |
+| **C — interface** | em paralelo com o B | 15–18 ícones da régua (óbolos, tributo, maldição, noite), 19–24 ícones de família, 25 etiqueta de preço, 26 lacre, 27 moldura 9-slice, 28 textura de mármore do balcão, 29 textura de papel, 30 ícone do app, 31 emblema do título |
 | **B2 — relíquias do jogo completo** | logo depois do B | 39 lanterna de cemitério, 40 pá de coveiro, 41 prisma de lágrimas, 42 cálice negro, 43 contrato em sangue, 44 sal grosso, 45 terço de ossos, 46 água benta, 47 boca do porão, 48 urna funerária, 49 relógio parado, 50 calendário rasgado |
 | **D — telas** | depois das relíquias | 32 fundo da loja (celular), 33 fachada do título, 34 vitória, 35 derrota por maldição, 36 derrota por dívida, 37 loja amaldiçoada (P3, opcional), 38 mão do proprietário (opcional, depende de decisão) |
 | **E — presságios e telas do jogo completo** | por último | 51–56 presságios entre noites (a vela que não apaga, credor impaciente, confessionário, leilão de ossos, mercador de rumores, o assoalho tem fome), 57 auditoria do proprietário, 58 escolha de contrato |

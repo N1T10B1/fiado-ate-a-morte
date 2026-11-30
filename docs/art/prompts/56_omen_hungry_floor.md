@@ -6,7 +6,7 @@
 | Onde aparece | Painel de presságio entre noites. Título, texto e escolhas são do código, abaixo da imagem. |
 | Tamanho para gerar | 1536×1024, opaco |
 | Arquivo final (eu exporto) | `public/assets/screens/omen_hungry_floor.webp` largura 960 px |
-| Anexar no ChatGPT | Anexe o fundo aprovado `bg_shop_desktop` e acrescente no fim: "Use a imagem anexada como referência de traço, paleta e luz." |
+| Anexar no ChatGPT | Anexe a vela aprovada e mais uma relíquia aprovada (de preferência de forma diferente) e acrescente no fim: "Use as imagens anexadas como referência de luz, traço, hachura, câmera e tamanho no quadro." |
 
 Abra uma conversa nova no ChatGPT, cole o bloco abaixo inteiro e mande. Se precisar refazer, peça só a correção na mesma conversa (por exemplo "mesma imagem, mas sem a fumaça").
 
