@@ -1,5 +1,5 @@
 # Bíblia visual — Grave Credit
-v0.1 (rascunho P0-04) | 2026-11-27 | thread 03 | status: **proposta, aguarda aprovação do Rafael**
+v0.2 (rascunho P0-04) | 2026-11-30 (fundos refeitos; v0.1 em 2026-11-27) | thread 03 | status: **proposta, aguarda aprovação do Rafael**
 
 Base: seção 4 do Prompt Mestre Claude e seção "UX, arte e áudio" do GDD. Este documento não aprova nenhum asset e não gera imagens. Tudo aqui é regra para pedir, avaliar e recusar arte. Onde ele fixa algo que é escolha de identidade, a escolha está marcada como **[decisão do diretor]**.
 
@@ -108,12 +108,42 @@ Consequência para a arte: a relíquia é pintada **em repouso, "apagada"**, sem
 Cores de estado da UI (protótipo): seleção #E5B56B, alvo #85B6A7, bloqueio #A34747. A arte não usa contorno dessas cores, para não parecer estado.
 
 ## 8. Fundos
+v0.2 (2026-11-30, pedido do Rafael): o cenário anterior (loja de antiguidades com prateleiras de madeira, tudo em marrom e luz de vela) ficou parecido demais com outro projeto e pouco ligado ao tema. Os fundos ganham **cenário e paleta próprios**. As relíquias, o sino e os ícones já gerados **não mudam**: continuam na paleta da seção 3.
+
+### 8.1 Cenário: o armazém encostado no cemitério
+O armazém de fiado foi aberto colado ao muro de um cemitério antigo, e a parede do fundo da loja **é o próprio muro de gavetas funerárias** (columbário de cal), reaproveitado como gaveteiro de mercadorias. É a imagem do jogo: comércio dos vivos montado em cima da dívida dos mortos.
+- **Parede do fundo:** fileiras de gavetas funerárias de pedra caiada, algumas abertas com mercadoria comum (latas, vidros de bala, rolos de barbante), outras fechadas com lacre e uma nota de fiado presa por prego. Cal descascando, manchas de umidade, sem nomes nem datas legíveis.
+- **Balcão:** tampo de **mármore cinza-escuro gasto**, como uma lápide deitada, sobre base de madeira. É a zona da bancada: liso, calmo, sem objetos no meio.
+- **Guichê:** à direita, uma grade de latão de cobrança (guichê de penhor) com uma fresta por onde se paga o tributo. Fica na faixa do mercado, escura e sem detalhe forte.
+- **Objetos do ofício, nas laterais:** caderneta de fiado presa por corrente, recibos espetados num prego, balança de pratos, pilha de papel de embrulho. Poucos e pequenos.
+- **Porta:** à esquerda, porta de ferro entreaberta para a alameda do cemitério à noite, com luar frio no chão molhado. A vela fica fora do quadro, também à esquerda.
+- **Clima:** silêncio, umidade, a sensação de estar do lado de dentro do muro. Estranho, não assustador. Nada de caveiras, cruzes grandes ou lápides com nomes.
+
+### 8.2 Paleta dos fundos
+Fria (petróleo, ardósia, cal azulada), para separar o cenário das relíquias quentes (latão, cera, ouro, couro). Usada **só em fundos**; não entra em relíquias, ícones nem UI.
+
+| HEX | Nome | Papel |
+|---|---|---|
+| #0D1317 | noite de muro | sombra mais funda, cantos, fresta do guichê |
+| #18222A | ardósia | massa principal das sombras |
+| #26333A | pedra molhada | mármore do balcão, gavetas na sombra |
+| #3B4A50 | verdete azulado | pedra em meia-luz, grade de latão oxidada |
+| #5F6E72 | cal na meia-luz | gavetas iluminadas de lado |
+| #9AA4A6 | cal ao luar | ponto mais claro do fundo (luar na porta e no chão molhado) |
+| #B07A45 | respingo de vela | luz quente na borda esquerda, ≤ 10% da área |
+| #5A3434 | lacre apagado | lacres das gavetas, ≤ 3% da área |
+
+Regras:
+- Sem violeta #8063A6 e sem verde espectral #85B6A7 nos fundos normais: essas cores continuam significando sobrenatural nas relíquias e na UI. Os tons frios do fundo têm matiz azulado (≈ 190–200°), longe do verde espectral (≈ 162°).
+- Contraste: a zona da bancada fica entre #0D1317 e #26333A. Ali, o latão (#B49A65) passa de 4,5:1 e a cera/pergaminho de 8:1, então as relíquias saltam sem contorno extra.
+- A luz das relíquias continua vindo da esquerda e do alto: no fundo, a vela está fora do quadro à esquerda (respingo quente) e o luar entra pela porta, também à esquerda.
+- Mesma técnica da seção 2 (pintura 2D com acabamento de gravura); linha do fundo em #0D1317, mais fina que a das relíquias.
+
+### 8.3 Composição
 - Composição-alvo: desktop 16:9 (1920×1080) e celular 9:16 (1080×1920). O gerador não garante esse tamanho: gerar no maior formato próximo, recortar e registrar dimensões reais no manifesto.
-- Cena: interior da loja à noite, visto de trás do balcão. Prateleiras, frascos, balança, caderneta, recibos no prego, porta de vidro com rua escura e chuva fina.
-- **Zona da bancada:** o terço central (desktop) ou a metade superior-central (celular) é madeira de balcão com pouco detalhe e baixo contraste, porque a UI desenha a grade ali. Nenhum objeto importante sob a área da grade, do mercado ou do placar.
-- Contraste total do fundo mais baixo que o das relíquias: valores do fundo entre #16151C e ~#7A6A55, exceto a chama da vela, se aparecer.
-- Sem moldura de UI, sem painéis, sem texto, sem placas legíveis, sem personagem principal em quadro. A entidade nunca aparece inteira; no máximo uma mão ou sombra, e só em fundos futuros.
-- Evolução com a maldição (P2/P3, fora da amostra): variantes do mesmo enquadramento, com a loja mais torta, úmida e escura. Mesma câmera para permitir transição.
+- **Zona da bancada:** o terço central (desktop) ou a faixa de 12% a 60% da altura (celular) é o mármore do balcão, liso e escuro, porque a UI desenha a grade ali. Nenhum objeto importante sob a área da grade, do mercado ou do placar.
+- Sem moldura de UI, sem painéis, sem texto, sem placas legíveis, sem personagem em quadro. A entidade nunca aparece inteira; no máximo uma mão ou sombra, e só em fundos futuros.
+- Evolução com a maldição (P3, opcional): mesmo enquadramento, com gavetas que se abriram sozinhas, umidade escorrendo, lacres rompidos e violeta só nas sombras mais fundas (≤ 10%).
 
 ## 9. Peças de UI
 - A interface é feita em código (HTML/CSS) com a paleta. Arte de UI só onde um objeto pintado ajuda a leitura: o **sino de invocar** é a primeira e principal.
@@ -149,7 +179,7 @@ Critérios para a folha ser aprovada pelo Rafael:
 - a mesma luz (esquerda-alto) em todos os assets, sem exceção;
 - mesma espessura e cor de linha e mesma densidade de hachura a 256 px;
 - todas as silhuetas distintas a 32 px;
-- em cinza, cada relíquia se destaca da madeira da bancada;
+- em cinza, cada relíquia se destaca do mármore escuro do balcão do fundo e da madeira da bancada da UI;
 - nenhuma cor sobrenatural fora de função;
 - o fundo não compete com a grade nem com o placar;
 - nada da lista de proibições.
