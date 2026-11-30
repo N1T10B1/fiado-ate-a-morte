@@ -1,0 +1,796 @@
+{
+  "versao": 1,
+  "atualizado": "2026-11-30",
+  "nota": "Originais ficam na pasta do projeto (arte/recebidas), fora do Git, identificados por sha256. Conferência em arte/recebidas/2026-11-30/CONFERENCIA.md.",
+  "assets": [
+    {
+      "id": "relic_candle",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/relic_candle.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "065353d5211552abd3fa46cc51d0a4f9a4a8193bc264eebfcb326aa248157a99"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_candle_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 10480
+        },
+        {
+          "caminho": "src/assets/relics/relic_candle_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4488
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "relic_mirror",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/relic_mirror.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "fcb613e1ad85f71493948d14b0e7ea0acd8070ce084f0c44f37a7f8b338fa567"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_mirror_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 8876
+        },
+        {
+          "caminho": "src/assets/relics/relic_mirror_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 3730
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "relic_book",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/relic_book.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "3478d5a07ae42c3eead711c5307fac55a927b40cbfb962ae1aa65b553f89e39f"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_book_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 16346
+        },
+        {
+          "caminho": "src/assets/relics/relic_book_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5784
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "bg_shop_desktop",
+      "status": "aprovado",
+      "finalidade": "fundo da partida (computador e, até haver bg_shop_mobile, celular)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/bg_shop_desktop.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "ca3b21cb3b6d61dbfad30451d838c7d88fb64431fe2d0ccce4f6d6fdfb81c930"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/backgrounds/bg_shop_desktop.webp",
+          "dimensoes": [
+            1920,
+            1080
+          ],
+          "bytes": 170914
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recorte 16:9 central e ampliação de 1,25×"
+    },
+    {
+      "id": "tex_marble_counter",
+      "status": "aprovado",
+      "finalidade": "textura repetida",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/tex_marble_counter_tileavel.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "6e93cbf04efbff20918f0325e09ddaa186237fb65b87d05f0c458526cb7fb301"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/tex_marble_counter.webp",
+          "dimensoes": [
+            512,
+            512
+          ],
+          "bytes": 3802
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "versão emendável feita pela thread 03"
+    },
+    {
+      "id": "tex_paper",
+      "status": "aprovado",
+      "finalidade": "textura repetida",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/tex_paper.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "aeefd2890df36e2582871f260814baab7a593f16a2a261c0794518c34eda32e6"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/tex_paper.webp",
+          "dimensoes": [
+            512,
+            512
+          ],
+          "bytes": 17342
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_bell_button",
+      "status": "aprovado",
+      "finalidade": "botão Tocar o sino",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_bell_button.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "28f308d58a1e1615f90a58ef54c896ca4ac57b1f040202f383dbc2a1c9881b7e"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_bell_button.webp",
+          "dimensoes": [
+            256,
+            288
+          ],
+          "bytes": 25156
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_bench_slot",
+      "status": "aprovado",
+      "finalidade": "casa da bancada",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_bench_slot.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "e4cf1ab30b4747a82f739ce2ee242c6aad817072dc79e9f9573be1f82d1cb2ca"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_bench_slot.webp",
+          "dimensoes": [
+            256,
+            254
+          ],
+          "bytes": 8270
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_panel_frame",
+      "status": "aprovado",
+      "finalidade": "moldura 9-slice dos painéis",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_panel_frame.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "bdd582d505daf38c2da6e1e1344c7396c03129f073eba386cf7889e4abc04e45"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_panel_frame.webp",
+          "dimensoes": [
+            512,
+            511
+          ],
+          "bytes": 39486
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_button_plate",
+      "status": "aprovado",
+      "finalidade": "placa 9-slice dos botões",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_button_plate.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "fed92b18b29cf91331363b7b28253142480762563988843d82052740e5b84fdd"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_button_plate.webp",
+          "dimensoes": [
+            512,
+            150
+          ],
+          "bytes": 18740
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_price_tag",
+      "status": "aprovado",
+      "finalidade": "etiqueta de preço no mercado",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_price_tag.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "75bdc32d82dfc3d8c48d3d92aa39e230c1f117d05aca9d313b4904886cdc1f15"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_price_tag.webp",
+          "dimensoes": [
+            256,
+            102
+          ],
+          "bytes": 6304
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_wax_seal",
+      "status": "aprovado",
+      "finalidade": "lacre no aviso de tributo pago",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_wax_seal.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "311dfa859b8b3e2e21d6c84a2fcf9f3d8ab3f1e2544d17ba96a0fb28b935f510"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_wax_seal.webp",
+          "dimensoes": [
+            192,
+            199
+          ],
+          "bytes": 13012
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_emblem_title",
+      "status": "aprovado",
+      "finalidade": "emblema da tela de título",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_emblem_title.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "f203e7d47542a3d62f6358afe98e27f9f8ba095a4cdf0fad41df5e829362d6ee"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_emblem_title.webp",
+          "dimensoes": [
+            640,
+            527
+          ],
+          "bytes": 85886
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_receipt_dialog",
+      "status": "aprovado",
+      "finalidade": "fundo dos diálogos (recibo)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_receipt_dialog.png",
+        "dimensoes": [
+          1024,
+          1536
+        ],
+        "sha256": "275a8ae836b84a3fc3d971ac3c63673ee98897d5639c7f9a377785ccf4489fb0"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_receipt_dialog.webp",
+          "dimensoes": [
+            512,
+            760
+          ],
+          "bytes": 62018
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_curse_meter",
+      "status": "aprovado",
+      "finalidade": "moldura do medidor de maldição",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_curse_meter.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "e4a2ffe86cddf64044d7aef4d6f798c726b59aaac4f808159da8f21668f270b3"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_curse_meter.webp",
+          "dimensoes": [
+            768,
+            93
+          ],
+          "bytes": 26830
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "ui_market_card",
+      "status": "aprovado, não integrado",
+      "finalidade": "ficha do mercado",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/ui_market_card.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "20d38283114afe22cf1112065baeb65bee30737130162916a8bdb9a62f01e75e"
+      },
+      "exportacoes": [],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "o cartão é alto demais para a linha de oferta atual; fica para o redesenho do mercado"
+    },
+    {
+      "id": "icon_obol",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_obol.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "ee0eb9f0af1b549d5abb1a871fa89f68a61ab385bdaec04bbb298c37c4a51b27"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_obol.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 9904
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_tribute",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_tribute.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "b65b774dfd822b8ad3fc5c4867d985ecd7f61213fe2ab1e3f9d046525f7b44a7"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_tribute.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 9022
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_curse",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_curse.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "241c07dec0bf44542da1b39889be3c0788c24e8c5bdb2b2bb46d70a72da4037b"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_curse.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4784
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_night",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_night.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "de2038a6610d289f32082fe625cc6d6eb77a064c90e2c1fbd6d629a9a718636c"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_night.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5292
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_family_necromancia",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_family_necromancia.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "33e890bcae834374bfbc53fd8ff2918790cd44f52fc6cb916ddd586a3f3a367e"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_family_necromancia.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4462
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_family_reflexao",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_family_reflexao.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "61f22986f02bd7b85d4b5ac474f954c1a9cfac913f80df525a595e08952546c1"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_family_reflexao.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5062
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_family_abismo",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_family_abismo.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "7e8c2b779a34d4b620adedcfdfb020f295ffb5cdc6d15ffb88e2cde35c8aff5f"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_family_abismo.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4364
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_family_purificacao",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_family_purificacao.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "9e4f3757bc02b95d21550f31ffaf8a4a92906c4f4f5c50f816b597bd35946e4d"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_family_purificacao.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4836
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_family_devoracao",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_family_devoracao.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "b28c62932f3eb10c58f7da0c1e4338eade092f54efceb4d7a0ed68b521059add"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_family_devoracao.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4650
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_family_temporal",
+      "status": "aprovado",
+      "finalidade": "ícone em máscara, cor pelo CSS",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_family_temporal.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "95a5064ec25688e2690e23a893e4c76993d4e2eca900dd20eece7c6eb96dc926"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_family_temporal.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 8456
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_actions_sheet",
+      "status": "aprovado",
+      "finalidade": "seis ícones de ação recortados da folha",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/icon_actions_sheet.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "ff3cfa6029ade9c915c2df0b3295acb6040934bbe6e6d4cb32cadc2b975313af"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_undo.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 6534
+        },
+        {
+          "caminho": "src/assets/icons/icon_sell.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 9014
+        },
+        {
+          "caminho": "src/assets/icons/icon_reroll.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 8666
+        },
+        {
+          "caminho": "src/assets/icons/icon_speed.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 6348
+        },
+        {
+          "caminho": "src/assets/icons/icon_settings.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 9304
+        },
+        {
+          "caminho": "src/assets/icons/icon_help.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 6732
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "app_icon",
+      "status": "aprovado",
+      "finalidade": "favicon e ícone de atalho",
+      "original": {
+        "arquivo": "arte/recebidas/2026-11-30/app_icon.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "595bcf27e5c86f3b77656ad8862364cc007f844c245da8cb0e837c656c63641a"
+      },
+      "exportacoes": [
+        {
+          "caminho": "public/favicon.png",
+          "dimensoes": [
+            32,
+            32
+          ]
+        },
+        {
+          "caminho": "public/apple-touch-icon.png",
+          "dimensoes": [
+            180,
+            180
+          ]
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    }
+  ]
+}

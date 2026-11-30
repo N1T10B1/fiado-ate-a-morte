@@ -1,5 +1,5 @@
 # Fila de pedidos de arte (ChatGPT Images) — v0.2.1
-Status: **nenhum pedido enviado**. Cinco rascunhos da amostra abaixo (seção "Rascunhos da amostra"), escritos a partir de `docs/ART_BIBLE.md` v0.1, que ainda aguarda aprovação. O protótipo P1 roda com placeholders. Pedidos só depois do gate P1 (partida completa jogável) e de uma ART_BIBLE aprovada. Primeiro lote: amostra pequena, uma relíquia por família visual, um fundo e uma peça de UI. Nunca encomendar em massa.
+Status (2026-11-30): **amostra gerada, aprovada e integrada**; ver `docs/ASSET_MANIFEST.json` (28 assets) e `arte/recebidas/2026-11-30/CONFERENCIA.md` na pasta do projeto. Histórico: Cinco rascunhos da amostra abaixo (seção "Rascunhos da amostra"), escritos a partir de `docs/ART_BIBLE.md` v0.1, que ainda aguarda aprovação. O protótipo P1 roda com placeholders. Pedidos só depois do gate P1 (partida completa jogável) e de uma ART_BIBLE aprovada. Primeiro lote: amostra pequena, uma relíquia por família visual, um fundo e uma peça de UI. Nunca encomendar em massa.
 
 ## Fluxo
 1. Thread 04 redige o pedido abaixo com base na ART_BIBLE; status `rascunho`.
@@ -26,11 +26,11 @@ Fallback provisório:
 ## Fila
 | Ordem | ASSET ID | Milestone | Família | Status |
 |---|---|---|---|---|
-| 1 | relic_candle | P2 amostra | necromancia | rascunho (não enviado) |
-| 2 | relic_mirror | P2 amostra | reflexão | rascunho (não enviado) |
-| 3 | relic_book | P2 amostra | abismo | rascunho (não enviado) |
-| 4 | bg_shop_desktop | P2 amostra | fundo 1920×1080 | rascunho (não enviado) |
-| 5 | ui_bell_button | P2 amostra | UI | rascunho (não enviado) |
+| 1 | relic_candle | P2 amostra | necromancia | aprovado e integrado (2026-11-30) |
+| 2 | relic_mirror | P2 amostra | reflexão | aprovado e integrado (2026-11-30) |
+| 3 | relic_book | P2 amostra | abismo | aprovado e integrado (2026-11-30) |
+| 4 | bg_shop_desktop | P2 amostra | fundo 1920×1080 | aprovado e integrado (2026-11-30) |
+| 5 | ui_bell_button | P2 amostra | UI | aprovado e integrado (2026-11-30) |
 
 Convenções: snake_case; relíquias com fonte quadrada 1024 px e exportação 128/256 px em `public/assets/relics/`; fundos em `public/assets/backgrounds/`; nenhum texto dentro das imagens.
 
