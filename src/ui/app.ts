@@ -45,6 +45,7 @@ import {
 } from '../persistence/profile';
 import { clearRun, loadRun, saveRun, type KeyValueStore } from '../persistence/save';
 import { noEffectText, omenText, rarityText, relicText, setLang, t, type StringKey } from './strings';
+import { curseMeterFill, relicGlyph } from './art';
 
 function browserStore(): KeyValueStore | null {
   try {
@@ -194,7 +195,7 @@ export function mountApp(root: HTMLElement): void {
   const tabMenu = el('button', 'tab');
   const tabRun = el('button', 'tab');
   const tabLab = el('button', 'tab');
-  const gear = el('button', 'tab', '⚙');
+  const gear = el('button', 'tab ico-only ico-settings');
   gear.setAttribute('aria-label', 'settings');
   for (const b of [tabMenu, tabRun, tabLab]) b.setAttribute('role', 'tab');
   tabs.append(tabMenu, tabRun, tabLab, gear);
@@ -218,6 +219,10 @@ export function mountApp(root: HTMLElement): void {
   const fill = el('i');
   bar.append(fill);
   lCurse.d.insertBefore(bar, lCurse.extra);
+  lNight.key.classList.add('ico', 'ico-night');
+  lBal.key.classList.add('ico', 'ico-obol');
+  lTrib.key.classList.add('ico', 'ico-tribute');
+  lCurse.key.classList.add('ico', 'ico-curse');
   ledger.append(lNight.d, lBal.d, lTrib.d, lCurse.d);
 
   const menuBox = el('div', 'menu');
@@ -228,10 +233,10 @@ export function mountApp(root: HTMLElement): void {
   bench.setAttribute('role', 'grid');
   const preview = el('div', 'preview');
   const actions = el('div', 'actions');
-  const bellBtn = el('button', 'bell');
-  const undoBtn = el('button', 'btn');
-  const sellBtn = el('button', 'btn');
-  const speedLabel = el('label', 'hint');
+  const bellBtn = el('button', 'bell main-bell');
+  const undoBtn = el('button', 'btn ico ico-undo');
+  const sellBtn = el('button', 'btn ico ico-sell');
+  const speedLabel = el('label', 'hint ico ico-speed');
   speedLabel.htmlFor = 'speed';
   const speed = el('select', 'btn');
   speed.id = 'speed';
@@ -374,6 +379,7 @@ export function mountApp(root: HTMLElement): void {
   function render(): void {
     document.documentElement.lang = profile.settings.lang === 'en' ? 'en' : 'pt-BR';
     document.body.classList.toggle('reduce-motion', reduceMotion());
+    document.documentElement.classList.toggle('view-menu', view === 'menu');
     h1.textContent = t('app.title');
     sub.textContent = `${t('app.alpha')} ${t('app.tagline')}`;
     tabMenu.textContent = t('tab.menu');
@@ -425,7 +431,7 @@ export function mountApp(root: HTMLElement): void {
     }
     lCurse.key.textContent = t('ledger.curse');
     lCurse.v.textContent = String(curse);
-    fill.style.width = `${curse}%`;
+    fill.style.width = `${(curseMeterFill(curse) * 0.77).toFixed(2)}%`;
     const band = curseBand(curse).id;
     const penalties = inRun() && configOf(run!).cursePenalties;
     lCurse.extra.textContent =
@@ -469,7 +475,7 @@ export function mountApp(root: HTMLElement): void {
       if (id != null && relic) {
         const tx = relicText(relic);
         b.classList.add('filled', `tag-${RELICS[relic].tags[0] ?? 'none'}`);
-        b.append(el('span', 'glyph', tx.glyph), el('span', 'nm', tx.name));
+        b.append(relicGlyph(relic, tx.glyph), el('span', 'nm', tx.name));
         const ord = order.get(id);
         if (ord) b.append(el('span', 'ord', ord));
         if (RELICS[relic].trigger === 'start') b.append(el('span', 'trig', t('bench.start')));
@@ -533,7 +539,7 @@ export function mountApp(root: HTMLElement): void {
     const title = el('div', 't', soldOut ? `${tx.name} (${t('market.sold')})` : tx.name);
     title.append(el('span', `rar ${def.rarity}`, rarityText(def.rarity)));
     mid.append(title, el('div', 'd', tx.desc), el('div', 'tags', def.tags.map((g) => t(`tag.${g}`)).join(' · ')));
-    b.append(el('span', 'glyph', tx.glyph), mid, el('span', 'p', priceLabel));
+    b.append(relicGlyph(relic, tx.glyph), mid, el('span', 'p', priceLabel));
     b.addEventListener('click', onClick);
     return b;
   }
@@ -544,6 +550,8 @@ export function mountApp(root: HTMLElement): void {
       const r = run!;
       if (r.phase === 'organize') {
         side.append(el('h2', '', t('market.title')), el('p', 'hint', t('market.hint')));
+        const cfgA = configOf(r);
+        if (cfgA.finalAudit && r.night === cfgA.tributes.length) side.insertBefore(el('div', 'art-slot screen_audit'), side.firstChild);
         const list = el('div', 'offers');
         const noRoom = !r.grid.cells.some((c, i) => c == null && !isBlocked(i));
         r.market.forEach((o, k) => {
@@ -562,7 +570,7 @@ export function mountApp(root: HTMLElement): void {
         side.append(list);
         const free = r.freeRerolls > 0;
         side.append(
-          button('btn', free ? t('market.rerollFree') : `${t('market.reroll')} (${t('market.price', { n: r.rerollCost })})`, () => {
+          button('btn ico ico-reroll', free ? t('market.rerollFree') : `${t('market.reroll')} (${t('market.price', { n: r.rerollCost })})`, () => {
             if (act({ type: 'reroll' })) sfx('click');
             render();
           }, (!free && r.balance < r.rerollCost) || playing),
@@ -593,7 +601,7 @@ export function mountApp(root: HTMLElement): void {
           .replace('{relic}', target !== null ? relicText(r.instances[target]!.relic).name : '–')
           .replace('{n}', String(target !== null ? RELICS[r.instances[target]!.relic].price * OMEN.hungryFloorMultiplier : 0));
         const card = el('div', 'omen');
-        card.append(el('div', 'omen-art', '☾'), el('h3', '', tx.title), el('p', '', body));
+        card.append(el('div', `omen-art omen_${o}`), el('h3', '', tx.title), el('p', '', body));
         const can = omenAvailable(r, o);
         if (!can) card.append(el('p', 'hint', t('omen.unavailable')));
         const row = el('div', 'row');
@@ -629,7 +637,7 @@ export function mountApp(root: HTMLElement): void {
       for (const rid of RELIC_IDS) {
         const b = el('button');
         b.setAttribute('aria-pressed', String(labPick === rid));
-        b.append(el('span', 'glyph', relicText(rid).glyph), el('span', '', relicText(rid).name));
+        b.append(relicGlyph(rid, relicText(rid).glyph), el('span', '', relicText(rid).name));
         b.addEventListener('click', () => {
           labPick = rid;
           sel = null;
@@ -737,7 +745,7 @@ export function mountApp(root: HTMLElement): void {
           'end_victory',
         );
       } else if ((r.phase === 'reward' || r.phase === 'omen') && n) {
-        box(t('end.paidTitle', { t: n.tribute }), [t('end.paidBody', { g: n.gain, b: r.balance }), ...extras()], false);
+        box(t('end.paidTitle', { t: n.tribute }), [t('end.paidBody', { g: n.gain, b: r.balance }), ...extras()], false, 'tribute_paid');
       }
     } else if (lab.result) {
       const res = lab.result;
@@ -820,8 +828,8 @@ export function mountApp(root: HTMLElement): void {
     const more = el('div', 'row');
     more.append(
       button('btn', t('menu.diary'), () => openModal('diary')),
-      button('btn', t('menu.settings'), () => openModal('settings')),
-      button('btn', t('menu.tutorial'), () => {
+      button('btn ico ico-settings', t('menu.settings'), () => openModal('settings')),
+      button('btn ico ico-help', t('menu.tutorial'), () => {
         tutStep = 0;
         openModal('tutorial');
       }),
@@ -873,7 +881,7 @@ export function mountApp(root: HTMLElement): void {
         const seen = p.seenRelics.includes(rid);
         const d = el('div', `dia${seen ? '' : ' unknown'}`);
         d.title = seen ? relicText(rid).desc : '';
-        d.append(el('span', 'glyph', seen ? relicText(rid).glyph : '?'), el('span', '', seen ? relicText(rid).name : t('diary.unknown')));
+        d.append(seen ? relicGlyph(rid, relicText(rid).glyph) : el('span', 'glyph', '?'), el('span', '', seen ? relicText(rid).name : t('diary.unknown')));
         pal.append(d);
       }
       box.append(pal, el('h3', '', t('diary.omens', { n: p.seenOmens.length, t: 6 })));
