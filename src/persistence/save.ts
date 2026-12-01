@@ -5,6 +5,7 @@
  * Save inválido nunca é apagado: vai para uma chave de backup e o jogador recomeça.
  */
 import { CONTRACTS, DEFAULT_CONFIG, RULES_VERSION } from '../core/config';
+import { neutralMods, validateMods } from '../core/meta';
 import { isOmenId } from '../core/omens';
 import { isRelicId } from '../core/relics';
 import { isValidRngState } from '../core/rng';
@@ -12,7 +13,7 @@ import type { RunState } from '../core/run';
 
 export const SAVE_KEY = 'grave-credit.run';
 export const BACKUP_KEY = 'grave-credit.run.corrupt';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface KeyValueStore {
   getItem(key: string): string | null;
@@ -32,8 +33,17 @@ export type LoadResult =
   | { readonly status: 'incompatible'; readonly rulesVersion: string }
   | { readonly status: 'corrupt'; readonly reason: string };
 
-/** Migrações de schema: índice n converte do schema n para n+1. Vazio enquanto só existe a v1. */
-const MIGRATIONS: ((raw: Record<string, unknown>) => Record<string, unknown>)[] = [];
+/** Migrações de schema: índice n converte do schema n para n+1. */
+const MIGRATIONS: ((raw: Record<string, unknown>) => Record<string, unknown>)[] = [
+  // v1 → v2: partidas de antes da metaprogressão seguem sem modificadores.
+  (env) => {
+    const st = env['state'];
+    if (typeof st !== 'object' || st === null) return env;
+    const s = st as Record<string, unknown>;
+    if ('mods' in s || (s['contract'] !== 'short' && s['contract'] !== 'full')) return env;
+    return { ...env, schemaVersion: 2, state: { ...s, mods: neutralMods(s['contract']) } };
+  },
+];
 
 export function serialize(state: RunState): string {
   const env: Envelope = { schemaVersion: SCHEMA_VERSION, rulesVersion: state.rulesVersion, state };
@@ -111,6 +121,8 @@ export function validateState(v: unknown): string | null {
   if (s['contract'] !== 'short' && s['contract'] !== 'full') return 'contract';
   const cfg = CONTRACTS[s['contract']];
   if (s['rulesVersion'] !== RULES_VERSION) return 'rules_version';
+  const mods = validateMods(s['mods'], s['contract']);
+  if (mods) return mods;
   if (typeof s['seedText'] !== 'string') return 'seed';
   if (!isValidRngState(s['rng'])) return 'rng';
   if (!isInt(s['night'], 1, cfg.tributes.length)) return 'night';

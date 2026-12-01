@@ -3,7 +3,23 @@
  * recordes e configurações. Perder o perfil nunca afeta a partida, e vice-versa.
  * Perfil inválido é saneado campo a campo em vez de descartado.
  */
-import type { ContractId } from '../core/config';
+import { CONTRACTS, type ContractId } from '../core/config';
+import {
+  addRun,
+  EMPTY_STATS,
+  interestAfter,
+  isPerkId,
+  META,
+  mementosFor,
+  newlyUnlocked,
+  PERK_COST,
+  STAT_KEYS,
+  unlockedRelics,
+  type FinishedRun,
+  type MetaStats,
+  type PerkId,
+  type RunMods,
+} from '../core/meta';
 import { isOmenId, type OmenId } from '../core/omens';
 import { isRelicId, type RelicId } from '../core/relics';
 import type { RunState } from '../core/run';
@@ -27,6 +43,18 @@ export interface Settings {
   readonly reducedMotion: boolean;
 }
 
+/** Metaprogressão (src/core/meta.ts): estatísticas, lembranças, melhorias e juros liberados. */
+export interface MetaProfile {
+  readonly stats: MetaStats;
+  /** Lembranças disponíveis para gastar. */
+  readonly mementos: number;
+  /** Total de lembranças já ganhas (só para o diário). */
+  readonly mementosEarned: number;
+  readonly perks: readonly PerkId[];
+  /** Maior nível de juros liberado (0 = só o contrato normal). */
+  readonly maxInterest: number;
+}
+
 export interface Profile {
   readonly version: number;
   readonly seenRelics: readonly RelicId[];
@@ -40,7 +68,10 @@ export interface Profile {
   /** Identidade da última partida contabilizada em `finishRun`, para não contar duas vezes. */
   readonly lastFinished: string | null;
   readonly settings: Settings;
+  readonly meta: MetaProfile;
 }
+
+export const EMPTY_META: MetaProfile = { stats: EMPTY_STATS, mementos: 0, mementosEarned: 0, perks: [], maxInterest: 0 };
 
 export const DEFAULT_SETTINGS: Settings = {
   lang: 'pt',
@@ -66,6 +97,7 @@ export function emptyProfile(): Profile {
     tutorialDone: false,
     lastFinished: null,
     settings: DEFAULT_SETTINGS,
+    meta: EMPTY_META,
   };
 }
 
@@ -88,22 +120,55 @@ export function sanitizeSettings(v: unknown): Settings {
   };
 }
 
+/**
+ * Meta saneada. Perfil de antes da metaprogressão (sem `meta`) herda o que dá para deduzir:
+ * partidas, vitórias por contrato (há recorde só se venceu) e derrota por maldição.
+ */
+export function sanitizeMeta(v: unknown, legacy: { runs: number; best: Record<ContractId, number>; endings: readonly Ending[] }): MetaProfile {
+  if (typeof v !== 'object' || v === null) {
+    return {
+      ...EMPTY_META,
+      stats: {
+        ...EMPTY_STATS,
+        runs: legacy.runs,
+        winsShort: legacy.best.short > 0 ? 1 : 0,
+        winsFull: legacy.best.full > 0 ? 1 : 0,
+        curseLosses: legacy.endings.includes('curse') ? 1 : 0,
+      },
+    };
+  }
+  const o = v as Record<string, unknown>;
+  const st = (typeof o['stats'] === 'object' && o['stats'] !== null ? o['stats'] : {}) as Record<string, unknown>;
+  const stats = Object.fromEntries(STAT_KEYS.map((k) => [k, nat(st[k])])) as unknown as MetaStats;
+  const perks = uniq(Array.isArray(o['perks']) ? o['perks'].filter(isPerkId) : []);
+  return {
+    stats,
+    mementos: nat(o['mementos']),
+    mementosEarned: Math.max(nat(o['mementosEarned']), nat(o['mementos'])),
+    perks,
+    maxInterest: Math.min(META.maxInterest, nat(o['maxInterest'])),
+  };
+}
+
 export function sanitizeProfile(v: unknown): Profile {
   const o = (typeof v === 'object' && v !== null ? v : {}) as Record<string, unknown>;
   const arr = (x: unknown) => (Array.isArray(x) ? x : []);
   const best = (typeof o['bestBalance'] === 'object' && o['bestBalance'] !== null ? o['bestBalance'] : {}) as Record<string, unknown>;
+  const endings = uniq(arr(o['endings']).filter((e): e is Ending => (ENDINGS as readonly unknown[]).includes(e)));
+  const bestBalance = { short: nat(best['short']), full: nat(best['full']) };
   return {
     version: PROFILE_VERSION,
     seenRelics: uniq(arr(o['seenRelics']).filter(isRelicId)),
     seenOmens: uniq(arr(o['seenOmens']).filter(isOmenId)),
-    endings: uniq(arr(o['endings']).filter((e): e is Ending => (ENDINGS as readonly unknown[]).includes(e))),
+    endings,
     runs: nat(o['runs']),
     wins: Math.min(nat(o['wins']), nat(o['runs'])),
-    bestBalance: { short: nat(best['short']), full: nat(best['full']) },
+    bestBalance,
     bestNight: nat(o['bestNight']),
     tutorialDone: o['tutorialDone'] === true,
     lastFinished: typeof o['lastFinished'] === 'string' ? o['lastFinished'] : null,
     settings: sanitizeSettings(o['settings']),
+    meta: sanitizeMeta(o['meta'], { runs: nat(o['runs']), best: bestBalance, endings }),
   };
 }
 
@@ -144,17 +209,51 @@ export function runKey(s: RunState): string {
   return `${s.contract}|${s.seedText}|${s.night}|${s.balance}|${s.curse}|${s.phase}`;
 }
 
-/** Contabiliza o fim de partida uma única vez. Retorna também se bateu recorde de saldo. */
-export function finishRun(p: Profile, s: RunState): { profile: Profile; record: boolean } {
-  if (s.phase !== 'won' && s.phase !== 'lost') return { profile: p, record: false };
+/** O que uma partida terminada deixou: lembranças ganhas e relíquias/juros liberados. */
+export interface RunPayout {
+  readonly mementos: number;
+  readonly unlocked: readonly RelicId[];
+  /** Novo nível de juros liberado, ou null. */
+  readonly interest: number | null;
+}
+
+export const NO_PAYOUT: RunPayout = { mementos: 0, unlocked: [], interest: null };
+
+/** Resumo da partida terminada para a metaprogressão. */
+export function finishedRun(s: RunState): FinishedRun {
+  const won = s.phase === 'won';
+  const total = CONTRACTS[s.contract].tributes.length;
+  // Derrota por maldição num presságio acontece depois de pagar a noite atual.
+  const paidCurrent = s.lastNight !== null && s.lastNight.paid && s.lastNight.night === s.night;
+  return {
+    contract: s.contract,
+    won,
+    lossReason: won ? null : s.lossReason,
+    night: s.night,
+    nightsPaid: won ? total : paidCurrent ? s.night : s.night - 1,
+    destroyed: s.destroyedThisRun,
+    curse: s.curse,
+    interest: s.mods.interest,
+  };
+}
+
+/** Contabiliza o fim de partida uma única vez. Retorna também se bateu recorde de saldo e o que rendeu. */
+export function finishRun(p: Profile, s: RunState): { profile: Profile; record: boolean; payout: RunPayout } {
+  if (s.phase !== 'won' && s.phase !== 'lost') return { profile: p, record: false, payout: NO_PAYOUT };
   const key = runKey(s);
-  if (p.lastFinished === key) return { profile: p, record: false };
+  if (p.lastFinished === key) return { profile: p, record: false, payout: NO_PAYOUT };
   const ending: Ending = s.phase === 'won' ? 'victory' : s.lossReason === 'curse' ? 'curse' : 'debt';
   const won = s.phase === 'won';
-  const record = won && s.balance > p.bestBalance[s.contract];
+  // Recorde de saldo só no contrato sem juros, para comparar partidas iguais.
+  const record = won && s.mods.interest === 0 && s.balance > p.bestBalance[s.contract];
   const observed = observeRun(p, s);
+  const f = finishedRun(s);
+  const stats = addRun(p.meta.stats, f);
+  const mementos = mementosFor(f);
+  const maxInterest = interestAfter(p.meta.maxInterest, f);
   return {
     record,
+    payout: { mementos, unlocked: newlyUnlocked(p.meta.stats, stats), interest: maxInterest > p.meta.maxInterest ? maxInterest : null },
     profile: {
       ...observed,
       endings: uniq([...observed.endings, ending]),
@@ -162,7 +261,30 @@ export function finishRun(p: Profile, s: RunState): { profile: Profile; record: 
       wins: observed.wins + (won ? 1 : 0),
       bestBalance: record ? { ...observed.bestBalance, [s.contract]: s.balance } : observed.bestBalance,
       lastFinished: key,
+      meta: { ...p.meta, stats, mementos: p.meta.mementos + mementos, mementosEarned: p.meta.mementosEarned + mementos, maxInterest },
     },
+  };
+}
+
+export type BuyPerkError = 'owned' | 'insufficient';
+
+/** Compra uma melhoria com lembranças. Melhorias valem para as próximas partidas, não para a atual. */
+export function buyPerk(p: Profile, perk: PerkId): { ok: true; profile: Profile } | { ok: false; error: BuyPerkError } {
+  if (p.meta.perks.includes(perk)) return { ok: false, error: 'owned' };
+  const cost = PERK_COST[perk];
+  if (p.meta.mementos < cost) return { ok: false, error: 'insufficient' };
+  return { ok: true, profile: { ...p, meta: { ...p.meta, mementos: p.meta.mementos - cost, perks: [...p.meta.perks, perk] } } };
+}
+
+/**
+ * Modificadores de uma partida nova a partir do perfil. Juros só no contrato completo e até o
+ * nível liberado. O desafio do dia usa `neutralMods` (mesmas regras para todos).
+ */
+export function modsFor(p: Profile, contract: ContractId, interest = 0): RunMods {
+  return {
+    relicPool: contract === 'full' ? unlockedRelics(p.meta.stats) : CONTRACTS[contract].relicPool,
+    interest: contract === 'full' ? Math.max(0, Math.min(interest, p.meta.maxInterest)) : 0,
+    perks: [...p.meta.perks],
   };
 }
 
