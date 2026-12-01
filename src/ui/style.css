@@ -162,7 +162,7 @@ html {
   min-height: 100%;
 }
 body { background: transparent; margin: 0; }
-@media (max-width: 820px) { html { background-attachment: scroll, scroll; background-position: 0 0, 22% 0; background-size: auto, auto 100vh; background-repeat: no-repeat; } }
+@media (max-width: 820px) { html { background: linear-gradient(180deg, #0d1317cc 0%, #0d131766 30%, #0d131766 85%, #0d1317f2 100%) 0 0 / 100% 100vh no-repeat scroll, url('../assets/backgrounds/bg_shop_mobile.webp') center top / auto 100vh no-repeat scroll, #0d1317; } }
 
 /* Ícones em carimbo: máscara pintada pela cor do texto (currentColor). */
 .ico::before, .ico-only::before { content: ""; display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: .4em; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
