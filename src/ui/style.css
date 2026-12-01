@@ -252,3 +252,24 @@ body.reduce-motion .main-bell::before { transition: none; transform: none !impor
 /* Botões principais (começar, próximo, aceitar) no mesmo acabamento do sino. */
 .bell { background: linear-gradient(180deg, #3b2a22, #2a1d18); border: 2px solid var(--gold); color: var(--candle); box-shadow: 0 4px 14px #0009; min-height: 48px; }
 .modal .bell { color: var(--candle); }
+
+/* ===== 3º lote (2026-12-01): título, cenas e presságios ===== */
+html.view-menu { background: linear-gradient(90deg, #0d1317 0%, #0d1317cc 45%, #0d131733 100%), url('../assets/backgrounds/bg_title.webp') center / cover fixed, #0d1317; }
+@media (max-width: 820px) { html.view-menu { background: linear-gradient(180deg, #0d1317cc, #0d1317f2 60%), url('../assets/backgrounds/bg_title.webp') 70% 0 / auto 100vh no-repeat scroll, #0d1317; } }
+
+/* Cenas sem borda dissolvida: a máscara funde as bordas no fundo escuro. */
+.screen-art, .art-slot, .omen-art { border: none; background-color: #16151c; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-composite: intersect; }
+.screen-art.tribute_paid, .hero .screen-art.bg_title { -webkit-mask: none; mask: none; }
+.screen-art.end_victory { background: url('../assets/scenes/end_victory.webp') center / cover no-repeat; }
+.screen-art.end_defeat_curse { background: url('../assets/scenes/end_defeat_curse.webp') center / cover no-repeat; }
+.screen-art.end_defeat_debt { background: url('../assets/scenes/end_defeat_debt.webp') center / cover no-repeat; }
+.banner .screen-art.end_victory, .banner .screen-art.end_defeat_curse, .banner .screen-art.end_defeat_debt { aspect-ratio: 16 / 9; max-height: 260px; }
+.art-slot.screen_contract_select { background: url('../assets/scenes/screen_contract_select.webp') center / cover no-repeat; aspect-ratio: 3 / 1; max-height: 140px; }
+.art-slot.screen_audit { background: url('../assets/scenes/screen_audit.webp') center 40% / cover no-repeat; aspect-ratio: 2 / 1; max-height: 150px; }
+.omen-art { font-size: 0; }
+.omen_candle_gift { background: url('../assets/scenes/omen_candle_gift.webp') center / cover no-repeat; }
+.omen_creditor { background: url('../assets/scenes/omen_creditor.webp') center / cover no-repeat; }
+.omen_confession { background: url('../assets/scenes/omen_confession.webp') center / cover no-repeat; }
+.omen_bone_auction { background: url('../assets/scenes/omen_bone_auction.webp') center / cover no-repeat; }
+.omen_rumor { background: url('../assets/scenes/omen_rumor.webp') center / cover no-repeat; }
+.omen_hungry_floor { background: url('../assets/scenes/omen_hungry_floor.webp') center / cover no-repeat; }

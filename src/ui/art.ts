@@ -1,10 +1,12 @@
 // Arte aprovada (docs/ASSET_MANIFEST.json). Relíquias sem arte continuam com o glifo placeholder.
 import type { RelicId } from '../core';
-import candle from '../assets/relics/relic_candle_256.webp';
-import mirror from '../assets/relics/relic_mirror_256.webp';
-import book from '../assets/relics/relic_book_256.webp';
-
-const RELIC_ART: Partial<Record<RelicId, string>> = { candle, mirror, book };
+// Todas as relíquias com arte aprovada (src/assets/relics/relic_<id>_256.webp).
+const files = import.meta.glob<string>('../assets/relics/relic_*_256.webp', { eager: true, import: 'default' });
+const RELIC_ART: Partial<Record<RelicId, string>> = {};
+for (const [path, url] of Object.entries(files)) {
+  const m = /relic_([a-z]+)_256\.webp$/.exec(path);
+  if (m) RELIC_ART[m[1] as RelicId] = url;
+}
 
 /** Glifo de uma relíquia: a imagem aprovada, se houver, ou o texto placeholder. O nome vai ao lado, por isso alt vazio. */
 export function relicGlyph(id: RelicId, fallback: string): HTMLElement {

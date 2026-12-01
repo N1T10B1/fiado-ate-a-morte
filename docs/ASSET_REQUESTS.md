@@ -1,5 +1,5 @@
 # Fila de pedidos de arte (ChatGPT Images) — v0.2.1
-Status (2026-11-30): **amostra gerada, aprovada e integrada**; ver `docs/ASSET_MANIFEST.json` (28 assets) e `arte/recebidas/2026-11-30/CONFERENCIA.md` na pasta do projeto. Histórico: Cinco rascunhos da amostra abaixo (seção "Rascunhos da amostra"), escritos a partir de `docs/ART_BIBLE.md` v0.1, que ainda aguarda aprovação. O protótipo P1 roda com placeholders. Pedidos só depois do gate P1 (partida completa jogável) e de uma ART_BIBLE aprovada. Primeiro lote: amostra pequena, uma relíquia por família visual, um fundo e uma peça de UI. Nunca encomendar em massa.
+Status (2026-11-30): **amostra e 3º lote aprovados e integrados**; ver `docs/ASSET_MANIFEST.json` (61 assets; falta `bg_shop_mobile`, recusado em 2026-12-01) e `arte/recebidas/2026-11-30/CONFERENCIA.md` na pasta do projeto. Histórico: Cinco rascunhos da amostra abaixo (seção "Rascunhos da amostra"), escritos a partir de `docs/ART_BIBLE.md` v0.1, que ainda aguarda aprovação. O protótipo P1 roda com placeholders. Pedidos só depois do gate P1 (partida completa jogável) e de uma ART_BIBLE aprovada. Primeiro lote: amostra pequena, uma relíquia por família visual, um fundo e uma peça de UI. Nunca encomendar em massa.
 
 ## Fluxo
 1. Thread 04 redige o pedido abaixo com base na ART_BIBLE; status `rascunho`.

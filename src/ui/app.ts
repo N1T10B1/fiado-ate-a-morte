@@ -379,6 +379,7 @@ export function mountApp(root: HTMLElement): void {
   function render(): void {
     document.documentElement.lang = profile.settings.lang === 'en' ? 'en' : 'pt-BR';
     document.body.classList.toggle('reduce-motion', reduceMotion());
+    document.documentElement.classList.toggle('view-menu', view === 'menu');
     h1.textContent = t('app.title');
     sub.textContent = `${t('app.alpha')} ${t('app.tagline')}`;
     tabMenu.textContent = t('tab.menu');
@@ -549,6 +550,8 @@ export function mountApp(root: HTMLElement): void {
       const r = run!;
       if (r.phase === 'organize') {
         side.append(el('h2', '', t('market.title')), el('p', 'hint', t('market.hint')));
+        const cfgA = configOf(r);
+        if (cfgA.finalAudit && r.night === cfgA.tributes.length) side.insertBefore(el('div', 'art-slot screen_audit'), side.firstChild);
         const list = el('div', 'offers');
         const noRoom = !r.grid.cells.some((c, i) => c == null && !isBlocked(i));
         r.market.forEach((o, k) => {
@@ -598,7 +601,7 @@ export function mountApp(root: HTMLElement): void {
           .replace('{relic}', target !== null ? relicText(r.instances[target]!.relic).name : '–')
           .replace('{n}', String(target !== null ? RELICS[r.instances[target]!.relic].price * OMEN.hungryFloorMultiplier : 0));
         const card = el('div', 'omen');
-        card.append(el('div', 'omen-art', '☾'), el('h3', '', tx.title), el('p', '', body));
+        card.append(el('div', `omen-art omen_${o}`), el('h3', '', tx.title), el('p', '', body));
         const can = omenAvailable(r, o);
         if (!can) card.append(el('p', 'hint', t('omen.unavailable')));
         const row = el('div', 'row');

@@ -1,7 +1,7 @@
 {
   "versao": 1,
-  "atualizado": "2026-11-30",
-  "nota": "Originais ficam na pasta do projeto (arte/recebidas), fora do Git, identificados por sha256. Conferência em arte/recebidas/2026-11-30/CONFERENCIA.md.",
+  "atualizado": "2026-12-01",
+  "nota": "Originais ficam na pasta do projeto (arte/recebidas/<data>/), fora do Git, identificados por sha256. Conferências em CONFERENCIA.md de cada pasta. bg_shop_mobile v1 recusado (aguarda correção).",
   "assets": [
     {
       "id": "relic_candle",
@@ -22,7 +22,7 @@
             256,
             256
           ],
-          "bytes": 10480
+          "bytes": 8864
         },
         {
           "caminho": "src/assets/relics/relic_candle_128.webp",
@@ -30,12 +30,12 @@
             128,
             128
           ],
-          "bytes": 4488
+          "bytes": 3854
         }
       ],
-      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
       "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
-      "nota": ""
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
     },
     {
       "id": "relic_mirror",
@@ -56,7 +56,7 @@
             256,
             256
           ],
-          "bytes": 8876
+          "bytes": 8048
         },
         {
           "caminho": "src/assets/relics/relic_mirror_128.webp",
@@ -64,12 +64,12 @@
             128,
             128
           ],
-          "bytes": 3730
+          "bytes": 3438
         }
       ],
-      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
       "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
-      "nota": ""
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
     },
     {
       "id": "relic_book",
@@ -90,7 +90,7 @@
             256,
             256
           ],
-          "bytes": 16346
+          "bytes": 14298
         },
         {
           "caminho": "src/assets/relics/relic_book_128.webp",
@@ -98,12 +98,12 @@
             128,
             128
           ],
-          "bytes": 5784
+          "bytes": 5024
         }
       ],
-      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread 03",
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
       "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
-      "nota": ""
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
     },
     {
       "id": "bg_shop_desktop",
@@ -789,6 +789,1032 @@
         }
       ],
       "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael; conferido pela thread 03",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "relic_skull",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_skull.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "9cb427b87769bd5c6c557125110baf2e61d6f86a05748af646ef455f42fb41ba"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_skull_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 16026
+        },
+        {
+          "caminho": "src/assets/relics/relic_skull_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5724
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_coin",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_coin.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "fb026d2f9bc21c72ca99476e13cd2a6e16353a2ecbf443b609d80093bc71b641"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_coin_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 17392
+        },
+        {
+          "caminho": "src/assets/relics/relic_coin_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 6084
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_feather",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_feather.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "8c217fd091b0c22b4fe3eb120a03a5cee78451c1984852756c0390627c223ec6"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_feather_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 11698
+        },
+        {
+          "caminho": "src/assets/relics/relic_feather_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4560
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_bell",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_bell.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "54f50f28db1b7abdbb572e1d4506b9934744e0b40e6bf8c786e64ca3dfaf9fde"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_bell_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 9890
+        },
+        {
+          "caminho": "src/assets/relics/relic_bell_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4040
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_thread",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_thread.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "fe8f2b3fde7dc10d4d80859458150a6132a770b22d9fb22ce4cdf30cafcca298"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_thread_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 15702
+        },
+        {
+          "caminho": "src/assets/relics/relic_thread_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5866
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_tooth",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_tooth.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "34c34d774a756f8159e4e6c6506f420ee4794e4853063ed9a1f52234b1179b10"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_tooth_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 13770
+        },
+        {
+          "caminho": "src/assets/relics/relic_tooth_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5186
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_eye",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_eye.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "72a7f67012fdcb34dbdf45ac3d9e84fb58ce4c53702c8228e9ef8775d02c91d8"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_eye_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 13214
+        },
+        {
+          "caminho": "src/assets/relics/relic_eye_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4960
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_hourglass",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_hourglass.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "f284bea6537d6f991148281caeaed67feb0462ccfd9955bc3cda32d36baf3806"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_hourglass_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 13286
+        },
+        {
+          "caminho": "src/assets/relics/relic_hourglass_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5094
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_ring",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_ring.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "112bdc61a945ad375a3b164c49c5a51fa295e7d43fe96fc10f68e62518633db5"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_ring_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 16014
+        },
+        {
+          "caminho": "src/assets/relics/relic_ring_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5826
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_lantern",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_lantern.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "5c1d148da270191d6cca319861c44fd70e81868d12d3a1a56e79ede2fea64a17"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_lantern_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 10842
+        },
+        {
+          "caminho": "src/assets/relics/relic_lantern_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4074
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_shovel",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_shovel.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "3257340fccf863a873ad18f63bc905c5e5c4fc515b424cb76f7b6147e93dda24"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_shovel_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 8950
+        },
+        {
+          "caminho": "src/assets/relics/relic_shovel_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 3592
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_prism",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_prism.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "e2481182cb9d3059df3c6e4dca8f01e8efa4f6404dbc65bea3854bb2221c7330"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_prism_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 13008
+        },
+        {
+          "caminho": "src/assets/relics/relic_prism_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4804
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_chalice",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_chalice.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "8962c66c842947aecea402786db0932a7023a6a002ff0455f637c1377cc533ae"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_chalice_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 8762
+        },
+        {
+          "caminho": "src/assets/relics/relic_chalice_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 3728
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_pact",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_pact.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "b172bcdf8bc2cc5b85153710f0a5ce9d19cb42680122695a929d8889534b9dc4"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_pact_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 10742
+        },
+        {
+          "caminho": "src/assets/relics/relic_pact_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4574
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_salt",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_salt.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "5ef3f8704779fbd566f2c9dea720840c8e38fe33c3925f789057a64fab815050"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_salt_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 11402
+        },
+        {
+          "caminho": "src/assets/relics/relic_salt_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4152
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_rosary",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_rosary.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "a3fd554d81f37e9fb65b6417efe79356c89873b365d42526dc27634653d7b626"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_rosary_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 9698
+        },
+        {
+          "caminho": "src/assets/relics/relic_rosary_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4114
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_holywater",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_holywater.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "4bb349e96a7142e95ce83fdbf3e2b2224ff5634b6665a6a1e0cf5984d40824db"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_holywater_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 10478
+        },
+        {
+          "caminho": "src/assets/relics/relic_holywater_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4010
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_maw",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_maw.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "caa465867e7310869ce69493c89de17218fde02e9eba0ee286b2edb5713ab462"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_maw_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 16256
+        },
+        {
+          "caminho": "src/assets/relics/relic_maw_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5666
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_urn",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_urn.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "383fb371599a1f67968c9053e6a5123d222530a7e15aed8ec553453405e6cec9"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_urn_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 11798
+        },
+        {
+          "caminho": "src/assets/relics/relic_urn_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 4492
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_clock",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_clock.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "476fa57a349fae0359107c01a162ef2cff5977be2074fcc30d6327dfd95acd6a"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_clock_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 16832
+        },
+        {
+          "caminho": "src/assets/relics/relic_clock_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 6116
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "relic_calendar",
+      "status": "aprovado",
+      "finalidade": "relíquia na bancada, mercado, laboratório e diário",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/relic_calendar.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "2b087b4ed3f7a576e3c44b825ade4fb3183adced8895b9af0551853b783cfde0"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/relics/relic_calendar_256.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 14822
+        },
+        {
+          "caminho": "src/assets/relics/relic_calendar_128.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5606
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recolocada na caixa padrão (78% do quadro, base a 85%)"
+    },
+    {
+      "id": "bg_title",
+      "status": "aprovado",
+      "finalidade": "fundo do menu (tela de título)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/bg_title.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "2fd2f95af2518ee08792cd2da63670873a34f3fb1b05c949d26066c972a23888"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/backgrounds/bg_title.webp",
+          "dimensoes": [
+            1920,
+            1080
+          ],
+          "bytes": 94806
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "end_victory",
+      "status": "aprovado",
+      "finalidade": "ilustração do fim de partida",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/end_victory.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "2b83e0eea2563d182e9f2df2ebfc9b1d7b6a9199b1582761111613c39059b4d8"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/end_victory.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 23664
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "end_defeat_curse",
+      "status": "aprovado",
+      "finalidade": "ilustração do fim de partida",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/end_defeat_curse.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "f13e5f14b69b14864328680e7be56961d0a6fae10eaf82a3cfa6cfb01169cc36"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/end_defeat_curse.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 26060
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "end_defeat_debt",
+      "status": "aprovado",
+      "finalidade": "ilustração do fim de partida",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/end_defeat_debt.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "ee22a1bd66c3313e0dea38430b79c6bf8fb54bfd9e4768743941ca01f6e84807"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/end_defeat_debt.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 46994
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "omen_candle_gift",
+      "status": "aprovado",
+      "finalidade": "ilustração do presságio",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/omen_candle_gift.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "15789912c16a081f0036e07bc24ca3e1e1f35b785041b85751ed6206fd011bbc"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/omen_candle_gift.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 29898
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "omen_creditor",
+      "status": "aprovado",
+      "finalidade": "ilustração do presságio",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/omen_creditor.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "db5c5536213cf0079b4230bd1c291ec9d41cac9b66c31804d90ede468e807cca"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/omen_creditor.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 51242
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "omen_confession",
+      "status": "aprovado",
+      "finalidade": "ilustração do presságio",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/omen_confession.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "b68846c7c796f255b443be3b3804b24c6447c287b20cb0541e2b813fb5bc7c55"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/omen_confession.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 46984
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "omen_bone_auction",
+      "status": "aprovado",
+      "finalidade": "ilustração do presságio",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/omen_bone_auction.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "377261034b76b941f052fbd0d7ea81a594cd7f4786d6d1b5f1705a810a9de2fc"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/omen_bone_auction.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 67972
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "omen_rumor",
+      "status": "aprovado",
+      "finalidade": "ilustração do presságio",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/omen_rumor.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "88bb10e2a578c69921bdc15b7c5b2a9e9e3c2f18a586a643546f093438b0986a"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/omen_rumor.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 65798
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "omen_hungry_floor",
+      "status": "aprovado",
+      "finalidade": "ilustração do presságio",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/omen_hungry_floor.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "0eff22f99a06cbde66ddfc4490096b294e963fcf34bd4045e0caf93e238dbe94"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/omen_hungry_floor.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 81380
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "screen_audit",
+      "status": "aprovado",
+      "finalidade": "ilustração da noite da Auditoria final",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/screen_audit.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "646262a860663907a8c6139a22b3ca0031d1c425c68a5ed2a0829ac2e3d8b65d"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/screen_audit.webp",
+          "dimensoes": [
+            640,
+            640
+          ],
+          "bytes": 63160
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "screen_contract_select",
+      "status": "aprovado",
+      "finalidade": "ilustração da escolha de contrato",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-01/screen_contract_select.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "587aca8e636c437a81ea606bfa4b3a77552f49e63634dd887c7bb9af01431ac0"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/scenes/screen_contract_select.webp",
+          "dimensoes": [
+            768,
+            512
+          ],
+          "bytes": 52604
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
       "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
       "nota": ""
     }
