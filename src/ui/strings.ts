@@ -184,7 +184,7 @@ const pt = {
   'tut.next': 'Próximo',
   'tut.done': 'Entendi',
   'tut.skip': 'Pular',
-  'foot': 'Sem arte final: relíquias são marcadores de texto. A mesma seed com as mesmas ações dá sempre o mesmo resultado; a prévia não consome a seed.',
+  'foot': 'A mesma seed com as mesmas ações dá sempre o mesmo resultado; a prévia não consome a seed.',
 } as const;
 
 export type StringKey = keyof typeof pt;
@@ -365,7 +365,7 @@ const en: Dict = {
   'tut.next': 'Next',
   'tut.done': 'Got it',
   'tut.skip': 'Skip',
-  'foot': 'No final art: relics are text markers. The same seed with the same actions always gives the same result; the preview does not consume the seed.',
+  'foot': 'The same seed with the same actions always gives the same result; the preview does not consume the seed.',
 };
 
 const DICTS: Readonly<Record<Lang, Dict>> = { pt, en };
