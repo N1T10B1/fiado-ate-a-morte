@@ -134,6 +134,8 @@ export function mountApp(root: HTMLElement): void {
   let notice: string | null = null;
   let record = false;
   let menuContract: ContractId = profile.runs === 0 ? 'short' : 'full';
+  let menuPage: 'title' | 'contract' = 'title';
+  let menuIntroDone = false;
   /** Cena revelada (recompensa, presságio, fim) só depois que a animação da noite termina. */
   let sceneReady = true;
 
@@ -868,62 +870,110 @@ export function mountApp(root: HTMLElement): void {
     card.remove();
   }
 
-  // ---------- menu ----------
+  // ---------- menu (tela de título) ----------
+  // Duas páginas: a tela de título (lista de itens, como num jogo) e a escolha de contrato.
   function renderMenu(): void {
     menuBox.textContent = '';
-    const hero = el('div', 'hero');
-    hero.append(el('div', 'screen-art bg_title'), el('h1', 'title', t('app.title')), el('p', 'tagline', t('app.tagline')));
+    if (!menuScreen.querySelector('.title-bg')) menuScreen.prepend(titleBackdrop());
+    menuBox.classList.toggle('intro', !menuIntroDone);
+    menuBox.classList.toggle('page-contract', menuPage === 'contract');
+    menuIntroDone = true;
+
+    const hero = el('header', 'hero');
+    hero.append(el('div', 'emblem'), el('h1', 'title', t('app.title')), el('p', 'tagline', t('app.tagline')));
     menuBox.append(hero);
     if (notice) {
       const b = el('div', 'banner lose');
       b.append(el('p', 'hint', notice));
       menuBox.append(b);
     }
+    if (menuPage === 'contract') return renderContractPage();
+
     const p = profile;
     const firstTime = p.runs === 0 && run == null;
     const resumable = run != null && (run.phase === 'organize' || run.phase === 'reward' || run.phase === 'omen');
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const mins = Math.max(1, Math.round((next.getTime() - now.getTime()) / 60000));
+    const date = now.toLocaleDateString(p.settings.lang === 'en' ? 'en' : 'pt-BR', { day: 'numeric', month: 'long' });
 
-    const main = el('section', 'panel menu-main');
-    main.setAttribute('aria-label', t('menu.mainLabel'));
+    type Item = { label: string; meta?: string | undefined; primary?: boolean; action: () => void };
+    const items: Item[] = [];
     if (resumable) {
       const r = run!;
-      main.append(
-        el('h2', '', t('menu.continueTitle')),
-        el('p', 'hint', t('menu.continueInfo', { contract: t(`contract.${r.contract}`), night: r.night, total: CONTRACTS[r.contract].tributes.length })),
-        button('bell big', t('menu.continue'), () => {
-          view = 'run';
+      items.push({
+        label: t('menu.continue'),
+        meta: t('menu.continueInfo', { contract: t(`contract.${r.contract}`), night: r.night, total: CONTRACTS[r.contract].tributes.length }),
+        primary: true,
+        action: () => {
           notice = null;
-          sfx('click');
-          render();
-        }),
-      );
-    } else if (firstTime) {
-      main.append(
-        el('h2', '', t('menu.welcomeTitle')),
-        el('p', 'lead', t('menu.welcome')),
-        button('bell big', t('menu.firstStart'), () => startRun('short', randomSeedText())),
-      );
+          switchView('run');
+        },
+      });
     }
+    if (firstTime) items.push({ label: t('menu.firstStart'), meta: t('menu.firstMeta'), primary: true, action: () => startRun('short', randomSeedText()) });
+    items.push({
+      label: t('menu.newRun'),
+      meta: t('menu.newRunMeta'),
+      primary: !resumable && !firstTime,
+      action: () => {
+        menuPage = 'contract';
+        sfx('click');
+        render();
+        (menuBox.querySelector('.contract[aria-pressed="true"]') as HTMLElement | null)?.focus();
+      },
+    });
+    items.push({ label: t('menu.daily'), meta: t('menu.dailyMeta', { date, h: Math.floor(mins / 60), m: mins % 60 }), action: () => startRun('full', todaySeed()) });
+    items.push({ label: t('menu.diary'), meta: p.runs > 0 ? t('menu.statRelics', { n: p.seenRelics.length, t: RELIC_IDS.length }) : undefined, action: () => openModal('diary') });
+    items.push({
+      label: t('menu.tutorial'),
+      action: () => {
+        tutStep = 0;
+        openModal('tutorial');
+      },
+    });
+    items.push({ label: t('menu.settings'), action: () => openModal('settings') });
 
-    const contractBox = el('details', 'contract-pick');
-    contractBox.open = !firstTime && !resumable;
-    const sum = el('summary', '', firstTime || resumable ? t('menu.newRunOther') : t('menu.newRun'));
-    contractBox.append(sum);
-    const choices = el('div', 'offers contracts');
+    const nav = el('nav', 'title-menu');
+    nav.setAttribute('aria-label', t('menu.mainLabel'));
+    for (const [k, it] of items.entries()) {
+      const b = el('button', it.primary ? 'ti primary' : 'ti');
+      b.type = 'button';
+      b.style.setProperty('--i', String(k));
+      b.append(el('span', 'ti-label', it.label));
+      if (it.meta) b.append(el('span', 'ti-meta', it.meta));
+      b.addEventListener('click', it.action);
+      nav.append(b);
+    }
+    menuBox.append(nav);
+
+    if (p.runs > 0) {
+      const stats = el('footer', 'title-foot');
+      stats.append(el('span', '', t('menu.statRuns', { n: p.runs })), el('span', '', t('menu.statWins', { n: p.wins })));
+      menuBox.append(stats);
+    }
+  }
+
+  function renderContractPage(): void {
+    const resumable = run != null && (run.phase === 'organize' || run.phase === 'reward' || run.phase === 'omen');
+    const page = el('section', 'panel contract-page');
+    page.setAttribute('aria-label', t('menu.contractTitle'));
+    const choices = el('div', 'contracts');
     for (const id of ['short', 'full'] as const) {
-      const b = el('button', 'offer contract');
+      const b = el('button', 'contract');
       b.type = 'button';
       b.setAttribute('aria-pressed', String(menuContract === id));
-      const mid = el('div');
-      mid.append(el('div', 't', t(`contract.${id}`)), el('div', 'd', t(`contract.${id}Desc` as StringKey)));
-      b.append(el('span', 'glyph', id === 'short' ? 'V' : 'VIII'), mid);
+      b.append(el('span', 'numeral', id === 'short' ? 'V' : 'VIII'), el('span', 'c-name', t(`contract.${id}`)), el('span', 'c-desc', t(`contract.${id}Desc` as StringKey)));
       b.addEventListener('click', () => {
         menuContract = id;
         sfx('click');
         render();
+        (menuBox.querySelector('.contract[aria-pressed="true"]') as HTMLElement | null)?.focus();
       });
       choices.append(b);
     }
+    // Espaço para opções extras do contrato (ex.: juros da metaprogressão).
+    const extra = el('div', 'contract-extra');
     const seedBox = el('details', 'seed-box');
     seedBox.append(el('summary', '', t('menu.seedToggle')));
     const row = el('div', 'row');
@@ -932,63 +982,57 @@ export function mountApp(root: HTMLElement): void {
     const inp = el('input');
     inp.type = 'text';
     inp.id = 'seed';
-    inp.style.width = '11em';
+    inp.autocomplete = 'off';
+    inp.spellcheck = false;
     row.append(lbl, inp);
     seedBox.append(row, el('p', 'hint', t('menu.seedHint')));
-    contractBox.append(
-      el('div', 'art-slot screen_contract_select'),
-      choices,
-      seedBox,
-      button(firstTime || resumable ? 'btn' : 'bell big', t('menu.sign'), () => startRun(menuContract, inp.value.trim() || randomSeedText())),
-    );
-    if (firstTime || resumable) main.append(contractBox);
-    else {
-      main.append(el('h2', '', t('menu.newRun')));
-      contractBox.open = true;
-      contractBox.classList.add('flat');
-      sum.hidden = true;
-      main.append(contractBox);
-    }
-    const grid = el('div', 'menu-grid');
-    grid.append(main);
-
-    const daily = el('section', 'panel daily');
-    const now = new Date();
-    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const mins = Math.max(1, Math.round((next.getTime() - now.getTime()) / 60000));
-    const date = now.toLocaleDateString(p.settings.lang === 'en' ? 'en' : 'pt-BR', { day: 'numeric', month: 'long' });
-    daily.append(
-      el('div', 'daily-date', date),
-      el('h2', '', t('menu.daily')),
-      el('p', 'hint', t('menu.dailyInfo')),
-      button('btn', t('menu.dailyStart'), () => startRun('full', todaySeed())),
-      el('p', 'hint daily-next', t('menu.dailyNext', { h: Math.floor(mins / 60), m: mins % 60 })),
-    );
-    grid.append(daily);
-    menuBox.append(grid);
-
-    if (p.runs > 0) {
-      const stats = el('div', 'menu-stats');
-      stats.append(
-        el('span', '', t('menu.statRuns', { n: p.runs })),
-        el('span', '', t('menu.statWins', { n: p.wins })),
-        el('span', '', t('menu.statRelics', { n: p.seenRelics.length, t: RELIC_IDS.length })),
-      );
-      menuBox.append(stats);
-    }
-
-    const more = el('nav', 'menu-links');
-    more.setAttribute('aria-label', t('menu.linksLabel'));
-    more.append(
-      button('link', t('menu.diary'), () => openModal('diary')),
-      button('link', t('menu.settings'), () => openModal('settings')),
-      button('link', t('menu.tutorial'), () => {
-        tutStep = 0;
-        openModal('tutorial');
+    page.append(el('div', 'art-slot screen_contract_select'), el('h2', '', t('menu.contractTitle')), el('p', 'hint', t('menu.contractHint')), choices, extra, seedBox);
+    if (resumable) page.append(el('p', 'hint warn', t('menu.contractReplace')));
+    const acts = el('div', 'contract-acts');
+    acts.append(
+      button('btn back', t('menu.back'), () => {
+        menuPage = 'title';
+        sfx('click');
+        render();
+        (menuBox.querySelector('.ti') as HTMLElement | null)?.focus();
+      }),
+      button('bell big', t('menu.sign'), () => {
+        menuPage = 'title';
+        startRun(menuContract, inp.value.trim() || randomSeedText());
       }),
     );
-    menuBox.append(more);
+    page.append(acts);
+    menuBox.append(page);
   }
+
+  /** Fundo vivo da tela de título: fachada, luz da porta e da vela, névoa rasteira. Só CSS anima. */
+  function titleBackdrop(): HTMLElement {
+    const bg = el('div', 'title-bg');
+    bg.setAttribute('aria-hidden', 'true');
+    const art = el('div', 'title-art');
+    art.append(el('i', 'door-light'), el('i', 'candle-light'), el('i', 'floor-light'));
+    bg.append(art, el('i', 'fog fog-a'), el('i', 'fog fog-b'), el('i', 'title-shade'));
+    return bg;
+  }
+
+  // Setas para cima/baixo andam pelos itens do menu; Esc volta da escolha de contrato.
+  document.addEventListener('keydown', (e) => {
+    if (view !== 'menu' || modal !== null) return;
+    if (e.key === 'Escape' && menuPage === 'contract') {
+      menuPage = 'title';
+      render();
+      (menuBox.querySelector('.ti') as HTMLElement | null)?.focus();
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const list = Array.from(menuBox.querySelectorAll<HTMLElement>(menuPage === 'contract' ? '.contract, .contract-acts button' : '.ti'));
+    if (!list.length) return;
+    if ((e.target as HTMLElement).tagName === 'INPUT') return;
+    e.preventDefault();
+    const cur = list.indexOf(document.activeElement as HTMLElement);
+    const nxt = cur < 0 ? 0 : (cur + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
+    list[nxt]!.focus();
+  });
 
   // ---------- modais ----------
   function openModal(m: Modal): void {
@@ -1696,8 +1740,8 @@ export function mountApp(root: HTMLElement): void {
     (bench.children[idx(n)] as HTMLElement).focus();
   });
 
+  // Abrir o jogo sempre passa pela tela de título; uma partida salva aparece como "Continuar".
   if (location.hash === '#lab') view = 'lab';
-  else if (run && (run.phase === 'organize' || run.phase === 'reward' || run.phase === 'omen')) view = 'run';
   render();
   // Gancho para testes E2E/inspeção manual; não é API do jogo.
   (window as unknown as { __graveCredit?: unknown }).__graveCredit = {
