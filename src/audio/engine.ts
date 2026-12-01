@@ -50,12 +50,12 @@ export class AudioEngine {
     for (const b of BUSES) this.buses.get(b)?.gain.setTargetAtTime(busGain(settings, b), this.ctx.currentTime, 0.05);
   }
 
-  play(s: Sfx): void {
+  play(s: Sfx, pitch = 1): void {
     const ctx = this.ctx;
     const bus = this.buses.get('sfx');
     if (!ctx || !bus || busGain(this.settings, 'sfx') === 0) return;
     const now = ctx.currentTime;
-    for (const [f, at, dur, type] of SFX_NOTES[s]) this.tone(bus, f, now + at, dur, type, 0.25);
+    for (const [f, at, dur, type] of SFX_NOTES[s]) this.tone(bus, f * pitch, now + at, dur, type, 0.25);
   }
 
   private tone(bus: GainNode, f: number, at: number, dur: number, type: OscillatorType, peak: number): void {

@@ -16,7 +16,7 @@ export function clamp01(v: number): number {
   return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
 }
 
-export type Sfx = 'click' | 'place' | 'buy' | 'sell' | 'bell' | 'activate' | 'gain' | 'curse' | 'destroy' | 'ward' | 'omen' | 'win' | 'lose';
+export type Sfx = 'click' | 'place' | 'buy' | 'sell' | 'bell' | 'activate' | 'gain' | 'curse' | 'destroy' | 'ward' | 'omen' | 'win' | 'lose' | 'stamp';
 
 /** Notas de cada efeito: [frequência Hz, início s, duração s, forma]. Sintetizado, sem arquivos. */
 export const SFX_NOTES: Readonly<Record<Sfx, readonly (readonly [number, number, number, OscillatorKind])[]>> = {
@@ -32,6 +32,7 @@ export const SFX_NOTES: Readonly<Record<Sfx, readonly (readonly [number, number,
   ward: [[1046, 0, 0.3, 'sine'], [1318, 0.05, 0.3, 'sine']],
   omen: [[147, 0, 0.9, 'sine'], [156, 0, 0.9, 'sine']],
   win: [[392, 0, 0.25, 'triangle'], [494, 0.2, 0.25, 'triangle'], [587, 0.4, 0.6, 'triangle']],
+  stamp: [[70, 0, 0.18, 'square'], [140, 0, 0.12, 'triangle'], [880, 0.02, 0.05, 'triangle']],
   lose: [[294, 0, 0.35, 'sawtooth'], [220, 0.3, 0.35, 'sawtooth'], [147, 0.6, 0.8, 'sawtooth']],
 };
 export type OscillatorKind = 'sine' | 'square' | 'sawtooth' | 'triangle';
