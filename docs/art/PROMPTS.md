@@ -294,7 +294,7 @@ UI — ui_market_card. 1536×1024. Ficha horizontal de cartolina parda envelheci
 
 ### 32 · bg_shop_mobile
 ```text
-FUNDO — bg_shop_mobile. 1024×1536, vertical. O mesmo armazém do bg_shop_desktop recomposto em retrato: parede de gavetas em cima, porta entreaberta na borda esquerda. Faixa do topo (8%) escura e lisa. Da altura 12% a 60%, mármore do balcão liso, escuro e vazio. Faixa de baixo (15%) escura e lisa. Sem porta no centro.
+FUNDO — bg_shop_mobile. 1024×1536, vertical. O armazém do cenário fixo, recomposto em retrato: parede de gavetas em cima, porta entreaberta na borda esquerda. Faixa do topo (8%) escura e lisa. Da altura 12% a 60%, mármore do balcão liso, escuro e vazio. Faixa de baixo (15%) escura e lisa. Sem porta no centro.
 ```
 
 ### 33 · bg_title
@@ -319,7 +319,7 @@ CENA — end_defeat_debt (derrota por dívida). Exceção de formato: 1024×1024
 
 ### 37 · bg_shop_desktop_cursed (P3, opcional)
 ```text
-FUNDO — bg_shop_desktop_cursed. 1536×1024. Exatamente o mesmo enquadramento, câmera e posição de cada gaveta e objeto do bg_shop_desktop, depois de muitas noites de maldição: várias gavetas abertas sozinhas e escuras por dentro, lacres rompidos, umidade escorrendo pela cal, recibos enrolados, porta mais aberta, luar mais fraco. Exceção de paleta: #8063A6 só nas sombras mais fundas, até 10%. Mármore do centro e faixa direita continuam calmos. Sem olhos ou rostos nas gavetas.
+FUNDO — bg_shop_desktop_cursed. 1536×1024. O armazém do cenário fixo, com a composição do computador (terço central = mármore do balcão liso e vazio, guichê na faixa direita, porta entreaberta à esquerda), depois de muitas noites de maldição: várias gavetas abertas sozinhas e escuras por dentro, lacres rompidos, umidade escorrendo pela cal, recibos enrolados, porta mais aberta, luar mais fraco. Exceção de paleta: #8063A6 só nas sombras mais fundas, até 10%. Mármore do centro e faixa direita continuam calmos. Sem olhos ou rostos nas gavetas.
 ```
 
 ### 38 · char_owner_hand (opcional, só se você aprovar)
@@ -374,7 +374,7 @@ Servem só para ver o conjunto montado; não entram no jogo. O ChatGPT pode inve
 
 ### 59 · ui_mockup_desktop
 ```text
-MOCKUP — ui_mockup_desktop. 1536×1024. Tela de um jogo de puzzle no computador, vista plana. Fundo: o armazém frio do bg_shop_desktop, escurecido. Topo: régua fina #16151C com borda de latão e quatro valores com ícones de carimbo (lua, moeda furada, balança, barra de maldição #A34747). Centro: tabuleiro 5×5 de casas de mármore com borda de latão; quatro casas com relíquias (vela, crânio, espelho rachado, livro com cadeado); uma casa com contorno #E5B56B e duas com contorno tracejado #85B6A7. Abaixo, uma linha de texto pequeno e a sineta de latão grande, o elemento mais chamativo. Esquerda (22%): painel de papel pergaminho com linhas manuscritas curtas, moldura de madeira escura e cantoneiras de latão. Direita (22%): mesmo painel com quatro fichas pardas presas por barbante, cada uma com relíquia e etiqueta de preço. Sem logotipo, cursor ou janela do sistema; nada de estilo flat ou neon.
+MOCKUP — ui_mockup_desktop. 1536×1024. Tela de um jogo de puzzle no computador, vista plana. Fundo: o armazém do cenário fixo, escurecido. Topo: régua fina #16151C com borda de latão e quatro valores com ícones de carimbo (lua, moeda furada, balança, barra de maldição #A34747). Centro: tabuleiro 5×5 de casas de mármore com borda de latão; quatro casas com relíquias (vela, crânio, espelho rachado, livro com cadeado); uma casa com contorno #E5B56B e duas com contorno tracejado #85B6A7. Abaixo, uma linha de texto pequeno e a sineta de latão grande, o elemento mais chamativo. Esquerda (22%): painel de papel pergaminho com linhas manuscritas curtas, moldura de madeira escura e cantoneiras de latão. Direita (22%): mesmo painel com quatro fichas pardas presas por barbante, cada uma com relíquia e etiqueta de preço. Sem logotipo, cursor ou janela do sistema; nada de estilo flat ou neon.
 ```
 
 ### 60 · ui_mockup_mobile
