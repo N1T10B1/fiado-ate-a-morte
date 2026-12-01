@@ -252,3 +252,26 @@ body.reduce-motion .main-bell::before { transition: none; transform: none !impor
 /* Botões principais (começar, próximo, aceitar) no mesmo acabamento do sino. */
 .bell { background: linear-gradient(180deg, #3b2a22, #2a1d18); border: 2px solid var(--gold); color: var(--candle); box-shadow: 0 4px 14px #0009; min-height: 48px; }
 .modal .bell { color: var(--candle); }
+
+/* Menu inicial (pesquisa de UI, 2026-12-01): uma ação principal, desafio do dia em destaque, atalhos discretos. */
+.menu { max-width: 880px; margin: 0 auto; width: 100%; }
+.menu-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+@media (max-width: 720px) { .menu-grid { grid-template-columns: 1fr; } }
+.menu-main { gap: 12px; }
+.menu-main .lead { margin: 0; font-size: 1.05rem; line-height: 1.5; }
+.bell.big { width: 100%; min-height: 56px; font-size: 1.3rem; }
+.contract-pick > summary, .seed-box > summary { cursor: pointer; color: var(--gold); font-family: var(--f-display); font-size: 1rem; padding: 6px 0; list-style-position: inside; }
+.contract-pick[open] { display: grid; gap: 10px; }
+.contract-pick.flat > summary { display: none; }
+.contract-pick .offers.contracts { display: grid; gap: 8px; }
+.seed-box > summary { font-family: inherit; font-size: .9rem; color: var(--muted, #a59a8a); }
+.seed-box .hint { margin: 6px 0 0; }
+.daily { border-color: var(--gold); background: radial-gradient(ellipse at 50% 0%, #e5b56b1f, transparent 70%), var(--abyss-2); }
+.daily .daily-date { font-family: var(--f-display); color: var(--candle); font-size: .95rem; letter-spacing: .05em; text-transform: lowercase; }
+.daily .btn { width: 100%; }
+.daily .daily-next { margin: 0; font-variant-numeric: tabular-nums; }
+.menu-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; color: var(--gold); font-size: .95rem; }
+.menu-stats span + span::before { content: "·"; margin-right: 18px; color: var(--ash); }
+.menu-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; }
+.menu-links .link { background: none; border: none; color: inherit; opacity: .8; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ash); padding: 10px 4px; min-height: 44px; font: inherit; cursor: pointer; }
+.menu-links .link:hover { opacity: 1; color: var(--candle); text-decoration-color: var(--candle); }
