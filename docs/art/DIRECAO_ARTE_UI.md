@@ -94,6 +94,8 @@ Ordem dentro do lote A (igual à de `arte/prompts-amostra-chatgpt.md`): a vela s
 Os prompts 01–05 são os mesmos da amostra, com duas mudanças: o plano B do fundo magenta e o bloco de estilo padronizado (o mesmo texto em todas as relíquias).
 
 ## 5. Fluxo com o Rafael
+> **v2 (2026-12-01, pedido do Rafael):** sem imagens de referência anexadas. Usar [`PROMPTS.md`](PROMPTS.md): um prompt inicial com as regras fixas por tipo (RELÍQUIA, ÍCONE, UI, TEXTURA, FUNDO, CENA, MOCKUP), colado uma vez no começo da conversa, e depois um prompt curto por imagem, na ordem do arquivo. Os passos abaixo valem para a versão antiga.
+
 1. Abrir o arquivo da imagem em `docs/art/prompts/`, colar o bloco `text` numa conversa nova do ChatGPT, anexando o que a tabela do arquivo pede.
 2. Conferir os três a cinco itens da lista do arquivo.
 3. Anexar a imagem no projeto dizendo o ID. Eu confiro (bíblia, seção 12), recorto o fundo se vier magenta, exporto WebP nos tamanhos certos e registro no manifesto.

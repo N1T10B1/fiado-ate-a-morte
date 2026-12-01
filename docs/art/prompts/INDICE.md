@@ -1,5 +1,7 @@
 # Prompts de arte — índice
 
+> **Substituído em 2026-12-01 por [`../PROMPTS.md`](../PROMPTS.md)** (prompt inicial + prompts curtos, sem anexos). Estes arquivos ficam só como histórico e detalhe de exportação.
+
 Um arquivo por imagem, na ordem de geração. Veja a ordem e o fluxo em `../DIRECAO_ARTE_UI.md`.
 
 | # | ID | Imagem | Lote | Gerar | Arquivo |
