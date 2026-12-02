@@ -54,6 +54,7 @@ Pedido do Rafael: jogo completo com placeholders, lapidar depois do playtest. De
 | D030 | HIPÓTESE | Auditoria: na última noite do contrato completo, multa de 5 por relíquia que não ativou, cobrada com o tributo. | `tests/full-game.test.ts` |
 | D031 | HIPÓTESE | Seis presságios entre noites (50% de chance, da noite 2 até a penúltima), sempre recusáveis, sorteados pelo PRNG de gameplay. | `tests/full-game.test.ts` |
 | D032 | HIPÓTESE | Curva do completo 10/22/38/58/85/120/165/220; cálice comum 5 (+12/+6); calendário comum 5 (+2 por noite passada). Bot com 300 seeds: curto 56%, completo 22,7%. Calendário e cálice dominam as bancadas vencedoras: revisar no playtest. | `tests/sim/balance.test.ts` (`SIM_FULL=300`) |
+| D033 | HIPÓTESE | A tela da partida deixa de mostrar a prévia exata (ganho, maldição e saldo antes do sino), para o sino ter suspense. `forecastNight`/`previewNight` continuam no motor (laboratório, testes, bots). Reverter é só voltar a desenhar a prévia. Pedido do Rafael em 2026-12-01 ("cara de jogo"). | `src/ui/app.ts` |
 
 ## v0.5.0 — 2026-12-02 (etapa 4 do plano "cara de jogo": bancada que cresce e pedido da noite)
 Pedido do Rafael (2026-12-01): implementar o plano do diagnóstico, separado em threads. Números são hipóteses para o playtest. `RULES_VERSION` sobe para `alpha-0.2` (saves antigos vão para backup, como em D027).

@@ -521,6 +521,10 @@ export function mountApp(root: HTMLElement): void {
       purseLabel.textContent = t('ledger.labGain');
       receipt.hidden = true;
       order.hidden = true;
+      if (announcedOrder !== null) {
+        announcedOrder = null;
+        emit('gc:request', { text: null, kind: null });
+      }
     }
     setCurse(curCurse());
     gainCounter.textContent = '';
@@ -532,7 +536,15 @@ export function mountApp(root: HTMLElement): void {
     return t(`order.${q.kind}` as StringKey, { relic, n: q.target });
   }
 
+  /** Último pedido anunciado ao guichê (o morto mostra no bilhete dele; texto null esconde). */
+  let announcedOrder: string | null = null;
+
   function renderOrder(q: NightRequest | null, r: RunState): void {
+    const say = q && r.phase === 'organize' ? orderText_(q) : null;
+    if (say !== announcedOrder) {
+      announcedOrder = say;
+      emit('gc:request', { text: say, kind: q?.kind ?? null });
+    }
     order.hidden = q === null;
     order.className = 'order';
     if (!q) return;
