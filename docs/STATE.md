@@ -20,6 +20,7 @@ Data: 2026-11-28 | Fase: jogo completo alpha com placeholders em PR (#6), aguard
 - Arte e UI final: thread separada (PR #11). A UI já usa os IDs combinados como molduras placeholder.
 
 - **Metaprogressão (2026-12-02, etapa 6 do plano "cara de jogo")**: relíquias do completo trancadas por marcos, lembranças, 3 melhorias da loja e 5 níveis de juros (D050–D053, hipóteses). Evidência: typecheck ok, **180 testes** passando, build ok; Chromium headless no computador e a 390 px: livro de desbloqueios, seletor de juros e ganhos no fim da partida, sem erros de console. Arte pendente: `icon_memento`, `icon_perks_sheet`, `bg_unlocks` (prompts 88–90); por enquanto o óbolo envelhecido faz o papel da lembrança.
+- **Mesa de jogo (2026-12-01, PR da branch `claude/project-thread-anuwiz`)**: Rafael achou o jogo com "cara de projeto de IA". A partida virou uma mesa em tela cheia (parede com noite e calendário de dívidas e `#guiche` reservado ao cliente morto; balcão com moedas, recibo da dívida, maldição, bancada, penhores como objetos com etiqueta e sino grande), arrastar e soltar, ficha curta das relíquias, livro-caixa e pausa em modais, laboratório só por `#lab`. Sem prévia exata (D033). A noite é animada (fio de luz, +N, moedas voando, contador do ganho, carimbo Pago). Ganchos `gc:render`, `gc:night-start`, `gc:night-end` em `#stage`. Etapas seguintes em threads próprias: cliente e tutorial, bancada que cresce e pedidos, menu de título, metaprogressão, prompts de arte nova.
 
 ## Gates
 - P0-G (contratos D001–D009 e dados): aberto. P1-001 não dependia deles (D012).
