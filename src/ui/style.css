@@ -131,6 +131,17 @@ html.view-table, html.view-table body { height: 100%; overflow: hidden; }
 .r-stamp { position: absolute; right: 6px; top: 50%; translate: 0 -50%; font-family: var(--f-display); font-size: 1.3rem; padding: 2px 10px; border: 3px solid currentColor; border-radius: 4px; transform: rotate(-8deg); opacity: 0; pointer-events: none; }
 .r-stamp.paid { color: #2f6b47; opacity: .9; }
 .r-stamp.unpaid { color: #9b1d1d; opacity: .95; font-size: 1rem; }
+/* Ficha do pedido do morto (D041). Placeholder até a arte ui_order_note (prompt 85). */
+.order { position: relative; background: url('../assets/ui/tex_paper.webp') center / 260px, #cdbf9f; color: var(--ink); padding: 8px 14px 10px; transform: rotate(-1deg); box-shadow: 0 5px 12px #0009; max-width: 240px; border-left: 4px solid #8c6a3f; }
+.order[hidden] { display: none; }
+.o-title { font-family: var(--f-display); font-size: .85rem; color: #4a3b2c; }
+.o-text { font-size: .92rem; line-height: 1.3; margin: 2px 0 4px; font-style: italic; }
+.o-reward { font-size: .75rem; color: #3d322c; }
+.order.done { border-left-color: #2f6b47; }
+.order.done::after { content: "✓"; position: absolute; right: 8px; top: 4px; color: #2f6b47; font-size: 1.3rem; }
+.order.failed { opacity: .75; }
+.order.offended { border-left-color: #9b1d1d; }
+.order.offended::after { content: "✕"; position: absolute; right: 8px; top: 4px; color: #9b1d1d; font-size: 1.3rem; }
 
 .cursebox { width: 100%; max-width: 280px; }
 .c-label { font-family: var(--f-display); color: #d97b7b; letter-spacing: .05em; }
@@ -170,6 +181,16 @@ html.view-table, html.view-table body { height: 100%; overflow: hidden; }
 .cell.hover { box-shadow: inset 0 0 0 3px var(--candle), 0 0 18px #e5b56b88; }
 .cell.blocked { background: repeating-linear-gradient(45deg, #a3474755 0 6px, transparent 6px 12px), url('../assets/ui/ui_bench_slot.webp') center / 100% 100% no-repeat; cursor: not-allowed; }
 .cell.blocked .glyph { color: var(--ritual); }
+/* Bancada que cresce (D040): casas trancadas são tábuas escuras; as compráveis mostram o preço.
+   Placeholder até chegar a arte ui_bench_slot_locked (prompt 84). */
+.cell.locked { background: repeating-linear-gradient(-35deg, #2a211ee6 0 14px, #342a27e6 14px 16px), #1d1916; box-shadow: inset 0 0 0 1px #0008, inset 0 6px 12px #0007; opacity: .55; cursor: default; }
+.cell.locked.buyable { opacity: .9; cursor: pointer; box-shadow: inset 0 0 0 1px #b49a6566, inset 0 6px 12px #0007; }
+.cell.locked.buyable:hover, .cell.locked.confirm { box-shadow: inset 0 0 0 2px var(--candle), 0 0 16px #e5b56b55; }
+.cell.locked .price { font-family: var(--f-num); font-size: clamp(.75rem, 2.2vh, 1.05rem); color: var(--gold); text-shadow: 0 1px 2px #000; }
+.cell.locked .price { display: inline-flex; align-items: center; gap: 3px; }
+.cell.locked .price::before { content: ""; width: 1em; height: 1em; background: url('../assets/icons/icon_obol.webp') center / contain no-repeat; }
+.cell.locked.poor .price { color: var(--parchment-dim); opacity: .7; }
+.cell.locked.confirm .price { color: var(--candle); }
 .cell.awake { filter: brightness(1.18); box-shadow: 0 0 16px #e5b56b77; }
 .cell.fizzle .obj { filter: grayscale(.7) brightness(.8); }
 .draggable { touch-action: none; }
@@ -313,6 +334,10 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
   .r-num { font-size: 1.5rem; }
   .r-stamp { font-size: 1rem; right: -4px; }
   .cursebox { width: auto; flex: 1; min-width: 110px; max-width: 170px; }
+  .order { flex-basis: 100%; max-width: none; padding: 4px 10px 6px; transform: none; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .o-title { display: none; }
+  .o-text { font-size: .8rem; margin: 0; flex: 1; min-width: 60%; }
+  .o-reward { font-size: .7rem; }
   .c-label { font-size: .75rem; }
   .c-band { display: none; }
   .tip { position: absolute; left: 10px; right: 10px; bottom: 8px; max-width: none; z-index: 3; margin: 0; }

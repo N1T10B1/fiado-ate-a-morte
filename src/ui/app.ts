@@ -11,8 +11,13 @@ import {
   createGrid,
   createRun,
   curseBand,
+  canOpen,
   hungryFloorTarget,
   inBounds,
+  nextCellCost,
+  tipFor,
+  REQUEST,
+  type NightRequest,
   neighbors,
   OMEN,
   omenAvailable,
@@ -225,8 +230,15 @@ export function mountApp(root: HTMLElement): void {
   bar.append(fill);
   const curseBandEl = el('div', 'c-band');
   curseBox.append(curseLabel, bar, curseBandEl);
+  // pedido do morto da noite (D041); o guichê pode reposicionar esta ficha
+  const order = el('div', 'order');
+  order.id = 'pedido';
+  const orderTitle = el('div', 'o-title');
+  const orderText = el('div', 'o-text');
+  const orderReward = el('div', 'o-reward');
+  order.append(orderTitle, orderText, orderReward);
   const tip = el('div', 'tip');
-  left.append(purse, receipt, curseBox, tip);
+  left.append(purse, receipt, order, curseBox, tip);
 
   // centro: bancada
   const center = el('div', 'center');
@@ -278,6 +290,10 @@ export function mountApp(root: HTMLElement): void {
     return id == null ? null : (curInstances()[id]?.relic ?? null);
   };
   const isBlocked = (i: number) => inRun() && run!.blockedCell !== null && idx(run!.blockedCell) === i;
+  /** Casa trancada da bancada que cresce (só na partida; o laboratório usa a bancada inteira). */
+  const isLocked = (i: number) => inRun() && run!.openCells[i] !== true;
+  /** Casa trancada que o jogador tocou uma vez: o segundo toque compra. */
+  let pendingOpen: number | null = null;
   const organizing = () => !playing && (view === 'lab' || (inRun() && run!.phase === 'organize'));
   const labPreview = () =>
     resolveNight({ grid: lab.grid, instances: lab.instances, curse: lab.curse, destroyedThisRun: lab.destroyedThisRun, night: lab.night });
@@ -489,6 +505,7 @@ export function mountApp(root: HTMLElement): void {
       receiptLabel.textContent = t('hud.debt');
       receiptNum.textContent = String(r.phase === 'organize' ? tributeFor(r) : (r.lastNight?.tribute ?? tributeFor(r)));
       if (r.tributeDiscount > 0) receiptExtra.textContent = t('ledger.discount', { n: r.tributeDiscount });
+      renderOrder(r.phase === 'organize' ? r.request : (r.lastNight?.request ?? null), r);
       const n = r.lastNight;
       if (sceneReady && n && r.phase !== 'organize') {
         if (n.paid) {
@@ -503,10 +520,33 @@ export function mountApp(root: HTMLElement): void {
       setPurse(lab.result ? lab.result.gain : 0);
       purseLabel.textContent = t('ledger.labGain');
       receipt.hidden = true;
+      order.hidden = true;
     }
     setCurse(curCurse());
     gainCounter.textContent = '';
     gainCounter.classList.remove('on');
+  }
+
+  function orderText_(q: NightRequest): string {
+    const relic = q.relic ? relicText(q.relic).name : '';
+    return t(`order.${q.kind}` as StringKey, { relic, n: q.target });
+  }
+
+  function renderOrder(q: NightRequest | null, r: RunState): void {
+    order.hidden = q === null;
+    order.className = 'order';
+    if (!q) return;
+    order.dataset['kind'] = q.kind;
+    orderTitle.textContent = t('order.title');
+    orderText.textContent = orderText_(q);
+    const tipN = tipFor(r.phase === 'organize' ? tributeFor(r) : (r.lastNight?.tribute ?? tributeFor(r)));
+    const reward =
+      q.kind === 'favorite'
+        ? t('order.rewardUpTo', { n: tipN * REQUEST.favoriteCapMultiplier })
+        : t('order.reward', { n: q.kind === 'offering' ? tipN * REQUEST.offeringTipMultiplier : tipN });
+    orderReward.textContent = q.kind === 'aversion' ? `${reward} · ${t('order.risk', { n: REQUEST.aversionCurse })}` : reward;
+    const o = r.lastNight?.requestOutcome;
+    if (sceneReady && r.phase !== 'organize' && o) order.classList.add(o.fulfilled ? 'done' : o.curse > 0 ? 'offended' : 'failed');
   }
 
   function renderTools(): void {
@@ -547,6 +587,17 @@ export function mountApp(root: HTMLElement): void {
         b.setAttribute('aria-label', `${where}: ${tx.name}${RELICS[relic].trigger === 'start' ? ` (${t('bench.start')})` : ''}`);
         b.title = tx.name;
         attachDrag(b, { kind: 'cell', i });
+      } else if (isLocked(i)) {
+        b.classList.add('locked');
+        const r = run!;
+        if (r.phase === 'organize' && canOpen(r.openCells, r.grid, c)) {
+          const price = nextCellCost(r);
+          b.classList.add('buyable');
+          if (pendingOpen === i) b.classList.add('confirm');
+          if (r.balance < price) b.classList.add('poor');
+          b.append(el('span', 'price', price));
+          b.setAttribute('aria-label', `${where}: ${t('bench.locked')}, ${t('bench.buyCell', { n: price })}`);
+        } else b.setAttribute('aria-label', `${where}: ${t('bench.locked')}`);
       } else if (isBlocked(i)) {
         b.classList.add('blocked');
         b.append(el('span', 'glyph', '✕'));
@@ -837,6 +888,8 @@ export function mountApp(root: HTMLElement): void {
     const n = run?.lastNight;
     if (!n) return [];
     const out: string[] = [];
+    const o = n.requestOutcome;
+    if (o) out.push(o.fulfilled ? t('end.orderDone', { n: o.tip }) : o.curse > 0 ? t('end.orderOffended', { n: o.curse }) : t('end.orderFailed'));
     if (n.fine > 0) out.push(t('end.fine', { n: n.fine }));
     if (n.penalty?.kind === 'block') out.push(t('end.blocked', { cell: cellName(n.penalty.cell) }));
     if (n.penalty?.kind === 'consume') out.push(t('end.consumed', { relic: relicText(n.penalty.relic).name }));
@@ -1195,6 +1248,11 @@ export function mountApp(root: HTMLElement): void {
     focusIdx = i;
     notice = null;
     if (!organizing()) return;
+    if (isLocked(i)) {
+      tryOpenCell(i);
+      return;
+    }
+    pendingOpen = null;
     const g = curGrid();
     const k = selOffer();
     if (k != null && inRun()) {
@@ -1239,6 +1297,35 @@ export function mountApp(root: HTMLElement): void {
       return;
     }
     moveRelic(si, i);
+  }
+
+  /** Primeiro toque numa casa trancada mostra o preço; o segundo compra (D040). */
+  function tryOpenCell(i: number): void {
+    if (!run) return;
+    const c = rc(i);
+    if (!canOpen(run.openCells, run.grid, c)) {
+      pendingOpen = null;
+      say(t('err.cell_not_openable'));
+      return render();
+    }
+    if (pendingOpen !== i) {
+      pendingOpen = i;
+      sel = null;
+      sfx('click');
+      say(t('bench.confirmCell', { n: nextCellCost(run) }));
+      return render();
+    }
+    pendingOpen = null;
+    if (!act({ type: 'openCell', at: c })) return render();
+    sfx('buy');
+    say(t('bench.cellBought', { n: nextCellCost(run) }));
+    render();
+    const cellEl = bench.children[i] as HTMLElement | undefined;
+    if (cellEl && !reduceMotion())
+      cellEl.animate([{ transform: 'scale(.6)', opacity: 0.3 }, { transform: 'scale(1.08)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], {
+        duration: 380,
+        easing: 'cubic-bezier(.3,.7,.4,1)',
+      });
   }
 
   function moveRelic(from: number, to: number): void {
@@ -1325,7 +1412,7 @@ export function mountApp(root: HTMLElement): void {
           const d = shop.querySelector('.sell-drop');
           if (d) d.textContent = t('shop.sellDrop', { n: sellPrice(r) });
         }
-      } else for (const c of Array.from(bench.children)) if (!(c as HTMLElement).classList.contains('filled') && !(c as HTMLElement).classList.contains('blocked')) c.classList.add('drop-ok');
+      } else for (const c of Array.from(bench.children)) if (!(c as HTMLElement).classList.contains('filled') && !(c as HTMLElement).classList.contains('blocked') && !(c as HTMLElement).classList.contains('locked')) c.classList.add('drop-ok');
       sfx('click');
     }
     drag.ghost.style.left = `${e.clientX}px`;
@@ -1572,6 +1659,27 @@ export function mountApp(root: HTMLElement): void {
     if (inRun() && run!.lastNight) {
       const n = run!.lastNight;
       const r = run!;
+      // Pedido do morto: a gorjeta voa da ficha para a bolsa; a ofensa sobe a maldição.
+      const o = n.requestOutcome;
+      if (o && n.outcome !== 'curse_defeat') {
+        order.classList.add(o.fulfilled ? 'done' : o.curse > 0 ? 'offended' : 'failed');
+        if (o.tip > 0) {
+          void floatText(fxLayer, centerIn(order, fxLayer), t('order.tip', { n: o.tip }), 'gain', reduced());
+          const coins = Math.min(8, Math.max(1, Math.ceil(o.tip / 4)));
+          const startShown = shown;
+          await flyCoins(fxLayer, centerIn(order, fxLayer), centerIn(pile, fxLayer), coins, reduced(), (k) => {
+            shown = startShown + Math.round((o.tip * (k + 1)) / coins);
+            purseNum.textContent = String(shown);
+            sfx('gain');
+          });
+          await pause(0.5);
+        } else if (o.curse > 0) {
+          void floatText(fxLayer, centerIn(curseBox, fxLayer), `+${o.curse}`, 'curse', reduced());
+          setCurse(r.curse);
+          void shake(order, reduced(), 5, 260);
+          await pause(0.8);
+        } else await pause(0.3);
+      }
       if (n.fine > 0) {
         void floatText(fxLayer, centerIn(receipt, fxLayer), `−${n.fine}`, 'curse', reduced());
         shown = Math.max(0, shown - n.fine);
