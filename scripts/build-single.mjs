@@ -12,7 +12,13 @@ const code = readFileSync(join(dist, 'assets', js), 'utf8').replace(/<\/script/g
 const style = readFileSync(join(dist, 'assets', css), 'utf8');
 const fonts =
   'https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap';
-const html = `<title>Grave Credit</title>
+// Documento completo com charset: aberto direto do disco (file://), sem <meta charset> o navegador
+// lê o UTF-8 como Windows-1252 e os acentos viram "Ã§".
+const html = `<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Grave Credit</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="${fonts}">
 <style>${style}</style>
