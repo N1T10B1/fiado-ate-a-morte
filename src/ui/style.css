@@ -301,7 +301,7 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
   .night-title { font-size: 1.15rem; }
   .calendar .day { font-size: .72rem; min-width: 1.8em; }
   .tool.round { width: 42px; height: 42px; }
-  .counter { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 6px; padding: 6px 10px 10px; }
+  .counter { display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 10px; }
   .left { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; order: 0; }
   .purse { grid-template-columns: 40px auto; column-gap: 6px; }
   .pile { width: 40px; height: 44px; transform: scale(.6); transform-origin: bottom left; }
@@ -315,15 +315,14 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
   .cursebox { width: auto; flex: 1; min-width: 110px; max-width: 170px; }
   .c-label { font-size: .75rem; }
   .c-band { display: none; }
-  .tip { position: absolute; left: 10px; right: 10px; bottom: 8px; max-width: none; z-index: 3; margin: 0; }
+  .tip { position: absolute; left: 10px; right: 10px; bottom: 132px; max-width: none; z-index: 3; margin: 0; }
   .tip:not(.on) { display: none; }
-  .center { order: 1; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .center { order: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; flex: 0 1 auto; }
   .gain-counter { min-height: 0; height: 0; overflow: visible; position: relative; z-index: 2; }
   .gain-counter.on { height: auto; }
   .benchwrap { max-width: 100%; width: min(100%, 52vh); height: auto; }
-  .tools { position: absolute; left: 10px; bottom: 12px; z-index: 2; }
-  .stage:has(.tip.on) .tools { display: none; }
-  .right { order: 2; flex-direction: row; align-items: flex-end; gap: 6px; }
+  .tools .tool { min-height: 34px; padding: 4px 12px; }
+  .right { order: 2; flex-direction: row; align-items: flex-end; gap: 6px; margin-top: auto; }
   .shop { flex: 1; padding: 4px; gap: 4px; }
   .shop-title { display: none; }
   .wares { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
