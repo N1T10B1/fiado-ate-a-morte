@@ -19,6 +19,8 @@ Data: 2026-11-28 | Fase: jogo completo alpha com placeholders em PR (#6), aguard
 - Balanceamento por bot (300 seeds): curto 56%, completo 22,7%. Risco: calendário e cálice dominam as bancadas vencedoras.
 - Arte e UI final: thread separada (PR #11). A UI já usa os IDs combinados como molduras placeholder.
 
+- **Bancada que cresce e pedido da noite (2026-12-02, etapa 4 do plano "cara de jogo")**: a bancada começa 3×3 e o jogador compra casas vizinhas (D040); cada noite o morto faz um pedido que paga gorjeta ou, na aversão, ofende e soma maldição (D041). Motor em `src/core/bench.ts` e `src/core/requests.ts`; na tela do balcão, casas trancadas mostram o preço (dois toques compram) e a ficha "Pedido do morto" fica na coluna esquerda, com a gorjeta voando para a bolsa no acerto de contas. `RULES_VERSION` = `alpha-0.2`. Evidência: typecheck ok; **183 testes** passando; build ok; fumaça no Chromium a 1366×768 e 390×844 (comprar casa, noite 1 com gorjeta, recompensa).
+
 ## Gates
 - P0-G (contratos D001–D009 e dados): aberto. P1-001 não dependia deles (D012).
 - P1-G: não iniciado.

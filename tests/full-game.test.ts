@@ -140,8 +140,9 @@ describe('contrato completo', () => {
   });
 
   it('auditoria: cada relíquia que não ativa na última noite custa 5', () => {
-    let s = { ...full('aud'), balance: 100_000, night: 8 };
-    s = { ...s, grid: { ...s.grid, cells: s.grid.cells.map((c, i) => (i === 24 ? 99 : c)) }, instances: { ...s.instances, 99: { relic: 'skull' } }, nextId: 100 };
+    let s = { ...full('aud'), balance: 100_000, night: 8, request: null };
+    // crânio isolado em (3,3), dentro da bancada 3×3 inicial: não ativa
+    s = { ...s, grid: { ...s.grid, cells: s.grid.cells.map((c, i) => (i === 18 ? 99 : c)) }, instances: { ...s.instances, 99: { relic: 'skull' } }, nextId: 100 };
     const fc = forecastNight(s);
     expect(fc.fine).toBe(5);
     const t = must(s, { type: 'ring' });
@@ -151,14 +152,15 @@ describe('contrato completo', () => {
   it('maldição 60–89: bloqueia a primeira célula livre na próxima noite', () => {
     const s = { ...full('bloq'), curse: 60, balance: 1000 };
     const fc = forecastNight(s);
-    expect(fc.penalty).toEqual({ kind: 'block', cell: { row: 0, col: 0 } });
+    // primeira casa livre e liberada (a bancada começa 3×3 no centro)
+    expect(fc.penalty).toEqual({ kind: 'block', cell: { row: 1, col: 1 } });
     let t = must(s, { type: 'ring' });
-    expect(t.blockedCell).toEqual({ row: 0, col: 0 });
+    expect(t.blockedCell).toEqual({ row: 1, col: 1 });
     t = must(t, { type: 'skipReward' });
     if (t.phase === 'omen') t = must(t, { type: 'omen', accept: false });
-    expect(applyAction(t, { type: 'move', from: { row: 2, col: 1 }, to: { row: 0, col: 0 } })).toEqual({ ok: false, error: 'cell_blocked' });
+    expect(applyAction(t, { type: 'move', from: { row: 2, col: 1 }, to: { row: 1, col: 1 } })).toEqual({ ok: false, error: 'cell_blocked' });
     const buy = applyAction(t, { type: 'buy', offer: 0 });
-    if (buy.ok) expect(getAt(buy.value.grid, { row: 0, col: 0 })).toBeNull();
+    if (buy.ok) expect(getAt(buy.value.grid, { row: 1, col: 1 })).toBeNull();
   });
 
   it('maldição 90–99: consome a última relíquia em ordem de leitura, prevista na prévia', () => {
@@ -208,7 +210,7 @@ describe('presságios', () => {
   });
   it('assoalho com fome: devora a relíquia mais barata e paga 3×', () => {
     const b = base();
-    // vela e pena custam 4; a pena (0,4) vem antes da vela (2,1) na ordem de leitura
+    // vela e pena custam 4; a pena (1,3) vem antes da vela (2,1) na ordem de leitura
     expect(b.instances[hungryFloorTarget(b)!]!.relic).toBe('feather');
     const s = run('hungry_floor');
     expect(s.balance).toBe(50 + 12);
