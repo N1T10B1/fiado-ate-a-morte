@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado": "2026-12-01",
+  "atualizado": "2026-12-02",
   "nota": "Originais ficam na pasta do projeto (arte/recebidas/<data>/), fora do Git, identificados por sha256. Conferências em CONFERENCIA.md de cada pasta. bg_shop_mobile v1 recusado e substituído pela v2.",
   "assets": [
     {
@@ -1843,6 +1843,206 @@
       "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
       "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
       "nota": "v2 corrigida; recorte 9:16 central e ampliação de 1,25×"
+    },
+    {
+      "id": "ui_coin",
+      "status": "aprovado",
+      "finalidade": "moeda que voa na resolução da noite e no acerto de contas",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_coin.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "dcdc271deb84bbede3c7059505d59a8cee135a1b1bab148259120f6df97d87ae"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_coin.webp",
+          "dimensoes": [
+            96,
+            109
+          ],
+          "bytes": 6042
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
+    },
+    {
+      "id": "ui_coin_pile",
+      "status": "aprovado",
+      "finalidade": "pilha de óbolos ao lado do saldo, em 4 alturas",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_coin_pile_limpo.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "39d3aaa48a3301d42ff710a97c07cddc1c8158faa53190849e2fc87bfd86d3a6"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_coin_pile_1.webp",
+          "dimensoes": [
+            102,
+            103
+          ],
+          "bytes": 5688
+        },
+        {
+          "caminho": "src/assets/ui/ui_coin_pile_2.webp",
+          "dimensoes": [
+            117,
+            163
+          ],
+          "bytes": 10274
+        },
+        {
+          "caminho": "src/assets/ui/ui_coin_pile_3.webp",
+          "dimensoes": [
+            176,
+            208
+          ],
+          "bytes": 16348
+        },
+        {
+          "caminho": "src/assets/ui/ui_coin_pile_4.webp",
+          "dimensoes": [
+            236,
+            256
+          ],
+          "bytes": 22674
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "usar a versão limpa (sem névoa); recortada em 4 na mesma escala"
+    },
+    {
+      "id": "ui_bell_counter",
+      "status": "aprovado",
+      "finalidade": "sino grande do balcão",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_bell_counter.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "0c013a0998791adc68ea92e71f86b46996436474183e16ff720345ba8c7e16f8"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_bell_counter.webp",
+          "dimensoes": [
+            384,
+            380
+          ],
+          "bytes": 45324
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
+    },
+    {
+      "id": "ui_receipt_tribute",
+      "status": "aprovado",
+      "finalidade": "recibo da dívida de hoje",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_receipt_tribute.png",
+        "dimensoes": [
+          1024,
+          1536
+        ],
+        "sha256": "53ace04a9d02d623eef52dd293407de8f0ad7425c8645594a1d17a075290325d"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_receipt_tribute.webp",
+          "dimensoes": [
+            384,
+            593
+          ],
+          "bytes": 41988
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
+    },
+    {
+      "id": "ui_stamp_paid",
+      "status": "aprovado",
+      "finalidade": "carimbo Pago no recibo",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_stamp_paid.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "81ed3844f6513919affb0feb3d4a5cccae3ed957eea2ffb878556c4ac8f4618c"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_stamp_paid.webp",
+          "dimensoes": [
+            320,
+            144
+          ],
+          "bytes": 16770
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
+    },
+    {
+      "id": "ui_stamp_unpaid",
+      "status": "aprovado",
+      "finalidade": "carimbo Faltou no recibo",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_stamp_unpaid.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "e93e0245391bed42f2df94c976387616bc56407d2e014b46a9a1afda737d7a32"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_stamp_unpaid.webp",
+          "dimensoes": [
+            320,
+            153
+          ],
+          "bytes": 22622
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
+    },
+    {
+      "id": "ui_night_card",
+      "status": "aprovado",
+      "finalidade": "cartão Noite N de M com o calendário de dívidas",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_night_card.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "74fa60d44e9d35bb14389a986379b89d8abcf41a20c2b2a69955ff7173aee9e6"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_night_card.webp",
+          "dimensoes": [
+            512,
+            346
+          ],
+          "bytes": 33806
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
     }
   ]
 }

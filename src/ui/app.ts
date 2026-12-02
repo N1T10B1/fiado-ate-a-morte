@@ -454,13 +454,8 @@ export function mountApp(root: HTMLElement): void {
 
   function setPurse(n: number): void {
     purseNum.textContent = String(n);
-    pile.textContent = '';
-    const coins = Math.max(0, Math.min(14, Math.ceil(n / 6)));
-    for (let k = 0; k < coins; k++) {
-      const c = el('i');
-      c.style.setProperty('--k', String(k));
-      pile.append(c);
-    }
+    // Pilha de moedas em 4 alturas (ui_coin_pile_1..4); vazia sem óbolos.
+    pile.dataset['level'] = String(n <= 0 ? 0 : n < 10 ? 1 : n < 30 ? 2 : n < 70 ? 3 : 4);
   }
 
   function setCurse(curse: number): void {
