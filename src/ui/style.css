@@ -447,10 +447,14 @@ html.view-menu, html.view-menu body { background: #0d1317; }
 
 /* --- celular e telas estreitas: nome em cima, porta no meio, menu embaixo --- */
 @media (max-width: 760px) {
-  .title-art { top: 0; left: 50%; width: auto; height: 62svh; height: 62vh; transform: translateX(-56%); }
-  .title-shade { background: linear-gradient(180deg, #0d1317e6 0%, #0d131799 16%, #0d131700 30%, #0d131700 44%, #0d1317cc 56%, #0d1317 64%); }
-  .fog { bottom: auto; top: 40vh; height: 22vh; }
-  .fog-b { top: 46vh; }
+  /* Fundo próprio do celular (bg_title_mobile, 2:3): porta no meio, topo e base escuros. */
+  .title-art { top: 0; left: 0; width: max(100vw, 66.667vh); width: max(100vw, 66.667svh); aspect-ratio: 2 / 3; transform: translateX(clamp(calc(100vw - 100%), calc(50vw - 40%), 0px)); background-image: url('../assets/backgrounds/bg_title_mobile.webp'); }
+  .door-light { left: 18%; top: 29%; width: 29%; height: 32%; }
+  .candle-light { left: 32.5%; top: 45%; width: 5%; }
+  .floor-light { left: 12%; top: 56%; width: 40%; height: 9%; }
+  .title-shade { background: linear-gradient(180deg, #0d1317d9 0%, #0d131780 18%, #0d131700 30%, #0d131700 60%, #0d1317aa 68%, #0d1317 78%); }
+  .fog { bottom: auto; top: 50vh; height: 18vh; }
+  .fog-b { top: 55vh; }
   .menu { margin: 0 auto; width: 100%; max-width: 460px; justify-content: space-between; gap: 10px; }
   .hero .emblem { width: min(150px, 38vw); }
   .hero .title { font-size: clamp(2.3rem, 11vw, 3rem); }
