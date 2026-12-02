@@ -55,23 +55,25 @@ export function tutorialConfig(cfg: RunConfig): RunConfig {
   const skull = cfg.startRelics.find((s) => s.relic === 'skull');
   const candleIx = cfg.startRelics.findIndex((s) => s.relic === 'candle');
   if (!skull || candleIx < 0) return cfg;
+  // Bancada que cresce (etapa 4): só as casas liberadas no início contam.
+  const startOpen = (cfg as { bench?: { startOpen?: readonly Coord[] } }).bench?.startOpen ?? [];
+  const isOpen = (r: number, c: number) => startOpen.length === 0 || startOpen.some((o) => o.row === r && o.col === c);
   const used = new Set(cfg.startRelics.filter((_, i) => i !== candleIx).map((s) => `${s.row},${s.col}`));
-  const free = (r: number, c: number) => r >= 0 && c >= 0 && r < cfg.gridSize && c < cfg.gridSize && !used.has(`${r},${c}`);
-  // Duas casas do crânio, com a casa do meio livre: um arrasto curto resolve.
-  const options: [number, number, number, number][] = [
-    [0, -2, 0, -1],
-    [0, 2, 0, 1],
-    [2, 0, 1, 0],
-    [-2, 0, -1, 0],
-  ];
-  for (const [dr, dc, mr, mc] of options) {
-    const r = skull.row + dr;
-    const c = skull.col + dc;
-    if (free(r, c) && free(skull.row + mr, skull.col + mc)) {
-      const startRelics = cfg.startRelics.map((s, i) => (i === candleIx ? { ...s, row: r, col: c } : s));
-      return { ...cfg, startRelics };
+  const free = (r: number, c: number) => r >= 0 && c >= 0 && r < cfg.gridSize && c < cfg.gridSize && isOpen(r, c) && !used.has(`${r},${c}`);
+  // Duas casas do crânio, com uma casa livre no meio do caminho: um arrasto curto resolve.
+  const sk = { row: skull.row, col: skull.col };
+  for (let r = 0; r < cfg.gridSize; r++)
+    for (let c = 0; c < cfg.gridSize; c++) {
+      if (!free(r, c) || dist({ row: r, col: c }, sk) !== 2) continue;
+      const middle = [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([dr, dc]) => {
+        const m = { row: r + dr!, col: c + dc! };
+        return free(m.row, m.col) && dist(m, sk) === 1;
+      });
+      if (middle) {
+        const startRelics = cfg.startRelics.map((s, i) => (i === candleIx ? { ...s, row: r, col: c } : s));
+        return { ...cfg, startRelics };
+      }
     }
-  }
   return cfg;
 }
 
@@ -99,6 +101,8 @@ function dragHint(run: RunState): { from: number; to: number } | null {
       const c = { row: s.row + dr, col: s.col + dc };
       if (c.row < 0 || c.col < 0 || c.row >= g.rows || c.col >= g.cols) continue;
       if (g.cells[c.row * g.cols + c.col] != null) continue;
+      const open = (run as { openCells?: readonly boolean[] }).openCells;
+      if (open && open[c.row * g.cols + c.col] !== true) continue;
       if (run.blockedCell && run.blockedCell.row === c.row && run.blockedCell.col === c.col) continue;
       if (!best || dist(c, candle) < dist(best, candle)) best = c;
     }
