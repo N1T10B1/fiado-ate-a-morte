@@ -153,6 +153,9 @@ html.view-table, html.view-table body { height: 100%; overflow: hidden; }
 .tip-more p { margin: 4px 0 0; font-size: .82rem; color: var(--parchment-dim); }
 .tip-more .tags { color: var(--spectral); font-size: .75rem; }
 .tip-act { justify-self: start; }
+.tip { position: relative; }
+.tip-close { display: none; position: absolute; top: 2px; right: 4px; width: 30px; height: 30px; place-items: center; background: none; border: none; color: var(--parchment-dim); font-size: .9rem; z-index: 1; }
+.tip-close:hover { color: var(--candle); }
 
 /* Bancada: tampo de mármore e casas de ardósia. */
 .center { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; min-height: 0; gap: 6px; }
@@ -315,7 +318,15 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
   .cursebox { width: auto; flex: 1; min-width: 110px; max-width: 170px; }
   .c-label { font-size: .75rem; }
   .c-band { display: none; }
-  .tip { position: absolute; left: 10px; right: 10px; bottom: 132px; max-width: none; z-index: 3; margin: 0; }
+  /* Ficha sobre a bandeja de penhores, nunca sobre a bancada: tocar a relíquia e depois a casa continua funcionando. */
+  .tip { position: absolute; left: 8px; right: 8px; bottom: 8px; max-width: none; z-index: 3; margin: 0; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 4px; padding: 8px 38px 8px 10px; max-height: 128px; overflow: hidden; }
+  .tip .tip-head { grid-column: 1; grid-template-columns: 40px 1fr; gap: 8px; }
+  .tip .tip-head img.glyph.art { width: 40px; height: 40px; }
+  .tip .tip-name { font-size: 1rem; }
+  .tip .tip-short { grid-column: 1; font-size: .92rem; }
+  .tip .tip-more, .tip .hint { display: none; }
+  .tip .tip-act { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+  .tip .tip-close { display: grid; }
   .tip:not(.on) { display: none; }
   .center { order: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; flex: 0 1 auto; }
   .gain-counter { min-height: 0; height: 0; overflow: visible; position: relative; z-index: 2; }

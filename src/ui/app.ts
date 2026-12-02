@@ -711,7 +711,12 @@ export function mountApp(root: HTMLElement): void {
     const names = el('div');
     names.append(el('div', 'tip-name', tx.name), el('div', `tip-rar rar ${d.rarity}`, `${rarityText(d.rarity)} · ${t(d.trigger === 'start' ? 'tip.start' : 'tip.wake')}`));
     head.append(names);
-    tip.append(head, el('p', 'tip-short', relicShort(rel)));
+    const close = button('tip-close', '✕', () => {
+      sel = null;
+      render();
+    });
+    close.setAttribute('aria-label', t('diary.close'));
+    tip.append(close, head, el('p', 'tip-short', relicShort(rel)));
     const more = el('details', 'tip-more');
     more.append(el('summary', '', t('tip.more')), el('p', '', tx.desc), el('p', 'tags', d.tags.map((g) => t(`tag.${g}`)).join(' · ')));
     tip.append(more);
