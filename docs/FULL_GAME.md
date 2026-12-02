@@ -43,6 +43,15 @@ Seis dilemas, sempre recusáveis: vela na soleira (vela grátis, +5 maldição),
 - **Tutorial** de 3 passos (posicionar, observar alcance, invocar) na primeira partida, revisível no menu.
 - **Áudio** sintetizado com Web Audio (`src/audio/`): três buses, desbloqueio no primeiro gesto, suspensão com a aba oculta. Placeholder até a trilha aprovada.
 
+## Metaprogressão (etapa 6, D050–D053)
+Código em `src/core/meta.ts` (puro) e `src/persistence/profile.ts` (campo `meta` do perfil); tela em `src/ui/unlocks.ts` ("Livro de desbloqueios" no menu).
+- **Relíquias trancadas:** o contrato completo começa com as 12 base + lanterna, sal, cálice e terço. As outras 8 abrem por marcos (D050). A partida guarda o pool com que começou (`RunState.mods`), então desbloquear algo no meio não muda uma partida salva.
+- **Lembranças:** moeda entre partidas (D051), mostrada no fim da partida junto com o que foi liberado.
+- **Melhorias da loja:** três, compradas uma vez (D052).
+- **Juros:** dificuldade do completo, escolhida na página de contrato depois da primeira vitória nele (D053). Aparece no título da noite.
+- **Desafio do dia** ignora tudo isso (todas as relíquias, sem juros, sem melhorias).
+- Save foi para `schemaVersion` 2 (migração da v1 com modificadores neutros). Perfil antigo herda partidas, vitórias por contrato e derrota por maldição.
+
 ## Arte e UI
 Placeholders. Os IDs combinados com a thread de arte (PR #11) já estão como classes/molduras na UI: `relic_<id>`, `omen_<id>`, `bg_title`, `screen_contract_select`, `screen_audit`, `end_victory`, `end_defeat_curse`, `end_defeat_debt`. Nada de arte é desenhado por código.
 

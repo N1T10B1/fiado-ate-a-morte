@@ -34,7 +34,9 @@ import {
 } from '../core';
 import { AudioEngine } from '../audio/engine';
 import type { Sfx } from '../audio/mixer';
-import { dailySeed, finishRun, loadProfile, observeRun, saveProfile, type Profile, type Settings } from '../persistence/profile';
+import { buyPerk, dailySeed, finishRun, loadProfile, modsFor, NO_PAYOUT, observeRun, saveProfile, type Profile, type RunPayout, type Settings } from '../persistence/profile';
+import { META, neutralMods, unlockedRelics } from '../core/meta';
+import { perkName, renderUnlocks } from './unlocks';
 import { clearRun, loadRun, saveRun, type KeyValueStore } from '../persistence/save';
 import { noEffectText, omenText, rarityText, relicShort, relicText, setLang, t, type StringKey } from './strings';
 import { curseMeterFill, relicGlyph } from './art';
@@ -49,7 +51,7 @@ function browserStore(): KeyValueStore | null {
 }
 
 type View = 'menu' | 'run' | 'lab';
-type Modal = null | 'diary' | 'settings' | 'tutorial' | 'pause' | 'log';
+type Modal = null | 'diary' | 'unlocks' | 'settings' | 'tutorial' | 'pause' | 'log';
 type Sel = { readonly kind: 'cell'; readonly i: number } | { readonly kind: 'offer'; readonly k: number } | null;
 
 interface LabState {
@@ -133,6 +135,10 @@ export function mountApp(root: HTMLElement): void {
   let playback: Playback | null = null;
   let notice: string | null = null;
   let record = false;
+  /** O que a última partida terminada rendeu na metaprogressão (cena de fim). */
+  let payout: RunPayout = NO_PAYOUT;
+  /** Nível de juros escolhido na página de contrato. */
+  let menuInterest = 0;
   let menuContract: ContractId = profile.runs === 0 ? 'short' : 'full';
   let menuPage: 'title' | 'contract' = 'title';
   let menuIntroDone = false;
@@ -292,6 +298,7 @@ export function mountApp(root: HTMLElement): void {
     if (f.profile !== profile) {
       profile = f.profile;
       record = f.record;
+      payout = f.payout;
     }
   }
 
@@ -442,7 +449,7 @@ export function mountApp(root: HTMLElement): void {
     if (inRun()) {
       const r = run!;
       const cfg = configOf(r);
-      nightTitle.textContent = t('hud.night', { n: r.night, t: cfg.tributes.length });
+      nightTitle.textContent = t('hud.night', { n: r.night, t: cfg.tributes.length }) + (r.mods.interest > 0 ? ` · ${t('interest.tag', { n: r.mods.interest })}` : '');
       calendar.setAttribute('aria-label', t('hud.calendar'));
       cfg.tributes.forEach((v, k) => {
         const n = k + 1;
@@ -825,14 +832,28 @@ export function mountApp(root: HTMLElement): void {
         );
       }
       for (const x of endExtras()) card.append(el('p', 'hint warn', x));
+      card.append(...payoutLines());
       const row = el('div', 'row center');
       row.append(
-        button('bell', t('again'), () => startRun(r.contract, randomSeedText())),
+        button('bell', t('again'), () => startRun(r.contract, randomSeedText(), r.mods.interest)),
         button('btn', t('toMenu'), () => switchView('menu')),
       );
       card.append(row);
     }
     scene.append(card);
+  }
+
+  /** Lembranças ganhas e o que a partida liberou (metaprogressão). */
+  function payoutLines(): HTMLElement[] {
+    const out: HTMLElement[] = [];
+    if (payout.mementos > 0) {
+      const m = el('p', 'payout mementos');
+      m.append(el('i', 'icon_memento'), el('span', '', t('end.mementos', { n: payout.mementos })));
+      out.push(m);
+    }
+    if (payout.unlocked.length) out.push(el('p', 'payout unlocked', t('end.unlocked', { list: payout.unlocked.map((x) => relicText(x).name).join(', ') })));
+    if (payout.interest !== null) out.push(el('p', 'payout interest', t('end.interest', { n: payout.interest })));
+    return out;
   }
 
   function endExtras(): string[] {
@@ -923,8 +944,13 @@ export function mountApp(root: HTMLElement): void {
         (menuBox.querySelector('.contract[aria-pressed="true"]') as HTMLElement | null)?.focus();
       },
     });
-    items.push({ label: t('menu.daily'), meta: t('menu.dailyMeta', { date, h: Math.floor(mins / 60), m: mins % 60 }), action: () => startRun('full', todaySeed()) });
+    items.push({ label: t('menu.daily'), meta: t('menu.dailyMeta', { date, h: Math.floor(mins / 60), m: mins % 60 }), action: () => startRun('full', todaySeed(), 0, true) });
     items.push({ label: t('menu.diary'), meta: p.runs > 0 ? t('menu.statRelics', { n: p.seenRelics.length, t: RELIC_IDS.length }) : undefined, action: () => openModal('diary') });
+    items.push({
+      label: t('menu.unlocks'),
+      meta: t('menu.unlocksMeta', { m: p.meta.mementos, n: unlockedRelics(p.meta.stats).length, t: RELIC_IDS.length }),
+      action: () => openModal('unlocks'),
+    });
     items.push({
       label: t('menu.tutorial'),
       action: () => {
@@ -974,6 +1000,7 @@ export function mountApp(root: HTMLElement): void {
     }
     // Espaço para opções extras do contrato (ex.: juros da metaprogressão).
     const extra = el('div', 'contract-extra');
+    if (menuContract === 'full' && profile.meta.maxInterest > 0) extra.append(interestPicker());
     const seedBox = el('details', 'seed-box');
     seedBox.append(el('summary', '', t('menu.seedToggle')));
     const row = el('div', 'row');
@@ -998,11 +1025,33 @@ export function mountApp(root: HTMLElement): void {
       }),
       button('bell big', t('menu.sign'), () => {
         menuPage = 'title';
-        startRun(menuContract, inp.value.trim() || randomSeedText());
+        startRun(menuContract, inp.value.trim() || randomSeedText(), menuInterest);
       }),
     );
     page.append(acts);
     menuBox.append(page);
+  }
+
+  /** Seletor de juros (metaprogressão): só no contrato completo e depois de vencê-lo. */
+  function interestPicker(): HTMLElement {
+    menuInterest = Math.min(menuInterest, profile.meta.maxInterest);
+    const box = el('fieldset', 'interest');
+    box.append(el('legend', '', t('interest.label')));
+    const row = el('div', 'interest-levels');
+    for (let i = 0; i <= profile.meta.maxInterest; i++) {
+      const b = el('button', 'btn interest-level', i === 0 ? t('interest.none') : t('interest.level', { n: i }));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(menuInterest === i));
+      b.addEventListener('click', () => {
+        menuInterest = i;
+        sfx('click');
+        render();
+        (menuBox.querySelector('.interest-level[aria-pressed="true"]') as HTMLElement | null)?.focus();
+      });
+      row.append(b);
+    }
+    box.append(row, el('p', 'hint', t('interest.hint', { p: META.interestPct })));
+    return box;
   }
 
   /** Fundo vivo da tela de título: fachada, luz da porta e da vela, névoa rasteira. Só CSS anima. */
@@ -1039,7 +1088,13 @@ export function mountApp(root: HTMLElement): void {
     modal = m;
     sfx('click');
     render();
-    (overlay.querySelector('button') as HTMLElement | null)?.focus();
+    // Livro de desbloqueios é longo: foca a caixa para abrir no topo, não no primeiro botão lá embaixo.
+    const long = m === 'unlocks' ? (overlay.querySelector('.modal') as HTMLElement | null) : null;
+    if (long) {
+      long.tabIndex = -1;
+      long.focus();
+      long.scrollTop = 0;
+    } else (overlay.querySelector('button') as HTMLElement | null)?.focus();
   }
   function closeModal(): void {
     if (modal === 'tutorial') profile = { ...profile, tutorialDone: true };
@@ -1098,6 +1153,23 @@ export function mountApp(root: HTMLElement): void {
         logBox.append(el('div', cls, txt));
       }
       box.append(logBox, button('btn', t('diary.close'), closeModal));
+    } else if (modal === 'unlocks') {
+      overlay.setAttribute('aria-label', t('unlocks.title'));
+      box.classList.add('unlocks-modal');
+      box.append(
+        renderUnlocks(profile, {
+          onBuy: (perk) => {
+            const r = buyPerk(profile, perk);
+            if (!r.ok) return;
+            profile = r.profile;
+            persist();
+            sfx('place');
+            say(t('unlocks.bought', { name: perkName(perk) }));
+            render();
+          },
+        }),
+        button('btn', t('diary.close'), closeModal),
+      );
     } else if (modal === 'diary') {
       overlay.setAttribute('aria-label', t('diary.title'));
       const p = profile;
@@ -1187,9 +1259,11 @@ export function mountApp(root: HTMLElement): void {
   // =====================================================================
   // Interações
   // =====================================================================
-  function startRun(contract: ContractId, seed: string): void {
-    run = createRun(seed, CONTRACTS[contract]);
+  /** Partida nova. O desafio do dia ignora a metaprogressão (mesmas regras para todos). */
+  function startRun(contract: ContractId, seed: string, interest = 0, daily = false): void {
+    run = createRun(seed, CONTRACTS[contract], daily ? neutralMods(contract) : modsFor(profile, contract, interest));
     record = false;
+    payout = NO_PAYOUT;
     sceneReady = true;
     track();
     persist();
