@@ -320,7 +320,8 @@ export function mountGuiche(host: HTMLElement, stage: HTMLElement): Guiche {
       if (v) queue = queue.filter((s) => s.owner === 'tutorial');
     },
     setRequest(t) {
-      note.hidden = !t;
+      // Se a mesa já mostra o pedido numa ficha própria (#pedido), o bilhete do guichê não repete.
+      note.hidden = !t || stage.querySelector('#pedido') !== null;
       note.textContent = t ?? '';
     },
     current: () => who,
