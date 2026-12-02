@@ -65,7 +65,9 @@ export function renderUnlocks(p: Profile, cb: UnlocksCallbacks): HTMLElement {
   box.append(perks);
 
   // Juros.
-  box.append(el('h3', '', t('unlocks.interestTitle')));
+  const ih = el('h3');
+  ih.append(el('i', 'perk-icon icon_perk_interest'), document.createTextNode(t('unlocks.interestTitle')));
+  box.append(ih);
   box.append(
     el(
       'p',

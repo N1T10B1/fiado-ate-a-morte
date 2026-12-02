@@ -1036,7 +1036,9 @@ export function mountApp(root: HTMLElement): void {
   function interestPicker(): HTMLElement {
     menuInterest = Math.min(menuInterest, profile.meta.maxInterest);
     const box = el('fieldset', 'interest');
-    box.append(el('legend', '', t('interest.label')));
+    const lg = el('legend');
+    lg.append(el('i', 'perk-icon icon_perk_interest'), document.createTextNode(t('interest.label')));
+    box.append(lg);
     const row = el('div', 'interest-levels');
     for (let i = 0; i <= profile.meta.maxInterest; i++) {
       const b = el('button', 'btn interest-level', i === 0 ? t('interest.none') : t('interest.level', { n: i }));
@@ -1106,6 +1108,7 @@ export function mountApp(root: HTMLElement): void {
   function renderModal(): void {
     overlay.textContent = '';
     overlay.hidden = modal === null;
+    overlay.classList.toggle('unlocks-open', modal === 'unlocks');
     if (modal === null) return;
     const box = el('div', 'panel modal');
     if (modal === 'tutorial') {
