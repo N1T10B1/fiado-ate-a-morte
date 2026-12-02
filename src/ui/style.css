@@ -305,13 +305,20 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
    ===================================================================== */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   /* A bancada encolhe para caber no espaço que sobra (guichê, pedido e bandeja têm altura própria): nada sobrepõe. */
-  .stage { background-image: url('../assets/backgrounds/bg_shop_mobile.webp'); background-position: center top; grid-template-rows: auto minmax(0, 1fr); }
-  .wall { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 10px 0; gap: 6px; }
-  .guiche { grid-column: 1 / -1; grid-row: 2; }
-  .nightcard { width: 196px; padding: 33px 11px 12px 36px; transform: rotate(-1deg); }
-  .night-title { font-size: 1.15rem; }
-  .calendar .day { font-size: .72rem; min-width: 1.8em; }
-  .tool.round { width: 42px; height: 42px; }
+  /* B007: a bancada nunca fica menor que ~44 px por casa. Se a tela for baixa demais, a página rola
+     (a mesa cresce além da tela) em vez de espremer a bancada. */
+  html.view-table, html.view-table body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  .stage { position: relative; inset: auto; min-height: 100vh; min-height: 100dvh; background-image: url('../assets/backgrounds/bg_shop_mobile.webp'); background-position: center top; grid-template-rows: auto 1fr; }
+  .dim, .scene { position: fixed; }
+  /* Topo compacto: guichê à esquerda, cartão da noite à direita, menu no canto. O balão do morto cobre o cartão enquanto ele fala. */
+  .wall { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 6px 10px 0; gap: 6px; z-index: 3; }
+  .guiche { grid-column: 1; grid-row: 1; justify-self: start; }
+  .nightcard { grid-column: 2; grid-row: 1; width: 100%; max-width: 152px; padding: 25px 7px 8px 28px; transform: rotate(-1deg); }
+  .night-title { font-size: .95rem; }
+  .calendar { gap: 2px; margin-top: 3px; flex-wrap: nowrap; }
+  .calendar .day { font-size: .58rem; min-width: 1.6em; padding: 1px 2px; }
+  .calendar .day.now { transform: scale(1.06); }
+  .tool.round { position: absolute; right: 8px; top: 6px; width: 40px; height: 40px; }
   .counter { display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 8px; min-height: 0; }
   .left { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; order: 0; }
   /* Moedas, dívida e maldição numa linha só; qualquer outro cartão da coluna (pedido da noite) vai para a linha de baixo. */
@@ -340,7 +347,7 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
   .tip .tip-act { min-height: 36px; font-size: .9rem; }
   .tip .tip-close { display: grid; }
   .tip:not(.on) { display: none; }
-  .center { order: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: stretch; min-height: 0; flex: 1 1 0; width: 100%; }
+  .center { order: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: stretch; min-height: 296px; flex: 1 1 0; width: 100%; }
   .gain-counter { min-height: 0; height: 0; overflow: visible; position: relative; z-index: 2; }
   .gain-counter.on { height: auto; }
   .benchwrap { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; container-type: size; }
@@ -366,6 +373,25 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
   .gift { grid-template-columns: 64px 1fr; justify-items: start; text-align: left; column-gap: 10px; }
   .gift .obj { width: 64px; height: 64px; grid-row: 1 / 4; }
   .shop .art-slot.screen_audit { display: none; }
+  /* B007, morto no guichê (src/ui/guiche.ts): só a janela ocupa espaço; o balão flutua por cima do cartão
+     da noite, à direita do morto. Seletores com .wall para valer sobre src/ui/guiche.css. */
+  .stage .wall .gq, .stage .wall .guiche { position: static; }
+  .stage .wall .gq { display: block; width: auto; height: auto; max-height: none; padding-top: 0; }
+  .stage .wall .gq-window { height: min(94px, 24vw); }
+  .stage .wall .gq-bubble { position: absolute; z-index: 3; top: 6px; left: calc(10px + min(94px, 24vw) * 768 / 509 + 2px); right: 6px; max-height: 128px; font-size: .72rem; border-width: 14px 10px 14px 16px; border-image-width: 14px 10px 14px 16px; }
+  .stage .wall .gq-request { right: 54px; top: 6px; max-width: 50%; }
+  .stage.stage:has(.scene.on) .scene { padding-top: 130px; }
+}
+/* B007 (notebook, ~720 px de altura): com o pedido do morto, a coluna da esquerda não cabia e a maldição saía da tela.
+   Moedas e dívida dividem a linha; o sino e a bandeja apertam um pouco. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) and (max-height: 820px) {
+  .left { flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-items: flex-end; gap: 10px 14px; }
+  .left > :not(.purse):not(.receipt):not(.order) { flex-basis: 100%; }
+  .left > .order { flex: 0 0 250px; }
+  .receipt { min-width: 150px; }
+  .wares { gap: 6px 10px; }
+  .shop { gap: 6px; }
+  .bell-img { width: clamp(72px, 12vh, 120px); }
 }
 @media (max-height: 560px) and (min-width: 761px) {
   .stage { grid-template-rows: 24% 1fr; }

@@ -1627,6 +1627,8 @@ export function mountApp(root: HTMLElement): void {
   }
 
   function revealScene(): void {
+    // No celular a mesa pode rolar (B007): volta ao topo para o morto e a cena aparecerem juntos.
+    if (window.scrollY > 0) window.scrollTo({ top: 0 });
     const card = scene.querySelector('.scene-card') as HTMLElement | null;
     if (card) {
       void rise(card, reduceMotion());
