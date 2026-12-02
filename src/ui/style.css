@@ -186,9 +186,10 @@ html.view-table, html.view-table body { height: 100%; overflow: hidden; }
 .cell.locked { background: repeating-linear-gradient(-35deg, #2a211ee6 0 14px, #342a27e6 14px 16px), #1d1916; box-shadow: inset 0 0 0 1px #0008, inset 0 6px 12px #0007; opacity: .55; cursor: default; }
 .cell.locked.buyable { opacity: .9; cursor: pointer; box-shadow: inset 0 0 0 1px #b49a6566, inset 0 6px 12px #0007; }
 .cell.locked.buyable:hover, .cell.locked.confirm { box-shadow: inset 0 0 0 2px var(--candle), 0 0 16px #e5b56b55; }
-.cell.locked .price { font-family: var(--f-num); font-size: clamp(.75rem, 2.2vh, 1.05rem); color: var(--gold); text-shadow: 0 1px 2px #000; }
-.cell.locked .price { display: inline-flex; align-items: center; gap: 3px; }
-.cell.locked .price::before { content: ""; width: 1em; height: 1em; background: url('../assets/icons/icon_obol.webp') center / contain no-repeat; }
+/* O preço acompanha o tamanho da casa (cqi), para caber até em 320 px e com preço de dois dígitos. */
+.cell.locked { container-type: inline-size; overflow: hidden; }
+.cell.locked .price { font-family: var(--f-num); font-size: clamp(8px, 24cqi, 1.05rem); line-height: 1; color: var(--gold); text-shadow: 0 1px 2px #000; display: inline-flex; align-items: center; gap: .15em; max-width: 92%; white-space: nowrap; }
+.cell.locked .price::before { content: ""; flex: none; width: .9em; height: .9em; background: url('../assets/icons/icon_obol.webp') center / contain no-repeat; }
 .cell.locked.poor .price { color: var(--parchment-dim); opacity: .7; }
 .cell.locked.confirm .price { color: var(--candle); }
 .cell.awake { filter: brightness(1.18); box-shadow: 0 0 16px #e5b56b77; }
