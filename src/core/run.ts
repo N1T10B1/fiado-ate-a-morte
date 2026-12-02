@@ -7,6 +7,7 @@
 import { CONTRACTS, curseBand, DEFAULT_CONFIG, RULES_VERSION, type ContractId, type RunConfig } from './config';
 import type { GameEvent, NightOutcome } from './events';
 import { createGrid, findCoord, getAt, inBounds, place, remove, swap, type Coord, type Grid, type InstanceId } from './grid';
+import { applyMods, neutralMods, type RunMods } from './meta';
 import { OMEN, OMEN_IDS, type OmenId } from './omens';
 import { resolveNight, type NightResult, type RelicInstance } from './resolve';
 import { RELICS, sellPrice, type RelicId } from './relics';
@@ -43,6 +44,8 @@ export interface NightSummary {
 export interface RunState {
   readonly rulesVersion: string;
   readonly contract: ContractId;
+  /** Metaprogressão com que a partida começou (pool, juros, melhorias). Fixa até o fim. */
+  readonly mods: RunMods;
   readonly seedText: string;
   readonly rng: RngState;
   readonly night: number;
@@ -95,7 +98,7 @@ export type ActionError =
   | 'resolution_truncated';
 
 export function configOf(state: RunState): RunConfig {
-  return CONTRACTS[state.contract];
+  return applyMods(CONTRACTS[state.contract], state.mods);
 }
 
 // ---------- PRNG de gameplay ----------
@@ -139,7 +142,8 @@ export function firstFreeCell(grid: Grid, blocked: Coord | null = null): Coord |
 }
 
 // ---------- criação ----------
-export function createRun(seedText: string, cfg: RunConfig = DEFAULT_CONFIG): RunState {
+export function createRun(seedText: string, base: RunConfig = DEFAULT_CONFIG, mods: RunMods = neutralMods(base.contract)): RunState {
+  const cfg = applyMods(base, mods);
   let grid = createGrid(cfg.gridSize);
   const instances: Record<InstanceId, RelicInstance> = {};
   let nextId = 1;
@@ -154,6 +158,7 @@ export function createRun(seedText: string, cfg: RunConfig = DEFAULT_CONFIG): Ru
   return {
     rulesVersion: RULES_VERSION,
     contract: cfg.contract,
+    mods,
     seedText,
     rng: m.rng,
     night: 1,
@@ -165,7 +170,7 @@ export function createRun(seedText: string, cfg: RunConfig = DEFAULT_CONFIG): Ru
     instances,
     market: m.market,
     rerollCost: cfg.rerollBaseCost,
-    freeRerolls: 0,
+    freeRerolls: cfg.startFreeRerolls ?? 0,
     tributeDiscount: 0,
     blockedCell: null,
     rewardOptions: [],

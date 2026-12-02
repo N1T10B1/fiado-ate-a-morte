@@ -26,6 +26,7 @@ Substitui `tasks/THREADS.md` e `tasks/CODEX-001.md` (mantidos como histórico). 
 | ALPHA-02 | 02 | **feito (PR #6)** | ALPHA-01 | tests/sim/* | bot e relatório de balanceamento (D032) |
 | ALPHA-03 | 02 | **feito (PR #6)** | ALPHA-01 | src/ui/*, src/audio/*, src/persistence/profile.ts, tests/profile.test.ts | menu, presságios, perfil/diário, desafio do dia, configurações, pt/en, tutorial, áudio |
 | ALPHA-04 | Rafael | aguardando | ALPHA-03 | — | jogar o artefato e listar o que lapidar |
+| META-01 | Claude | **feito (PR)** | balcão + tela de título | src/core/meta.ts, src/persistence/*, src/ui/unlocks.ts, tests/meta.test.ts | desbloqueios, lembranças, melhorias, juros, save v2 (D050–D053); 180 testes |
 | ART-01 | thread de arte | em andamento (PR #11) | — | public/assets/**, docs/ASSET_* | assets e UI com os IDs combinados |
 
 ## Build de playtest

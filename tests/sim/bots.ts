@@ -1,4 +1,5 @@
 /** Estratégias de bot para simulação de balanceamento (não são IA do jogo). */
+import type { RunMods } from '../../src/core/meta';
 import { FULL_CONFIG, type RunConfig } from '../../src/core/config';
 import { RELICS, sellPrice, type RelicId } from '../../src/core/relics';
 import { applyAction, configOf, createRun, forecastNight, omenAvailable, type Action, type RunState } from '../../src/core/run';
@@ -105,8 +106,8 @@ export interface RunReport {
   bestNight: number;
 }
 
-export function playSmart(seed: string, cfg: RunConfig = FULL_CONFIG): RunReport {
-  let s = createRun(seed, cfg);
+export function playSmart(seed: string, cfg: RunConfig = FULL_CONFIG, mods?: RunMods): RunReport {
+  let s = createRun(seed, cfg, mods);
   let bestNight = 0;
   for (let step = 0; step < 600 && (s.phase === 'organize' || s.phase === 'reward' || s.phase === 'omen'); step++) {
     const a = smartStep(s);
