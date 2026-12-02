@@ -27,6 +27,7 @@ Substitui `tasks/THREADS.md` e `tasks/CODEX-001.md` (mantidos como histórico). 
 | ALPHA-03 | 02 | **feito (PR #6)** | ALPHA-01 | src/ui/*, src/audio/*, src/persistence/profile.ts, tests/profile.test.ts | menu, presságios, perfil/diário, desafio do dia, configurações, pt/en, tutorial, áudio |
 | ALPHA-04 | Rafael | aguardando | ALPHA-03 | — | jogar o artefato e listar o que lapidar |
 | ART-01 | thread de arte | em andamento (PR #11) | — | public/assets/**, docs/ASSET_* | assets e UI com os IDs combinados |
+| JOGO-03 | Claude (thread do guichê) | **feito (PR)** | etapa 1 (balcão) | src/ui/guiche.ts, src/ui/guiche.css, src/ui/tutorial.ts, src/ui/dialogue.ts | morto no guichê com falas e reações por noite; primeira noite guiada pela viúva (vela ao lado do crânio → sino → presente → penhores); dicas de primeira vez (presságio, maldição, destruição, última noite); retratos `char_customer_*` e `ui_tutorial_hand` entram sozinhos quando existirem em src/assets |
 
 ## Build de playtest
 `npm run build:single` gera `dist-single/grave-credit.html` (build real, um arquivo). É o que está publicado como artefato para o Rafael. O sandbox HTML anterior foi removido: o jogo agora roda o motor de `src/core`.

@@ -37,6 +37,8 @@ import type { Sfx } from '../audio/mixer';
 import { dailySeed, finishRun, loadProfile, observeRun, saveProfile, type Profile, type Settings } from '../persistence/profile';
 import { clearRun, loadRun, saveRun, type KeyValueStore } from '../persistence/save';
 import { noEffectText, omenText, rarityText, relicShort, relicText, setLang, t, type StringKey } from './strings';
+import { mountGuiche } from './guiche';
+import { mountTutorial, tutorialConfig } from './tutorial';
 import { curseMeterFill, relicGlyph } from './art';
 import { beam, centerIn, floatText, flyCoins, pulse, rise, shake, shatter, stamp, tweenNumber, wait } from './fx';
 
@@ -265,6 +267,15 @@ export function mountApp(root: HTMLElement): void {
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
   root.append(menuScreen, stage, overlay);
+
+  // Morto no guichê e primeira noite guiada (src/ui/guiche.ts, src/ui/tutorial.ts): só ouvem os ganchos gc:*.
+  const guiche = mountGuiche(windowBox, stage);
+  const tutorial = mountTutorial(stage, guiche, {
+    done: () => {
+      profile = { ...profile, tutorialDone: true };
+      persist();
+    },
+  });
 
   // =====================================================================
   // Estado auxiliar
@@ -991,8 +1002,14 @@ export function mountApp(root: HTMLElement): void {
       button('link', t('menu.diary'), () => openModal('diary')),
       button('link', t('menu.settings'), () => openModal('settings')),
       button('link', t('menu.tutorial'), () => {
-        tutStep = 0;
-        openModal('tutorial');
+        // Sem partida em andamento: joga de novo a noite guiada. Com partida: só o resumo.
+        if (run && (run.phase === 'organize' || run.phase === 'reward' || run.phase === 'omen')) {
+          tutStep = 0;
+          openModal('tutorial');
+          return;
+        }
+        profile = { ...profile, tutorialDone: false };
+        startRun('short', randomSeedText());
       }),
     );
     menuBox.append(more);
@@ -1152,7 +1169,9 @@ export function mountApp(root: HTMLElement): void {
   // Interações
   // =====================================================================
   function startRun(contract: ContractId, seed: string): void {
-    run = createRun(seed, CONTRACTS[contract]);
+    const guided = !profile.tutorialDone;
+    run = createRun(seed, guided ? tutorialConfig(CONTRACTS[contract]) : CONTRACTS[contract]);
+    if (!guided) tutorial.stop();
     record = false;
     sceneReady = true;
     track();
@@ -1162,12 +1181,10 @@ export function mountApp(root: HTMLElement): void {
     playback = null;
     notice = null;
     sfx('click');
-    if (!profile.tutorialDone) {
-      tutStep = 0;
-      modal = 'tutorial';
-    }
     render();
-    void nightIntro();
+    void nightIntro().then(() => {
+      if (guided && run?.night === 1) tutorial.begin();
+    });
   }
 
   function buyOffer(k: number, at?: Coord): void {
