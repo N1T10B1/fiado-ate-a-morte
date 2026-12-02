@@ -608,7 +608,7 @@ export function mountApp(root: HTMLElement): void {
     });
     shop.append(row);
     const free = r.freeRerolls > 0;
-    const reroll = button('reroll ico ico-reroll', free ? t('shop.rerollFree') : t('shop.reroll', { n: r.rerollCost }), () => {
+    const reroll = button('reroll ico ico-reroll', '', () => {
       if (act({ type: 'reroll' })) {
         sel = null;
         sfx('buy');
@@ -616,6 +616,9 @@ export function mountApp(root: HTMLElement): void {
         if (!reduceMotion()) for (const w of Array.from(shop.querySelectorAll('.ware'))) void rise(w as HTMLElement, false);
       }
     }, (!free && r.balance < r.rerollCost) || r.phase !== 'organize' || playing);
+    // Rótulo em duas partes: no celular só o ícone e o preço aparecem.
+    reroll.append(el('span', 'lbl', `${t('shop.rerollLabel')} · `), free ? t('shop.rerollFreeShort') : String(r.rerollCost));
+    reroll.setAttribute('aria-label', free ? t('shop.rerollFree') : t('shop.reroll', { n: r.rerollCost }));
     shop.append(reroll);
     const ci = selCell();
     const drop = el('div', 'sell-drop', ci != null && relicAt(ci) ? t('shop.sellDrop', { n: sellPrice(relicAt(ci)!) }) : '');

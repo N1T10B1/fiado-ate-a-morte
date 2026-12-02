@@ -220,6 +220,8 @@ const pt = {
   'err.cell_blocked': "Essa casa está bloqueada.",
   'err.cell_occupied': "Essa casa já está ocupada.",
   'err.generic': "Não dá para fazer isso agora.",
+  'shop.rerollLabel': "Trocar ofertas",
+  'shop.rerollFreeShort': "grátis",
 } as const;
 
 export type StringKey = keyof typeof pt;
@@ -436,6 +438,8 @@ const en: Dict = {
   'err.cell_blocked': "That cell is blocked.",
   'err.cell_occupied': "That cell is taken.",
   'err.generic': "You can't do that now.",
+  'shop.rerollLabel': "New offers",
+  'shop.rerollFreeShort': "free",
 };
 
 const DICTS: Readonly<Record<Lang, Dict>> = { pt, en };
