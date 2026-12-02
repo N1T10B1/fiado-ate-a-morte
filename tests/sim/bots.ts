@@ -1,7 +1,8 @@
 /** Estratégias de bot para simulação de balanceamento (não são IA do jogo). */
 import { FULL_CONFIG, type RunConfig } from '../../src/core/config';
 import { RELICS, sellPrice, type RelicId } from '../../src/core/relics';
-import { applyAction, configOf, createRun, forecastNight, omenAvailable, type Action, type RunState } from '../../src/core/run';
+import { openableCells } from '../../src/core/bench';
+import { applyAction, configOf, createRun, forecastNight, freeCell, nextCellCost, omenAvailable, type Action, type RunState } from '../../src/core/run';
 
 const coordOf = (i: number) => ({ row: Math.floor(i / 5), col: i % 5 });
 
@@ -50,6 +51,24 @@ function bestBuy(s: RunState): Action | null {
   return (best as { a: Action } | null)?.a ?? null;
 }
 
+/** Bancada que cresce: sem casa livre, compra a casa com mais vizinhos ocupados se ainda paga o tributo. */
+function bestGrow(s: RunState): Action | null {
+  if (freeCell(s)) return null;
+  const cfg = configOf(s);
+  if (s.night >= cfg.tributes.length) return null;
+  if (forecastNight(s).balanceAfter - nextCellCost(s) < 0) return null;
+  const opts = openableCells(s.openCells, s.grid);
+  let best: { at: (typeof opts)[number]; n: number } | null = null;
+  for (const c of opts) {
+    const n = [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(([dr, dc]) => {
+      const r = c.row + dr!, k = c.col + dc!;
+      return r >= 0 && k >= 0 && r < s.grid.rows && k < s.grid.cols && s.grid.cells[r * s.grid.cols + k] != null;
+    }).length;
+    if (!best || n > best.n) best = { at: c, n };
+  }
+  return best ? { type: 'openCell', at: best.at } : null;
+}
+
 /** Bot ganancioso com busca local: compra o que mais aumenta o rendimento futuro e rearranja por trocas. */
 export function smartStep(s: RunState): Action {
   if (s.phase === 'reward') {
@@ -82,6 +101,8 @@ export function smartStep(s: RunState): Action {
   }
   const buy = bestBuy(s);
   if (buy) return buy;
+  const grow = bestGrow(s);
+  if (grow) return grow;
   const sw = bestSwap(s);
   if (sw) return sw;
   // vender relíquias ociosas se faltar dinheiro para o tributo

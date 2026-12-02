@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CONFIG } from '../src/core/config';
+import { DEFAULT_CONFIG, RULES_VERSION } from '../src/core/config';
 import { applyAction, createRun, type Action, type RunState } from '../src/core/run';
 import { BACKUP_KEY, loadRun, parse, SAVE_KEY, saveRun, serialize, type KeyValueStore } from '../src/persistence/save';
 
@@ -53,7 +53,7 @@ describe('save', () => {
     ['JSON inválido', '{nope'],
     ['não objeto', '42'],
     ['sem versão', JSON.stringify({ state: {} })],
-    ['estado sem campos', JSON.stringify({ schemaVersion: 1, rulesVersion: 'alpha-0.1', state: {} })],
+    ['estado sem campos', JSON.stringify({ schemaVersion: 1, rulesVersion: RULES_VERSION, state: {} })],
   ])('corrompido (%s): vai para backup, nunca é perdido', (_, raw) => {
     const st = memStore({ [SAVE_KEY]: raw });
     const r = loadRun(st);
@@ -79,7 +79,7 @@ describe('save', () => {
   });
 
   it('lacunas apontadas pelo QA: desfazer, mercado e resumo da noite são validados', () => {
-    const moved = must(createRun('qa'), { type: 'move', from: { row: 2, col: 2 }, to: { row: 4, col: 4 } });
+    const moved = must(createRun('qa'), { type: 'move', from: { row: 2, col: 2 }, to: { row: 3, col: 3 } });
     expect(parse(serialize(moved)).status).toBe('ok');
     const ghost = { rows: 5, cols: 5, cells: [77, ...Array(24).fill(null)] };
     const bad = (patch: Record<string, unknown>) => parse(serialize({ ...moved, ...patch } as RunState)).status;

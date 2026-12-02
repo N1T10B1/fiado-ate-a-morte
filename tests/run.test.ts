@@ -23,7 +23,9 @@ describe('partida: criação', () => {
     expect(previewNight(s).gain).toBe(10);
     const after = ring(s);
     expect(after.phase).toBe('reward');
-    expect(after.balance).toBe(12 + 10 - 10);
+    // pedido fixo da noite 1 (movimento: 2 ativações) rende gorjeta de 3 (D041)
+    expect(after.lastNight?.requestOutcome).toEqual({ fulfilled: true, tip: 3, curse: 0 });
+    expect(after.balance).toBe(12 + 10 + 3 - 10);
   });
 
   it('mesma seed ⇒ mesmo mercado; seeds diferentes costumam diferir', () => {
@@ -43,9 +45,9 @@ describe('partida: transações', () => {
     let s = createRun('compra');
     s = { ...s, balance: 100 };
     const offer = s.market[0]!;
-    const t = must(s, { type: 'buy', offer: 0, at: { row: 4, col: 4 } });
+    const t = must(s, { type: 'buy', offer: 0, at: { row: 3, col: 3 } });
     expect(t.balance).toBe(100 - RELICS[offer.relic].price);
-    expect(t.instances[getAt(t.grid, { row: 4, col: 4 })!]!.relic).toBe(offer.relic);
+    expect(t.instances[getAt(t.grid, { row: 3, col: 3 })!]!.relic).toBe(offer.relic);
     expect(t.market[0]!.sold).toBe(true);
     expect(applyAction(t, { type: 'buy', offer: 0 })).toEqual({ ok: false, error: 'offer_sold' });
   });
@@ -78,9 +80,9 @@ describe('partida: transações', () => {
     expect([s.balance, s.rerollCost]).toEqual([10, 3]);
     s = must(s, { type: 'reroll' });
     expect([s.balance, s.rerollCost]).toEqual([7, 4]);
-    s = must(s, { type: 'move', from: { row: 0, col: 4 }, to: { row: 0, col: 3 } });
-    s = ring(s); // +10 → 17, paga 10
-    expect(s.balance).toBe(7);
+    s = must(s, { type: 'move', from: { row: 1, col: 3 }, to: { row: 3, col: 3 } });
+    s = ring(s); // +10 e gorjeta 3 → 20, paga 10
+    expect(s.balance).toBe(10);
     s = must(s, { type: 'skipReward' });
     expect(s.rerollCost).toBe(2);
   });
@@ -88,11 +90,11 @@ describe('partida: transações', () => {
   it('mover preserva IDs; desfazer só desfaz posicionamentos desde a última transação', () => {
     let s = createRun('undo');
     const skullId = getAt(s.grid, { row: 2, col: 2 })!;
-    s = must(s, { type: 'move', from: { row: 2, col: 2 }, to: { row: 4, col: 4 } });
-    expect(findCoord(s.grid, skullId)).toEqual({ row: 4, col: 4 });
+    s = must(s, { type: 'move', from: { row: 2, col: 2 }, to: { row: 3, col: 3 } });
+    expect(findCoord(s.grid, skullId)).toEqual({ row: 3, col: 3 });
     s = must(s, { type: 'undo' });
     expect(findCoord(s.grid, skullId)).toEqual({ row: 2, col: 2 });
-    s = must(s, { type: 'move', from: { row: 2, col: 2 }, to: { row: 4, col: 4 } });
+    s = must(s, { type: 'move', from: { row: 2, col: 2 }, to: { row: 3, col: 3 } });
     s = must(s, { type: 'reroll' });
     expect(applyAction(s, { type: 'undo' })).toEqual({ ok: false, error: 'nothing_to_undo' });
   });
@@ -107,7 +109,7 @@ describe('partida: transações', () => {
 
 describe('partida: noites, tributo e fim', () => {
   it('pagamento exato é aceito; saldo excedente permanece', () => {
-    const s = { ...createRun('exato'), balance: 0 }; // ganho 10 = tributo 10
+    const s = { ...createRun('exato'), balance: 0, request: null }; // ganho 10 = tributo 10, sem gorjeta
     const t = ring(s);
     expect([t.phase, t.balance]).toEqual(['reward', 0]);
   });
@@ -142,10 +144,10 @@ describe('partida: noites, tributo e fim', () => {
 
   it('bancada cheia: nenhuma relíquia oferecida, recusar segue para a próxima noite', () => {
     let s = createRun('cheia');
-    const cells = s.grid.cells.map((c, i) => c ?? 100 + i);
+    const cells = s.grid.cells.map((c, i) => c ?? (s.openCells[i] ? 100 + i : null));
     const instances = { ...s.instances } as Record<number, { relic: 'coin' }>;
     cells.forEach((id) => {
-      if (id >= 100) instances[id] = { relic: 'coin' };
+      if (id !== null && id >= 100) instances[id] = { relic: 'coin' };
     });
     s = { ...s, grid: { ...s.grid, cells }, instances, nextId: 200 };
     const t = ring(s);
@@ -157,14 +159,16 @@ describe('partida: noites, tributo e fim', () => {
   it('vitória ao pagar a quinta noite, sem recompensa final', () => {
     let s = createRun('vitoria');
     s = { ...s, balance: 10_000 };
+    let tips = 0;
     for (let n = 1; n <= 5; n++) {
       expect(s.night).toBe(n);
       s = ring(s);
+      tips += s.lastNight?.requestOutcome?.tip ?? 0;
       if (n < 5) s = must(s, { type: 'skipReward' });
     }
     expect(s.phase).toBe('won');
     expect(s.rewardOptions).toEqual([]);
-    expect(s.balance).toBe(10_000 + 50 - DEFAULT_CONFIG.tributes.reduce((a, b) => a + b, 0));
+    expect(s.balance).toBe(10_000 + 50 + tips - DEFAULT_CONFIG.tributes.reduce((a, b) => a + b, 0));
   });
 
   it('a prévia é exata e não altera estado nem PRNG', () => {
@@ -200,7 +204,7 @@ describe('determinismo', () => {
     const actions: Action[] = [
       { type: 'reroll' },
       { type: 'buy', offer: 0 },
-      { type: 'move', from: { row: 0, col: 4 }, to: { row: 1, col: 1 } },
+      { type: 'move', from: { row: 1, col: 3 }, to: { row: 1, col: 1 } },
       { type: 'ring' },
       { type: 'chooseReward', index: 0 },
       { type: 'buy', offer: 1 },

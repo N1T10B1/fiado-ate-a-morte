@@ -7,6 +7,7 @@
 import { CONTRACTS, DEFAULT_CONFIG, RULES_VERSION } from '../core/config';
 import { isOmenId } from '../core/omens';
 import { isRelicId } from '../core/relics';
+import { isRequestKind } from '../core/requests';
 import { isValidRngState } from '../core/rng';
 import type { RunState } from '../core/run';
 
@@ -134,6 +135,12 @@ export function validateState(v: unknown): string | null {
   }
   const ids = gridIds(s['grid']);
   if (!ids) return 'grid';
+  const open = s['openCells'];
+  const cells = (s['grid'] as { cells: unknown[] }).cells;
+  if (!Array.isArray(open) || open.length !== cells.length || open.some((o) => typeof o !== 'boolean')) return 'open_cells';
+  if (cells.some((c, i) => c !== null && open[i] !== true)) return 'locked_cell_used';
+  if (!isInt(s['cellsBought'], 0, cells.length)) return 'cells_bought';
+  if (!validRequest(s['request'])) return 'request';
   if (ids.some((id) => !(String(id) in inst))) return 'instance_missing';
   if (Object.keys(inst).length !== ids.length) return 'orphan_instance';
   if (!isInt(s['nextId'], 1, Number.MAX_SAFE_INTEGER) || ids.some((id) => id >= (s['nextId'] as number))) return 'next_id';
@@ -157,6 +164,13 @@ export function validateState(v: unknown): string | null {
   if (s['lossReason'] !== null && s['lossReason'] !== 'curse' && s['lossReason'] !== 'tribute') return 'loss_reason';
   if (!validLastNight(s['lastNight'])) return 'last_night';
   return null;
+}
+
+function validRequest(v: unknown): boolean {
+  if (v === null) return true;
+  if (typeof v !== 'object') return false;
+  const r = v as Record<string, unknown>;
+  return isRequestKind(r['kind']) && (r['relic'] === null || isRelicId(r['relic'])) && isInt(r['target'], 0, 100);
 }
 
 /** IDs de uma grade 5×5 válida (sem duplicatas), ou null. */
