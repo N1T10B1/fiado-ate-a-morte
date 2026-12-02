@@ -237,7 +237,7 @@ export type TutKey =
 
 const TUT: Record<Lang, Record<TutKey, string>> = {
   pt: {
-    hello: 'Boa noite, lojista. Os mortos penhoram relíquias aqui e pagam o fiado. Hoje eu vim cobrar {n} óbolos, está anotado no recibo.',
+    hello: 'Boa noite, lojista. Os mortos penhoram relíquias aqui e pagam o fiado. Hoje eu cobro {n} óbolos.',
     candle: 'Quando o sino toca, a vela acende sozinha e acorda quem estiver encostado nela. Arraste a vela para junto do crânio.',
     candleMoved: 'Isso, encostadinha.',
     bell: 'Agora toque o sino e veja a loja trabalhar.',
@@ -258,7 +258,7 @@ const TUT: Record<Lang, Record<TutKey, string>> = {
     gotIt: 'Entendi',
   },
   en: {
-    hello: "Good evening, shopkeeper. The dead pawn relics here and pay their tab. Tonight I'm collecting {n} obols, it's on the receipt.",
+    hello: "Good evening, shopkeeper. The dead pawn relics here and pay their tab. Tonight I collect {n} obols.",
     candle: 'When the bell rings, the candle lights by itself and wakes whatever touches it. Drag the candle next to the skull.',
     candleMoved: 'That\'s it, right up against it.',
     bell: 'Now ring the bell and watch the shop work.',

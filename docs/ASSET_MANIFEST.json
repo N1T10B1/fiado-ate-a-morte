@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado": "2026-12-01",
+  "atualizado": "2026-12-02",
   "nota": "Originais ficam na pasta do projeto (arte/recebidas/<data>/), fora do Git, identificados por sha256. Conferências em CONFERENCIA.md de cada pasta. bg_shop_mobile v1 recusado e substituído pela v2.",
   "assets": [
     {
@@ -1843,6 +1843,266 @@
       "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
       "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
       "nota": "v2 corrigida; recorte 9:16 central e ampliação de 1,25×"
+    },
+    {
+      "id": "char_customer_widow",
+      "status": "aprovado",
+      "finalidade": "cliente morto no guichê: viúva (1ª noite, guia do tutorial)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/char_customer_widow.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "f9f9b2a745e3f522b8cc8413f498c830df658a1f9a75047470f0ff2ff55c06b0"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/customers/char_customer_widow.webp",
+          "dimensoes": [
+            450,
+            512
+          ],
+          "bytes": 51386
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "char_customer_gravedigger",
+      "status": "aprovado",
+      "finalidade": "cliente morto no guichê: coveiro",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/char_customer_gravedigger.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "595ec31dd6f222a5f0b7ce63446b9b6791e9e825d335d8bacdd4dafe37f4896e"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/customers/char_customer_gravedigger.webp",
+          "dimensoes": [
+            522,
+            512
+          ],
+          "bytes": 83380
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "char_customer_drowned",
+      "status": "aprovado",
+      "finalidade": "cliente morto no guichê: afogado",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/char_customer_drowned.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "4755bd24c3ac11cdeb94015506d34c79bba9ac609a6264895a4fd5f7fd565f9f"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/customers/char_customer_drowned.webp",
+          "dimensoes": [
+            482,
+            512
+          ],
+          "bytes": 61886
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "char_customer_noble",
+      "status": "aprovado",
+      "finalidade": "cliente morto no guichê: barão",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/char_customer_noble.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "c46e0cfc6236dd8d72c8ba82e81c117f0ce5cecf762def1c41a9d90f9d26c8a9"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/customers/char_customer_noble.webp",
+          "dimensoes": [
+            513,
+            512
+          ],
+          "bytes": 89014
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "char_customer_monk",
+      "status": "aprovado",
+      "finalidade": "cliente morto no guichê: monge",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/char_customer_monk.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "51c6ea1f331b6f47b534e5d82422116e9fcbc48d01c4d6ecab6aa7b64ea49a26"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/customers/char_customer_monk.webp",
+          "dimensoes": [
+            418,
+            512
+          ],
+          "bytes": 45228
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "char_customer_gambler",
+      "status": "aprovado",
+      "finalidade": "cliente morto no guichê: jogador",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/char_customer_gambler.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "a3d437ac8367781ab68dca291a46243564f28e0cbc46e50b265043ff4cb6c54e"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/customers/char_customer_gambler.webp",
+          "dimensoes": [
+            456,
+            512
+          ],
+          "bytes": 73952
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "ui_guiche_frame",
+      "status": "aprovado",
+      "finalidade": "moldura da janela do guichê",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_guiche_frame.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "1285dc04f9e93bf4d0f66f156e059b9be38360ed3675b1beca2b998a1392729c"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_guiche_frame.webp",
+          "dimensoes": [
+            768,
+            509
+          ],
+          "bytes": 72184
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "ui_speech_bubble_left",
+      "status": "aprovado",
+      "finalidade": "balão de fala do cliente (rabicho à esquerda)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_speech_bubble_left.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "f68d6bd2b75247282ae591fed27968dc0b14569a36fd4b35f3f5517b21c15a89"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_speech_bubble_left.webp",
+          "dimensoes": [
+            640,
+            287
+          ],
+          "bytes": 20266
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "ui_speech_bubble",
+      "status": "aprovado",
+      "finalidade": "balão de fala com rabicho em cima (reserva)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_speech_bubble.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "b6027288722da76750c93deeb8d0328447059f8be8cfb8c9234d45bd36e3755d"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_speech_bubble.webp",
+          "dimensoes": [
+            640,
+            330
+          ],
+          "bytes": 16882
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
+    },
+    {
+      "id": "ui_tutorial_hand",
+      "status": "aprovado",
+      "finalidade": "mão que aponta no tutorial",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_tutorial_hand.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "cd584f79fdb55d55c37317cc66cbb441515b5cd47d5793c061d168573d1d9828"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_tutorial_hand.webp",
+          "dimensoes": [
+            256,
+            231
+          ],
+          "bytes": 15608
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir dos prompts 74–83; conferido pela thread de arte",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado no alfa (>20) e reduzido"
     }
   ]
 }
