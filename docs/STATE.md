@@ -19,6 +19,8 @@ Data: 2026-11-28 | Fase: jogo completo alpha com placeholders em PR (#6), aguard
 - Balanceamento por bot (300 seeds): curto 56%, completo 22,7%. Risco: calendário e cálice dominam as bancadas vencedoras.
 - Arte e UI final: thread separada (PR #11). A UI já usa os IDs combinados como molduras placeholder.
 
+- **Etapa 3 do plano "cara de jogo" (2026-12-02)**: o cliente morto aparece no `#guiche` (6 clientes, 1ª noite sempre a viúva, os outros pela seed, cosmético), cobra a dívida, assiste à noite e reage (pagou bem, no aperto, não pagou, maldição, destruição); presságio e presente apresentados por ele. O tutorial de 3 caixas virou a primeira noite guiada (a partida guiada começa com a vela a uma casa do crânio, `tutorialConfig`; sem mudar regras). Gancho `gc:request` em #stage para o pedido da noite (etapa 4). Silhuetas placeholder até chegar a arte (prompts 74–83).
+
 ## Gates
 - P0-G (contratos D001–D009 e dados): aberto. P1-001 não dependia deles (D012).
 - P1-G: não iniciado.
