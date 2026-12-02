@@ -242,6 +242,8 @@ const pt = {
   'end.orderDone': 'O morto gostou do pedido: +{n} de gorjeta.',
   'end.orderFailed': 'O pedido do morto não foi atendido.',
   'end.orderOffended': 'O morto saiu ofendido: +{n} de maldição.',
+  'shop.rerollLabel': "Trocar ofertas",
+  'shop.rerollFreeShort': "grátis",
 } as const;
 
 export type StringKey = keyof typeof pt;
@@ -480,6 +482,8 @@ const en: Dict = {
   'end.orderDone': 'The dead liked it: +{n} tip.',
   'end.orderFailed': "The dead's request was not met.",
   'end.orderOffended': 'The dead left offended: +{n} curse.',
+  'shop.rerollLabel': "New offers",
+  'shop.rerollFreeShort': "free",
 };
 
 const DICTS: Readonly<Record<Lang, Dict>> = { pt, en };
