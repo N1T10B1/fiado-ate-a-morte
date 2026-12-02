@@ -153,6 +153,9 @@ html.view-table, html.view-table body { height: 100%; overflow: hidden; }
 .tip-more p { margin: 4px 0 0; font-size: .82rem; color: var(--parchment-dim); }
 .tip-more .tags { color: var(--spectral); font-size: .75rem; }
 .tip-act { justify-self: start; }
+.tip { position: relative; }
+.tip-close { display: none; position: absolute; top: 2px; right: 4px; width: 30px; height: 30px; place-items: center; background: none; border: none; color: var(--parchment-dim); font-size: .9rem; z-index: 1; }
+.tip-close:hover { color: var(--candle); }
 
 /* Bancada: tampo de mármore e casas de ardósia. */
 .center { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; min-height: 0; gap: 6px; }
@@ -294,42 +297,60 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
    CELULAR (retrato)
    ===================================================================== */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .stage { background-image: url('../assets/backgrounds/bg_shop_mobile.webp'); background-position: center top; grid-template-rows: auto 1fr; }
-  .wall { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px 0; gap: 8px; }
+  /* A bancada encolhe para caber no espaço que sobra (guichê, pedido e bandeja têm altura própria): nada sobrepõe. */
+  .stage { background-image: url('../assets/backgrounds/bg_shop_mobile.webp'); background-position: center top; grid-template-rows: auto minmax(0, 1fr); }
+  .wall { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 10px 0; gap: 6px; }
   .guiche { grid-column: 1 / -1; grid-row: 2; }
   .nightcard { padding: 6px 10px 8px; transform: rotate(-1deg); }
   .night-title { font-size: 1.15rem; }
   .calendar .day { font-size: .72rem; min-width: 1.8em; }
   .tool.round { width: 42px; height: 42px; }
-  .counter { display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 10px; }
-  .left { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 12px; order: 0; }
+  .counter { display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 8px; min-height: 0; }
+  .left { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; order: 0; }
+  /* Moedas, dívida e maldição numa linha só; qualquer outro cartão da coluna (pedido da noite) vai para a linha de baixo. */
+  .left > .purse, .left > .receipt, .left > .cursebox { order: 0; }
+  .left > :not(.purse):not(.receipt):not(.cursebox) { order: 1; }
   .purse { grid-template-columns: 40px auto; column-gap: 6px; }
   .pile { width: 40px; height: 44px; transform: scale(.6); transform-origin: bottom left; }
   .purse-num { font-size: 1.7rem; }
   .purse-label { font-size: .7rem; }
   .purse-extra { display: none; }
-  .receipt { min-width: 0; padding: 4px 12px 8px; }
-  .r-label { font-size: .7rem; }
-  .r-num { font-size: 1.5rem; }
+  .receipt { min-width: 0; padding: 3px 10px 7px; display: flex; align-items: baseline; gap: 6px; }
+  .r-label { font-size: .7rem; max-width: 4.5em; line-height: 1.05; }
+  .r-num { font-size: 1.45rem; }
   .r-stamp { font-size: 1rem; right: -4px; }
   .cursebox { width: auto; flex: 1; min-width: 110px; max-width: 170px; }
   .c-label { font-size: .75rem; }
   .c-band { display: none; }
-  .tip { position: absolute; left: 10px; right: 10px; bottom: 132px; max-width: none; z-index: 3; margin: 0; }
+  /* Ficha sobre a bandeja de penhores, nunca sobre a bancada: tocar a relíquia e depois a casa continua funcionando. */
+  /* Para antes da coluna do sino (B006): com a ficha aberta, o sino continua tocável. */
+  .tip { position: absolute; left: 8px; right: 90px; bottom: 8px; width: auto; max-width: none; z-index: 3; margin: 0; grid-template-columns: minmax(0, 1fr); row-gap: 4px; padding: 8px 34px 8px 10px; max-height: 150px; overflow: hidden; }
+  .tip .tip-head { grid-column: 1; grid-template-columns: 40px 1fr; gap: 8px; }
+  .tip .tip-head img.glyph.art { width: 40px; height: 40px; }
+  .tip .tip-name { font-size: 1rem; }
+  .tip .tip-short { grid-column: 1; font-size: .92rem; }
+  .tip .tip-more, .tip .hint { display: none; }
+  .tip .tip-act { min-height: 36px; font-size: .9rem; }
+  .tip .tip-close { display: grid; }
   .tip:not(.on) { display: none; }
-  .center { order: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; flex: 0 1 auto; }
+  .center { order: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: stretch; min-height: 0; flex: 1 1 0; width: 100%; }
   .gain-counter { min-height: 0; height: 0; overflow: visible; position: relative; z-index: 2; }
   .gain-counter.on { height: auto; }
-  .benchwrap { max-width: 100%; width: min(100%, 52vh); height: auto; }
-  .tools .tool { min-height: 34px; padding: 4px 12px; }
-  .right { order: 2; flex-direction: row; align-items: flex-end; gap: 6px; margin-top: auto; }
+  .benchwrap { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; container-type: size; }
+  .bench { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+  /* Desfazer e Livro-caixa viram ícones na linha do Trocar ofertas, para a bancada ganhar a altura. */
+  .tools { position: absolute; left: 92px; bottom: 10px; z-index: 2; gap: 6px; }
+  .tools .tool { width: 38px; height: 38px; min-height: 0; padding: 0; font-size: 0; display: grid; place-items: center; }
+  .tools .tool::before { margin: 0; font-size: 18px; }
+  .reroll .lbl { display: none; }
+  .right { flex: none; order: 2; flex-direction: row; align-items: flex-end; gap: 6px; }
   .shop { flex: 1; padding: 4px; gap: 4px; }
   .shop-title { display: none; }
   .wares { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .ware .obj { width: min(17vw, 70px); }
+  .ware .obj { width: min(16vw, 62px); }
   .ware .tag { font-size: .85rem; padding: 2px 6px 2px 14px; min-width: 40px; top: 0; right: -4px; }
   .ware .wname { display: none; }
-  .reroll { font-size: .75rem; padding: 4px 10px; min-height: 32px; }
+  .reroll { font-size: .85rem; padding: 4px 10px; min-height: 38px; width: 76px; }
   .bellobj { margin: 0; padding: 0 2px; }
   .bell-img { width: 72px; }
   .bell-label { font-size: .85rem; }

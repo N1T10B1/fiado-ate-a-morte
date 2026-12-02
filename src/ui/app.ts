@@ -619,7 +619,7 @@ export function mountApp(root: HTMLElement): void {
     });
     shop.append(row);
     const free = r.freeRerolls > 0;
-    const reroll = button('reroll ico ico-reroll', free ? t('shop.rerollFree') : t('shop.reroll', { n: r.rerollCost }), () => {
+    const reroll = button('reroll ico ico-reroll', '', () => {
       if (act({ type: 'reroll' })) {
         sel = null;
         sfx('buy');
@@ -627,6 +627,9 @@ export function mountApp(root: HTMLElement): void {
         if (!reduceMotion()) for (const w of Array.from(shop.querySelectorAll('.ware'))) void rise(w as HTMLElement, false);
       }
     }, (!free && r.balance < r.rerollCost) || r.phase !== 'organize' || playing);
+    // Rótulo em duas partes: no celular só o ícone e o preço aparecem.
+    reroll.append(el('span', 'lbl', `${t('shop.rerollLabel')} · `), free ? t('shop.rerollFreeShort') : String(r.rerollCost));
+    reroll.setAttribute('aria-label', free ? t('shop.rerollFree') : t('shop.reroll', { n: r.rerollCost }));
     shop.append(reroll);
     const ci = selCell();
     const drop = el('div', 'sell-drop', ci != null && relicAt(ci) ? t('shop.sellDrop', { n: sellPrice(relicAt(ci)!) }) : '');
@@ -722,7 +725,12 @@ export function mountApp(root: HTMLElement): void {
     const names = el('div');
     names.append(el('div', 'tip-name', tx.name), el('div', `tip-rar rar ${d.rarity}`, `${rarityText(d.rarity)} · ${t(d.trigger === 'start' ? 'tip.start' : 'tip.wake')}`));
     head.append(names);
-    tip.append(head, el('p', 'tip-short', relicShort(rel)));
+    const close = button('tip-close', '✕', () => {
+      sel = null;
+      render();
+    });
+    close.setAttribute('aria-label', t('diary.close'));
+    tip.append(close, head, el('p', 'tip-short', relicShort(rel)));
     const more = el('details', 'tip-more');
     more.append(el('summary', '', t('tip.more')), el('p', '', tx.desc), el('p', 'tags', d.tags.map((g) => t(`tag.${g}`)).join(' · ')));
     tip.append(more);
