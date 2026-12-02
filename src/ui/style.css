@@ -132,16 +132,30 @@ html.view-table, html.view-table body { height: 100%; overflow: hidden; }
 .r-stamp.paid { color: #2f6b47; opacity: .9; }
 .r-stamp.unpaid { color: #9b1d1d; opacity: .95; font-size: 1rem; }
 /* Ficha do pedido do morto (D041). Placeholder até a arte ui_order_note (prompt 85). */
-.order { position: relative; background: url('../assets/ui/tex_paper.webp') center / 260px, #cdbf9f; color: var(--ink); padding: 8px 14px 10px; transform: rotate(-1deg); box-shadow: 0 5px 12px #0009; max-width: 240px; border-left: 4px solid #8c6a3f; }
+.order { position: relative; isolation: isolate; color: var(--ink); width: 250px; max-width: 100%; padding: 80px 22px 30px 64px; transform: rotate(-1deg); filter: drop-shadow(0 5px 8px #0009); }
+/* bilhete ui_order_note: parte de cima (com o lacre) e a borda rasgada de baixo, sem esticar o lacre */
+.order::before, .order::after { content: ""; position: absolute; left: 0; right: 0; z-index: -1; background: url('../assets/ui/ui_order_note.webp') no-repeat; background-size: 100% auto; }
+.order::before { top: 0; bottom: 26px; background-position: center top; }
+.order::after { bottom: 0; height: 26px; background-position: center bottom; }
 .order[hidden] { display: none; }
+.o-icon { position: absolute; left: 22px; top: 82px; width: 34px; height: 34px; background: #5a4532; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.order[data-kind='favorite'] .o-icon { --ico: url('../assets/icons/icon_order_favorite.webp'); }
+.order[data-kind='aversion'] .o-icon { --ico: url('../assets/icons/icon_order_aversion.webp'); }
+.order[data-kind='busy'] .o-icon { --ico: url('../assets/icons/icon_order_busy.webp'); }
+.order[data-kind='quiet'] .o-icon { --ico: url('../assets/icons/icon_order_quiet.webp'); }
+.order[data-kind='no_idle'] .o-icon { --ico: url('../assets/icons/icon_order_no_idle.webp'); }
+.order[data-kind='variety'] .o-icon { --ico: url('../assets/icons/icon_order_variety.webp'); }
+.order[data-kind='lighter'] .o-icon { --ico: url('../assets/icons/icon_order_lighter.webp'); }
+.order[data-kind='offering'] .o-icon { --ico: url('../assets/icons/icon_order_offering.webp'); }
 .o-title { font-family: var(--f-display); font-size: .85rem; color: #4a3b2c; }
 .o-text { font-size: .92rem; line-height: 1.3; margin: 2px 0 4px; font-style: italic; }
 .o-reward { font-size: .75rem; color: #3d322c; }
-.order.done { border-left-color: #2f6b47; }
-.order.done::after { content: "✓"; position: absolute; right: 8px; top: 4px; color: #2f6b47; font-size: 1.3rem; }
+.o-title::after { margin-left: .4em; font-size: 1.1rem; }
+.order.done .o-icon { background: #2f6b47; }
+.order.done .o-title::after { content: "✓"; color: #2f6b47; }
 .order.failed { opacity: .75; }
-.order.offended { border-left-color: #9b1d1d; }
-.order.offended::after { content: "✕"; position: absolute; right: 8px; top: 4px; color: #9b1d1d; font-size: 1.3rem; }
+.order.offended .o-icon { background: #9b1d1d; }
+.order.offended .o-title::after { content: "✕"; color: #9b1d1d; }
 
 .cursebox { width: 100%; max-width: 280px; }
 .c-label { font-family: var(--f-display); color: #d97b7b; letter-spacing: .05em; }
@@ -186,12 +200,12 @@ html.view-table, html.view-table body { height: 100%; overflow: hidden; }
 .cell.blocked .glyph { color: var(--ritual); }
 /* Bancada que cresce (D040): casas trancadas são tábuas escuras; as compráveis mostram o preço.
    Placeholder até chegar a arte ui_bench_slot_locked (prompt 84). */
-.cell.locked { background: repeating-linear-gradient(-35deg, #2a211ee6 0 14px, #342a27e6 14px 16px), #1d1916; box-shadow: inset 0 0 0 1px #0008, inset 0 6px 12px #0007; opacity: .55; cursor: default; }
-.cell.locked.buyable { opacity: .9; cursor: pointer; box-shadow: inset 0 0 0 1px #b49a6566, inset 0 6px 12px #0007; }
+.cell.locked { background: url('../assets/ui/ui_bench_slot_locked.webp') center / 100% 100% no-repeat; opacity: .45; filter: saturate(.6); cursor: default; }
+.cell.locked.buyable { opacity: 1; filter: none; cursor: pointer; }
 .cell.locked.buyable:hover, .cell.locked.confirm { box-shadow: inset 0 0 0 2px var(--candle), 0 0 16px #e5b56b55; }
 /* O preço acompanha o tamanho da casa (cqi), para caber até em 320 px e com preço de dois dígitos. */
 .cell.locked { container-type: inline-size; overflow: hidden; }
-.cell.locked .price { font-family: var(--f-num); font-size: clamp(8px, 24cqi, 1.05rem); line-height: 1; color: var(--gold); text-shadow: 0 1px 2px #000; display: inline-flex; align-items: center; gap: .15em; max-width: 92%; white-space: nowrap; }
+.cell.locked .price { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; font-family: var(--f-num); font-size: clamp(8px, 22cqi, 1rem); line-height: 1; color: var(--gold); text-shadow: 0 1px 2px #000; display: inline-flex; align-items: center; gap: .15em; max-width: 88%; white-space: nowrap; background: #16151cd9; padding: .15em .35em; border-radius: 3px; }
 .cell.locked .price::before { content: ""; flex: none; width: .9em; height: .9em; background: url('../assets/icons/icon_obol.webp') center / contain no-repeat; }
 .cell.locked.poor .price { color: var(--parchment-dim); opacity: .7; }
 .cell.locked.confirm .price { color: var(--candle); }
@@ -342,7 +356,10 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
   .r-num { font-size: 1.45rem; }
   .r-stamp { font-size: 1rem; right: -4px; }
   .cursebox { width: auto; flex: 1; min-width: 110px; max-width: 170px; }
-  .order { flex-basis: 100%; max-width: none; padding: 4px 10px 6px; transform: none; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .order { flex-basis: 100%; width: auto; max-width: none; min-height: 0; padding: 7px 36px 7px 74px; transform: none; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .order::before { inset: 0; background-size: 100% auto; background-position: center 55%; border-radius: 2px; }
+  .order::after { display: none; }
+  .o-icon { left: 42px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; }
   .o-title { display: none; }
   .o-text { font-size: .8rem; margin: 0; flex: 1; min-width: 60%; }
   .o-reward { font-size: .7rem; }

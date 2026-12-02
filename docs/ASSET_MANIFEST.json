@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizado": "2026-12-01",
+  "atualizado": "2026-12-02",
   "nota": "Originais ficam na pasta do projeto (arte/recebidas/<data>/), fora do Git, identificados por sha256. Conferências em CONFERENCIA.md de cada pasta. bg_shop_mobile v1 recusado e substituído pela v2.",
   "assets": [
     {
@@ -1843,6 +1843,140 @@
       "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de docs/art/prompts; conferido pelas threads de arte",
       "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
       "nota": "v2 corrigida; recorte 9:16 central e ampliação de 1,25×"
+    },
+    {
+      "id": "ui_bench_slot_locked",
+      "status": "aprovado",
+      "finalidade": "casa trancada da bancada que cresce (D040)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_bench_slot_locked_recorte.png",
+        "dimensoes": [
+          1024,
+          1024
+        ],
+        "sha256": "b5186558d994ebd77a531311145b2ca79a24b950b7413ac4dbe1a3a7b722e7a6"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_bench_slot_locked.webp",
+          "dimensoes": [
+            256,
+            256
+          ],
+          "bytes": 27066
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread de prompts (2026-12-02)",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "usar o recorte na borda de latão"
+    },
+    {
+      "id": "ui_order_note",
+      "status": "aprovado",
+      "finalidade": "ficha do pedido do morto (D041)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/ui_order_note.png",
+        "dimensoes": [
+          1024,
+          1536
+        ],
+        "sha256": "227894d031b00439c2c4a67c9e75b05c307e570359ed856fccdebfa777ccb34b"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/ui/ui_order_note.webp",
+          "dimensoes": [
+            360,
+            571
+          ],
+          "bytes": 28996
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread de prompts (2026-12-02)",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
+      "id": "icon_orders_sheet",
+      "status": "aprovado",
+      "finalidade": "ícones dos 8 tipos de pedido, em máscara (cor pelo CSS)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/icon_orders_sheet_alfa.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "2a3b495129b3bc29e5491aef45aa1153236b0b07f83d17166e604e5328ae1fd1"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_order_favorite.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 9760
+        },
+        {
+          "caminho": "src/assets/icons/icon_order_aversion.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 7164
+        },
+        {
+          "caminho": "src/assets/icons/icon_order_busy.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 6578
+        },
+        {
+          "caminho": "src/assets/icons/icon_order_quiet.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 5420
+        },
+        {
+          "caminho": "src/assets/icons/icon_order_no_idle.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 10616
+        },
+        {
+          "caminho": "src/assets/icons/icon_order_variety.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 7760
+        },
+        {
+          "caminho": "src/assets/icons/icon_order_lighter.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 7582
+        },
+        {
+          "caminho": "src/assets/icons/icon_order_offering.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 10352
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread de prompts (2026-12-02)",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": "recortado em icon_order_<tipo>; ordem favorite, aversion, busy, quiet / no_idle, variety, lighter, offering"
     }
   ]
 }

@@ -236,7 +236,10 @@ export function mountApp(root: HTMLElement): void {
   const orderTitle = el('div', 'o-title');
   const orderText = el('div', 'o-text');
   const orderReward = el('div', 'o-reward');
-  order.append(orderTitle, orderText, orderReward);
+  // ícone do tipo de pedido (máscara icon_order_<tipo>, cor pelo CSS)
+  const orderIcon = el('span', 'o-icon');
+  orderIcon.setAttribute('aria-hidden', 'true');
+  order.append(orderIcon, orderTitle, orderText, orderReward);
   const tip = el('div', 'tip');
   left.append(purse, receipt, order, curseBox, tip);
 
