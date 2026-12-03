@@ -4,12 +4,14 @@
  * (nem o PRNG). Compra, venda e renovação são transações explícitas e limpam o desfazer.
  * O contrato (curto/completo) vive no estado; a configuração vem de CONTRACTS[state.contract].
  */
+import { canOpen, cellCost, initialOpenCells, isOpen, withOpened } from './bench';
 import { CONTRACTS, curseBand, DEFAULT_CONFIG, RULES_VERSION, type ContractId, type RunConfig } from './config';
 import type { GameEvent, NightOutcome } from './events';
 import { createGrid, findCoord, getAt, inBounds, place, remove, swap, type Coord, type Grid, type InstanceId } from './grid';
 import { OMEN, OMEN_IDS, type OmenId } from './omens';
 import { resolveNight, type NightResult, type RelicInstance } from './resolve';
 import { RELICS, sellPrice, type RelicId } from './relics';
+import { drawRequest, evaluateRequest, type NightRequest, type RequestOutcome } from './requests';
 import { err, ok, type Result } from './result';
 import { createStreams, hashSeedText, nextInt, type RngState } from './rng';
 
@@ -36,6 +38,9 @@ export interface NightSummary {
   readonly outcome: NightOutcome;
   readonly destroyedIds: readonly InstanceId[];
   readonly penalty: Penalty | null;
+  /** Pedido do morto desta noite e como ele saiu (D041). */
+  readonly request: NightRequest | null;
+  readonly requestOutcome: RequestOutcome | null;
   /** Instâncias presentes antes da resolução (para a UI nomear destruídos). */
   readonly instancesBefore: Readonly<Record<InstanceId, RelicInstance>>;
 }
@@ -51,6 +56,12 @@ export interface RunState {
   readonly destroyedThisRun: number;
   readonly nextId: InstanceId;
   readonly grid: Grid;
+  /** Casas liberadas da bancada, em ordem de leitura (D040). Trancadas ficam sempre vazias. */
+  readonly openCells: readonly boolean[];
+  /** Casas compradas nesta partida (define o preço da próxima). */
+  readonly cellsBought: number;
+  /** Pedido do morto para a noite atual (D041); null se o contrato não tem pedidos. */
+  readonly request: NightRequest | null;
   readonly instances: Readonly<Record<InstanceId, RelicInstance>>;
   readonly market: readonly MarketOffer[];
   readonly rerollCost: number;
@@ -71,6 +82,7 @@ export type Action =
   | { readonly type: 'buy'; readonly offer: number; readonly at?: Coord }
   | { readonly type: 'sell'; readonly at: Coord }
   | { readonly type: 'reroll' }
+  | { readonly type: 'openCell'; readonly at: Coord }
   | { readonly type: 'undo' }
   | { readonly type: 'ring' }
   | { readonly type: 'chooseReward'; readonly index: number }
@@ -87,6 +99,8 @@ export type ActionError =
   | 'cell_occupied'
   | 'cell_empty'
   | 'cell_blocked'
+  | 'cell_locked'
+  | 'cell_not_openable'
   | 'out_of_bounds'
   | 'nothing_to_undo'
   | 'invalid_reward'
@@ -129,28 +143,46 @@ function rollMarket(rng: RngState, cfg: RunConfig): { market: MarketOffer[]; rng
 
 const sameCell = (a: Coord | null, b: Coord): boolean => a !== null && a.row === b.row && a.col === b.col;
 
-/** Primeira célula vazia e não bloqueada em ordem de leitura. */
-export function firstFreeCell(grid: Grid, blocked: Coord | null = null): Coord | null {
+/** Primeira célula vazia, liberada e não bloqueada, em ordem de leitura. */
+export function firstFreeCell(grid: Grid, blocked: Coord | null = null, open: readonly boolean[] | null = null): Coord | null {
   for (let i = 0; i < grid.cells.length; i++) {
     const c = { row: Math.floor(i / grid.cols), col: i % grid.cols };
-    if (grid.cells[i] === null && !sameCell(blocked, c)) return c;
+    if (grid.cells[i] === null && !sameCell(blocked, c) && (open === null || open[i] === true)) return c;
   }
   return null;
+}
+
+/** Primeira casa livre de verdade no estado (liberada, vazia, sem bloqueio). */
+export function freeCell(state: RunState): Coord | null {
+  return firstFreeCell(state.grid, state.blockedCell, state.openCells);
+}
+
+/** Preço da próxima casa da bancada. */
+export function nextCellCost(state: RunState, cfg: RunConfig = configOf(state)): number {
+  return cellCost(cfg.bench, state.cellsBought);
+}
+
+function requestFor(state: Pick<RunState, 'seedText' | 'night' | 'grid' | 'instances' | 'curse'>, cfg: RunConfig): NightRequest | null {
+  if (!cfg.nightRequests) return null;
+  return drawRequest({ ...state, relicPool: cfg.relicPool });
 }
 
 // ---------- criação ----------
 export function createRun(seedText: string, cfg: RunConfig = DEFAULT_CONFIG): RunState {
   let grid = createGrid(cfg.gridSize);
+  const openCells = initialOpenCells(cfg.gridSize, cfg.bench);
   const instances: Record<InstanceId, RelicInstance> = {};
   let nextId = 1;
   for (const s of cfg.startRelics) {
     const r = place(grid, { row: s.row, col: s.col }, nextId);
     if (!r.ok) throw new Error(`Configuração inicial inválida: ${r.error}`);
+    if (!isOpen(openCells, grid, s)) throw new Error(`Relíquia inicial fora da bancada liberada: ${s.row},${s.col}`);
     grid = r.value;
     instances[nextId] = { relic: s.relic };
     nextId++;
   }
   const m = rollMarket(createStreams(hashSeedText(seedText)).gameplay, cfg);
+  const request = requestFor({ seedText, night: 1, grid, instances, curse: 0 }, cfg);
   return {
     rulesVersion: RULES_VERSION,
     contract: cfg.contract,
@@ -162,6 +194,9 @@ export function createRun(seedText: string, cfg: RunConfig = DEFAULT_CONFIG): Ru
     destroyedThisRun: 0,
     nextId,
     grid,
+    openCells,
+    cellsBought: 0,
+    request,
     instances,
     market: m.market,
     rerollCost: cfg.rerollBaseCost,
@@ -203,7 +238,9 @@ export interface NightForecast {
   readonly result: NightResult;
   readonly tribute: number;
   readonly fine: number;
-  /** Saldo depois de ganho, multa e tributo; negativo indica dívida. */
+  /** Resultado do pedido do morto (gorjeta e maldição extra), ou null sem pedido. */
+  readonly request: RequestOutcome | null;
+  /** Saldo depois de ganho, gorjeta, multa e tributo; negativo indica dívida. */
   readonly balanceAfter: number;
   /** Penalidade que a faixa congelada aplicará se a noite for paga e não for a última. */
   readonly penalty: Penalty | null;
@@ -215,12 +252,15 @@ export function forecastNight(state: RunState, cfg: RunConfig = configOf(state))
   const tribute = tributeFor(state, cfg);
   const final = isFinalNight(state, cfg);
   const fine = final && cfg.finalAudit ? cfg.auditFinePerIdle * result.idleIds.length : 0;
-  const balanceAfter = state.balance + result.gain - fine - tribute;
+  const request = state.request
+    ? evaluateRequest({ request: state.request, result, instances: state.instances, curseBefore: state.curse, tribute })
+    : null;
+  const balanceAfter = state.balance + result.gain + (request?.tip ?? 0) - fine - tribute;
   let penalty: Penalty | null = null;
   if (cfg.cursePenalties && !final) {
     const band = curseBand(state.curse).id; // faixa congelada na abertura
     if (band === 'torment') {
-      const cell = firstFreeCell(result.grid);
+      const cell = firstFreeCell(result.grid, null, state.openCells);
       if (cell) penalty = { kind: 'block', cell };
     } else if (band === 'abyss') {
       for (let i = result.grid.cells.length - 1; i >= 0; i--) {
@@ -232,7 +272,7 @@ export function forecastNight(state: RunState, cfg: RunConfig = configOf(state))
       }
     }
   }
-  return { result, tribute, fine, balanceAfter, penalty };
+  return { result, tribute, fine, request, balanceAfter, penalty };
 }
 
 // ---------- ações ----------
@@ -242,6 +282,7 @@ export function applyAction(state: RunState, action: Action, cfg: RunConfig = co
     case 'move': {
       if (!organizing) return err('wrong_phase');
       if (sameCell(state.blockedCell, action.to) || sameCell(state.blockedCell, action.from)) return err('cell_blocked');
+      if (inBounds(state.grid, action.to) && !isOpen(state.openCells, state.grid, action.to)) return err('cell_locked');
       const r = swap(state.grid, action.from, action.to);
       if (!r.ok) return err(r.error === 'out_of_bounds' ? 'out_of_bounds' : 'invalid_move');
       return ok({ ...state, grid: r.value, undoStack: [...state.undoStack, state.grid] });
@@ -263,9 +304,10 @@ export function applyAction(state: RunState, action: Action, cfg: RunConfig = co
       if (action.at) {
         if (!inBounds(state.grid, action.at)) return err('out_of_bounds');
         if (sameCell(state.blockedCell, action.at)) return err('cell_blocked');
+        if (!isOpen(state.openCells, state.grid, action.at)) return err('cell_locked');
         if (getAt(state.grid, action.at) !== null) return err('cell_occupied');
         at = action.at;
-      } else at = firstFreeCell(state.grid, state.blockedCell);
+      } else at = freeCell(state);
       if (!at) return err('no_space');
       const placed = place(state.grid, at, state.nextId);
       if (!placed.ok) return err('no_space');
@@ -305,6 +347,20 @@ export function applyAction(state: RunState, action: Action, cfg: RunConfig = co
         undoStack: [],
       });
     }
+    case 'openCell': {
+      if (!organizing) return err('wrong_phase');
+      if (!inBounds(state.grid, action.at)) return err('out_of_bounds');
+      if (!canOpen(state.openCells, state.grid, action.at)) return err('cell_not_openable');
+      const price = nextCellCost(state, cfg);
+      if (state.balance < price) return err('insufficient_funds');
+      return ok({
+        ...state,
+        balance: state.balance - price,
+        openCells: withOpened(state.openCells, state.grid, action.at),
+        cellsBought: state.cellsBought + 1,
+        undoStack: [],
+      });
+    }
     case 'ring': {
       if (!organizing) return err('wrong_phase');
       // Noite truncada ou com overflow é defeito: nada é gravado, o estado fica como antes do sino.
@@ -338,7 +394,7 @@ export function applyAction(state: RunState, action: Action, cfg: RunConfig = co
 }
 
 function addRelic(state: RunState, relic: RelicId): RunState | null {
-  const at = firstFreeCell(state.grid, state.blockedCell);
+  const at = freeCell(state);
   if (!at) return null;
   const placed = place(state.grid, at, state.nextId);
   if (!placed.ok) return null;
@@ -354,12 +410,15 @@ function settleNight(state: RunState, fc: NightForecast, cfg: RunConfig): RunSta
   const res = fc.result;
   const instances = { ...state.instances };
   for (const id of res.destroyedIds) delete instances[id];
-  const balanceAfterGain = Math.max(0, state.balance + res.gain - fc.fine);
+  const tip = fc.request?.tip ?? 0;
+  const balanceAfterGain = Math.max(0, Math.min(cfg.maxBalance, state.balance + res.gain + tip - fc.fine));
+  // Aversão violada: o morto sai ofendido e a maldição sobe depois da noite (D041).
+  const curse = Math.min(cfg.curseMax, res.curse + (res.outcome === 'curse_defeat' ? 0 : (fc.request?.curse ?? 0)));
   const base: RunState = {
     ...state,
     grid: res.grid,
     instances,
-    curse: res.curse,
+    curse,
     destroyedThisRun: res.destroyedThisRun,
     tributeDiscount: 0,
     undoStack: [],
@@ -374,11 +433,13 @@ function settleNight(state: RunState, fc: NightForecast, cfg: RunConfig): RunSta
     outcome: res.outcome,
     destroyedIds: res.destroyedIds,
     penalty,
+    request: state.request,
+    requestOutcome: fc.request,
     instancesBefore: state.instances,
   });
 
   // Maldição em 100 tem precedência sobre o pagamento.
-  if (res.outcome === 'curse_defeat') {
+  if (res.outcome === 'curse_defeat' || curse >= cfg.curseMax) {
     return { ...base, balance: balanceAfterGain, phase: 'lost', lossReason: 'curse', lastNight: summary(false, null) };
   }
   if (balanceAfterGain < fc.tribute) {
@@ -407,7 +468,7 @@ function settleNight(state: RunState, fc: NightForecast, cfg: RunConfig): RunSta
   // Recompensa: relíquias distintas, só se houver espaço (D006); recusar sempre é possível.
   let rng = next.rng;
   const rewardOptions: RelicId[] = [];
-  if (firstFreeCell(next.grid, next.blockedCell)) {
+  if (freeCell(next)) {
     for (let i = 0; i < cfg.rewardChoices; i++) {
       const d = drawRelic(rng, cfg, rewardOptions);
       rng = d.rng;
@@ -433,9 +494,11 @@ function afterReward(state: RunState, cfg: RunConfig): RunState {
 
 function startNextNight(state: RunState, cfg: RunConfig): RunState {
   const m = rollMarket(state.rng, cfg);
+  const night = state.night + 1;
   return {
     ...state,
-    night: state.night + 1,
+    night,
+    request: requestFor({ ...state, night }, cfg),
     market: m.market,
     rng: m.rng,
     rerollCost: cfg.rerollBaseCost,
@@ -450,7 +513,7 @@ export function omenAvailable(state: RunState, omen: OmenId): boolean {
   switch (omen) {
     case 'candle_gift':
     case 'bone_auction':
-      return firstFreeCell(state.grid, state.blockedCell) !== null;
+      return freeCell(state) !== null;
     case 'creditor':
       return state.balance >= OMEN.creditorCost;
     case 'confession':

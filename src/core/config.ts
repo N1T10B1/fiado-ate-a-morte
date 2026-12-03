@@ -1,7 +1,9 @@
 /** Configuração de balanceamento. Hipóteses (GDD/D006/D032), revisadas com tests/sim (SIM_FULL=N). */
+import { centeredSquare, type BenchConfig } from './bench';
 import { BASE_RELICS, RELIC_IDS, type Rarity, type RelicId } from './relics';
 
-export const RULES_VERSION = 'alpha-0.1';
+/** alpha-0.2: bancada que cresce (D040) e pedido da noite (D041). */
+export const RULES_VERSION = 'alpha-0.2';
 
 export type ContractId = 'short' | 'full';
 
@@ -17,6 +19,10 @@ export interface RunConfig {
   /** Chance (0–100) de presságio entre noites, só fora da primeira e da última (D031). */
   readonly omenChancePct: number;
   readonly gridSize: number;
+  /** Bancada que cresce (D040): casas iniciais e preço das casas novas. */
+  readonly bench: BenchConfig;
+  /** Pedido da noite feito pelo morto (D041). */
+  readonly nightRequests: boolean;
   readonly startBalance: number;
   readonly startRelics: readonly { readonly relic: RelicId; readonly row: number; readonly col: number }[];
   readonly tributes: readonly number[];
@@ -39,12 +45,15 @@ export const DEFAULT_CONFIG: RunConfig = {
   auditFinePerIdle: 0,
   omenChancePct: 0,
   gridSize: 5,
+  // Começa 3×3 no centro e cresce até 5×5 (D040).
+  bench: { startOpen: centeredSquare(5, 3), cellBaseCost: 3, cellCostStep: 2 },
+  nightRequests: true,
   startBalance: 12,
-  // Posições didáticas: vela ao lado do crânio (tutorial), pena afastada.
+  // Posições didáticas: vela ao lado do crânio (tutorial), pena afastada (dentro do 3×3).
   startRelics: [
     { relic: 'candle', row: 2, col: 1 },
     { relic: 'skull', row: 2, col: 2 },
-    { relic: 'feather', row: 0, col: 4 },
+    { relic: 'feather', row: 1, col: 3 },
   ],
   tributes: [10, 22, 40, 65, 100],
   marketOffers: 4,
