@@ -392,6 +392,7 @@ body.dragging .shop .sell-drop:not(:empty) { display: block; }
   .tip:not(.on) { display: none; }
   .center { order: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: stretch; min-height: 296px; flex: 1 1 0; width: 100%; }
   .gain-counter { min-height: 0; height: 0; overflow: visible; position: relative; z-index: 2; }
+  .headline { position: relative; z-index: 2; }
   .gain-counter.on { height: auto; }
   .benchwrap { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; container-type: size; }
   .bench { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
@@ -648,4 +649,91 @@ body.reduce-motion .bellobj .bell-img, body.reduce-motion .curse-bar i { animati
   .perk-icon { width: 40px; height: 40px; }
   .perk-text { flex: 1 1 calc(100% - 56px); }
   .perk-buy, .perk-owned { margin-left: 50px; }
+}
+
+/* =====================================================================
+   ALPHA 0.3 — prévia do sino, alcance e estados da bancada
+   Linguagem: forma + texto, nunca só cor. Paleta existente (vela, espectral, ritual).
+   ===================================================================== */
+/* Prévia do sino: papel do livro-caixa, preso abaixo do recibo. */
+.forecast { position: relative; width: 100%; max-width: 250px; background: #16151ce0; border: 1px solid var(--ash); border-left: 3px solid var(--gold); border-radius: 3px; padding: 6px 10px 7px; font-size: .8rem; line-height: 1.25; box-shadow: 0 6px 14px #0008; }
+.forecast[hidden] { display: none; }
+.fc-title { font-family: var(--f-display); color: var(--gold); font-size: .78rem; letter-spacing: .04em; margin-bottom: 2px; }
+.fc-rows { display: grid; grid-template-columns: 1fr; }
+.fc-row { display: flex; justify-content: space-between; gap: 10px; color: var(--parchment-dim); }
+.fc-v { font-family: var(--f-num); font-variant-numeric: tabular-nums; color: var(--parchment); }
+.fc-gain .fc-v { color: var(--candle); }
+.fc-cost .fc-v { color: #d99a9a; }
+.fc-verdict { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding-top: 4px; border-top: 1px dashed #ffffff2a; font-family: var(--f-display); font-size: .9rem; color: var(--parchment); }
+.fc-icon { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; border: 1.5px solid currentColor; font-size: .8em; line-height: 1; flex: none; }
+.forecast.fc-paid { border-left-color: var(--spectral); }
+.forecast.fc-paid .fc-verdict { color: #a9d4c6; }
+.forecast.fc-tribute, .forecast.fc-blocked { border-left-color: var(--ritual); }
+.forecast.fc-tribute .fc-verdict, .forecast.fc-blocked .fc-verdict { color: #f0a0a0; }
+.forecast.fc-curse { border-left-color: var(--violet); background: #2a1420e8; }
+.forecast.fc-curse .fc-verdict { color: #f0a0a0; }
+.forecast.fc-curse .fc-icon { border-style: double; border-width: 3px; }
+.fc-curse { margin-top: 2px; font-size: .76rem; color: var(--violet); }
+.fc-curse.up::before { content: "▲ "; }
+.fc-curse.down::before { content: "▼ "; color: var(--spectral); }
+/* Maldição prevista: trecho tracejado na barra, além do preenchimento atual. */
+.curse-bar i.next { background: repeating-linear-gradient(90deg, #d97b7bcc 0 4px, transparent 4px 7px); transition: left .3s, width .3s; }
+.curse-bar i.next.down { background: repeating-linear-gradient(90deg, #85b6a7cc 0 4px, transparent 4px 7px); }
+.curse-bar i.next[hidden] { display: none; }
+
+/* Alcance por tipo: contorno tracejado + símbolo no canto (acorda ✧, copia ⧉, destrói ✕, reativa ↻). */
+.cell.target::before { position: absolute; right: 6%; bottom: 4%; font-size: clamp(.6rem, 1.7vh, .9rem); line-height: 1; z-index: 2; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.cell.t-wake::before { content: "✧"; color: var(--candle); }
+.cell.t-wake::after { border-color: var(--candle); }
+.cell.t-copy::before { content: "⧉"; color: var(--spectral); }
+.cell.t-destroy::before { content: "✕"; color: #f08a8a; }
+.cell.t-destroy::after { border-color: var(--ritual); box-shadow: 0 0 12px #a3474755 inset; }
+.cell.t-reactivate::before { content: "↻"; color: #b49ad8; }
+.cell.t-reactivate::after { border-color: #b49ad8; }
+/* Quem escolhe só o primeiro alvo (N, L, S, O): contorno pontilhado; o alvo que o motor vai pegar fica sólido. */
+.cell.t-first::after { border-style: dotted; }
+.cell.t-hit::after { border-style: solid; border-width: 3px; }
+/* Ordem de ação prevista e relíquia parada. */
+.cell .ord { position: absolute; left: 6%; top: 4%; min-width: 1.4em; padding: 0 .25em; font-family: var(--f-num); font-size: clamp(.55rem, 1.5vh, .78rem); line-height: 1.35; text-align: center; color: var(--ink); background: #e5c98ae0; border-radius: 2px; box-shadow: 0 1px 2px #000a; pointer-events: none; }
+.cell.idle .obj { filter: grayscale(.55) brightness(.78); }
+.cell .idle-mark { position: absolute; left: 6%; top: 4%; font-family: var(--f-display); font-style: italic; font-size: clamp(.6rem, 1.6vh, .85rem); color: var(--parchment-dim); background: #16151cd0; border: 1px solid #ffffff33; border-radius: 50%; width: 1.5em; height: 1.5em; display: grid; place-items: center; pointer-events: none; }
+.cell.doomed .obj { outline: 2px dashed #f08a8a99; outline-offset: -4px; border-radius: 4px; }
+.tip-trace { margin: 0; font-size: .85rem; color: var(--candle); }
+.stage:not(.is-lab) .cell:focus-visible, .ware:focus-visible, .forecast:focus-visible { outline: 2px solid var(--candle); outline-offset: 2px; }
+
+/* Computador: a prévia ocupa a faixa acima da bancada (a mesma do contador do ganho, que só aparece na noite). */
+.headline { display: grid; justify-items: center; width: 100%; }
+.headline > * { grid-area: 1 / 1; }
+.headline .forecast { max-width: min(100%, 720px); width: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; padding: 4px 14px; border-left-width: 1px; border-bottom: 3px solid var(--gold); font-size: .85rem; }
+.headline .forecast.fc-paid { border-bottom-color: var(--spectral); }
+.headline .forecast.fc-tribute, .headline .forecast.fc-blocked { border-bottom-color: var(--ritual); }
+.headline .forecast.fc-curse { border-bottom-color: var(--violet); }
+.headline .fc-title { margin: 0; }
+.headline .fc-rows { display: flex; gap: 12px; flex-wrap: wrap; }
+.headline .fc-row { gap: 4px; }
+.headline .fc-bal { display: none; }
+.headline .fc-verdict { margin: 0; padding: 0 0 0 12px; border-top: 0; border-left: 1px dashed #ffffff2a; }
+.cell.locked.target::after { opacity: .55; }
+@media (max-height: 820px) { .headline .fc-title { display: none; } }
+
+/* Celular: prévia numa faixa só, abaixo de moedas/dívida/maldição; mercado com nome e alvo de toque maior. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .left > .forecast { order: 2; flex-basis: 100%; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 3px 8px; font-size: .72rem; box-shadow: none; }
+  .fc-title { display: none; }
+  .fc-rows { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fc-row { gap: 3px; }
+  .fc-bal { display: none; }
+  .fc-verdict { margin: 0 0 0 auto; padding: 0; border: 0; font-size: .8rem; }
+  .fc-curse { margin: 0; font-size: .7rem; }
+  .ware { min-height: 44px; padding: 2px 0 0; }
+  .ware .wname { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .6rem; line-height: 1.1; max-width: 100%; }
+  .ware .obj { width: min(14vw, 54px); }
+  .reroll { min-height: 44px; min-width: 44px; }
+  .tools .tool { width: 44px; height: 44px; }
+}
+/* B008 (pré-existente): em telas de notebook a ficha da relíquia saía por baixo da tela.
+   Com a ficha aberta ela sobe por cima do pedido e da maldição, dentro da coluna, e rola se precisar. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) and (max-height: 820px) {
+  .left { position: relative; }
+  .left > .tip.on { position: absolute; left: 0; bottom: 0; z-index: 3; max-height: calc(100% - 120px); overflow-y: auto; }
 }

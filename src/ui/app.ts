@@ -13,12 +13,15 @@ import {
   curseBand,
   canOpen,
   hungryFloorTarget,
-  inBounds,
   nextCellCost,
+  inBounds,
+  productionPreview,
+  reachOf as coreReach,
+  type ProductionPreview,
+  type ReachKind,
   tipFor,
   REQUEST,
   type NightRequest,
-  neighbors,
   OMEN,
   omenAvailable,
   RELIC_IDS,
@@ -237,7 +240,9 @@ export function mountApp(root: HTMLElement): void {
   const curseNum = el('span', 'c-num');
   const bar = el('div', 'curse-bar');
   const fill = el('i');
-  bar.append(fill);
+  // Onde a maldição vai parar se o sino tocar agora (prévia, Alpha 0.3).
+  const fillNext = el('i', 'next');
+  bar.append(fill, fillNext);
   const curseBandEl = el('div', 'c-band');
   curseBox.append(curseLabel, bar, curseBandEl);
   // pedido do morto da noite (D041); o guichê pode reposicionar esta ficha
@@ -251,7 +256,13 @@ export function mountApp(root: HTMLElement): void {
   orderIcon.setAttribute('aria-hidden', 'true');
   order.append(orderIcon, orderTitle, orderText, orderReward);
   const tip = el('div', 'tip');
-  left.append(purse, receipt, order, curseBox, tip);
+  // Prévia do sino (Alpha 0.3): números do motor (productionPreview), a UI só apresenta.
+  const forecast = el('div', 'forecast');
+  forecast.setAttribute('role', 'status');
+  left.append(purse, receipt, forecast, order, curseBox, tip);
+  // No computador a prévia fica acima da bancada (onde a noite mostra o ganho); no celular, na faixa de cima.
+  const narrow = matchMedia('(max-width: 760px), (max-aspect-ratio: 4/5)');
+  const headline = el('div', 'headline');
 
   // centro: bancada
   const center = el('div', 'center');
@@ -266,7 +277,15 @@ export function mountApp(root: HTMLElement): void {
   const bookBtn = el('button', 'tool ico ico-help');
   bookBtn.type = 'button';
   tools.append(undoBtn, bookBtn);
-  center.append(gainCounter, benchWrap, tools);
+  headline.append(gainCounter);
+  center.append(headline, benchWrap, tools);
+  function placeForecast(): void {
+    if (narrow.matches) {
+      if (forecast.parentElement !== left) left.insertBefore(forecast, order);
+    } else if (forecast.parentElement !== headline) headline.append(forecast);
+  }
+  placeForecast();
+  narrow.addEventListener('change', placeForecast);
 
   // direita: penhores e sino
   const right = el('div', 'right');
@@ -409,33 +428,50 @@ export function mountApp(root: HTMLElement): void {
     }
   }
 
-  function reachOf(i: number, relicOverride?: RelicId): number[] {
+  /** Alcance vindo do motor (src/core/preview.ts), em índices de casa. */
+  function reachOf(i: number, relicOverride?: RelicId): { cells: number[]; kind: ReachKind | null; first: boolean } {
     const relic = relicOverride ?? relicAt(i);
-    if (!relic) return [];
-    const c = rc(i);
-    const g = curGrid();
-    const ok = (r: number, col: number) => inBounds(g, { row: r, col });
-    const orth = () => neighbors(g, c).map((n) => idx(n.coord));
-    switch (relic) {
-      case 'mirror':
-        return ok(c.row, c.col - 1) ? [i - 1] : [];
-      case 'bell':
-        return g.cells.flatMap((id, j) => (id != null && curInstances()[id]?.relic === 'skull' ? [j] : []));
-      case 'candle':
-      case 'thread':
-      case 'ring':
-      case 'maw':
-      case 'clock':
-        return orth();
-      case 'lantern':
-        return ([[-1, 1], [1, 1], [1, -1], [-1, -1]] as const).filter(([dr, dc]) => ok(c.row + dr, c.col + dc)).map(([dr, dc]) => idx({ row: c.row + dr, col: c.col + dc }));
-      case 'shovel':
-        return Array.from({ length: SIZE }, (_, r) => idx({ row: r, col: c.col })).filter((j) => j !== i);
-      case 'prism':
-        return [c.row - 1, c.row + 1].filter((r) => ok(r, c.col)).map((r) => idx({ row: r, col: c.col }));
-      default:
-        return [];
+    if (!relic) return { cells: [], kind: null, first: false };
+    const r = coreReach(curGrid(), curInstances(), rc(i), relic);
+    return { cells: r.cells.map(idx), kind: r.kind, first: r.pick === 'first' };
+  }
+
+  const REACH_CLASSES = ['target', 't-wake', 't-copy', 't-destroy', 't-reactivate', 't-hit', 't-first'];
+  /**
+   * Pinta o alcance da relíquia da casa `i` (ou de `relic` se ela estivesse em `i`). Seleção, hover,
+   * foco do teclado e arrasto usam esta mesma função. Com a prévia ligada, a casa que o motor
+   * realmente vai atingir ganha `t-hit`.
+   */
+  function paintReach(i: number | null, relic?: RelicId): void {
+    for (const c of Array.from(bench.children)) {
+      c.classList.remove(...REACH_CLASSES);
+      c.removeAttribute('data-reach');
     }
+    if (i == null) return;
+    const r = reachOf(i, relic);
+    if (!r.kind) return;
+    const id = relic ? null : curGrid().cells[i];
+    const hits = new Set<number>();
+    if (id != null && pv && !relic) {
+      for (const tg of pv.relics[id]?.targets ?? []) {
+        const at = curGrid().cells.indexOf(tg.id);
+        if (at >= 0) hits.add(at);
+      }
+    }
+    for (const j of r.cells) {
+      const c = bench.children[j] as HTMLElement | undefined;
+      if (!c) continue;
+      c.classList.add('target', `t-${r.kind}`);
+      if (r.first) c.classList.add('t-first');
+      if (hits.has(j)) c.classList.add('t-hit');
+      c.dataset['reach'] = t(`reach.${r.kind}` as StringKey);
+    }
+  }
+
+  /** Prévia do sino da noite atual (null fora da organização, durante a animação ou se desligada). */
+  let pv: ProductionPreview | null = null;
+  function computePreview(): void {
+    pv = inRun() && run!.phase === 'organize' && !playing && profile.settings.preview ? productionPreview(run!) : null;
   }
 
   const selCell = (): number | null => (sel?.kind === 'cell' ? sel.i : null);
@@ -461,8 +497,10 @@ export function mountApp(root: HTMLElement): void {
     stage.classList.toggle('is-lab', view === 'lab');
     if (view === 'menu') renderMenu();
     else {
+      computePreview();
       renderWall();
       renderHud();
+      renderForecast();
       renderBench();
       renderShop();
       renderTip();
@@ -497,9 +535,18 @@ export function mountApp(root: HTMLElement): void {
     pile.dataset['level'] = String(n <= 0 ? 0 : n < 10 ? 1 : n < 30 ? 2 : n < 70 ? 3 : 4);
   }
 
-  function setCurse(curse: number): void {
+  function setCurse(curse: number, next: number | null = null): void {
     curseNum.textContent = String(curse);
     fill.style.width = `${(curseMeterFill(curse) * 0.77).toFixed(2)}%`;
+    const showNext = next !== null && next !== curse;
+    fillNext.hidden = !showNext;
+    if (showNext) {
+      const a = curseMeterFill(Math.min(curse, next)) * 0.77;
+      const b = curseMeterFill(Math.max(curse, next)) * 0.77;
+      fillNext.style.left = `${(17 + a).toFixed(2)}%`;
+      fillNext.style.width = `${(b - a).toFixed(2)}%`;
+      fillNext.classList.toggle('down', next < curse);
+    }
     const band = curseBand(curse).id;
     const penalties = inRun() && configOf(run!).cursePenalties;
     curseBandEl.textContent =
@@ -531,7 +578,8 @@ export function mountApp(root: HTMLElement): void {
           receiptStamp.textContent = t('scene.paid');
         } else if (r.lossReason === 'tribute') {
           receiptStamp.className = 'r-stamp unpaid';
-          receiptStamp.textContent = t('scene.unpaid', { n: Math.max(0, n.tribute + n.fine - r.balance) });
+          // Déficit real do acerto de contas; saves antigos (sem settlement) caem na conta de antes.
+          receiptStamp.textContent = t('scene.unpaid', { n: n.settlement?.deficit ?? Math.max(0, n.tribute + n.fine - r.balance) });
         }
       }
     } else {
@@ -544,9 +592,53 @@ export function mountApp(root: HTMLElement): void {
         emit('gc:request', { text: null, kind: null });
       }
     }
-    setCurse(curCurse());
+    setCurse(curCurse(), pv ? pv.curseAfter : null);
     gainCounter.textContent = '';
     gainCounter.classList.remove('on');
+  }
+
+  /** Prévia do sino: saldo, produção, gorjeta, multa, dívida, sobra ou déficit, maldição antes/depois. */
+  function renderForecast(): void {
+    forecast.textContent = '';
+    forecast.className = 'forecast';
+    forecast.hidden = pv === null;
+    if (!pv) return;
+    const p = pv;
+    forecast.classList.add(`fc-${p.blocked ? 'blocked' : p.result}`);
+    forecast.append(el('div', 'fc-title', t('fc.title')));
+    const rows = el('div', 'fc-rows');
+    const row = (label: string, value: string, cls = '') => {
+      const r = el('div', `fc-row ${cls}`);
+      r.append(el('span', 'fc-l', label), el('span', 'fc-v', value));
+      rows.append(r);
+    };
+    row(t('fc.balance'), String(p.balanceBefore), 'fc-bal');
+    row(t('fc.production'), `+${p.production}`, 'fc-gain');
+    if (p.request?.tip) row(t('fc.tip'), `+${p.tip}`, 'fc-gain');
+    if (p.fine) row(t('fc.fine'), `−${p.fine}`, 'fc-cost');
+    row(t('fc.tribute'), `−${p.tribute}`, 'fc-cost');
+    forecast.append(rows);
+    let verdict: string;
+    let icon: string;
+    if (p.blocked) {
+      verdict = t('fc.blocked');
+      icon = '⚠';
+    } else if (p.result === 'curse') {
+      verdict = t('fc.curseLoss');
+      icon = '☠';
+    } else if (p.result === 'tribute') {
+      verdict = t('fc.short', { n: p.deficit });
+      icon = '✕';
+    } else {
+      verdict = p.finalNight ? t('fc.leftWin', { n: p.balanceAfter }) : t('fc.left', { n: p.balanceAfter });
+      icon = '✓';
+    }
+    const v = el('div', 'fc-verdict');
+    const ic = el('span', 'fc-icon', icon);
+    ic.setAttribute('aria-hidden', 'true');
+    v.append(ic, el('span', '', verdict));
+    forecast.append(v);
+    if (p.curseAfter !== p.curseBefore) forecast.append(el('div', `fc-curse${p.curseAfter > p.curseBefore ? ' up' : ' down'}`, t('fc.curse', { a: p.curseBefore, b: p.curseAfter })));
   }
 
   function orderText_(q: NightRequest): string {
@@ -597,7 +689,6 @@ export function mountApp(root: HTMLElement): void {
     const grid = curGrid();
     const inst = curInstances();
     const si = selCell();
-    const reach = si != null ? reachOf(si) : [];
     const offerSel = selOffer() != null;
     grid.cells.forEach((id, i) => {
       const c = rc(i);
@@ -614,7 +705,36 @@ export function mountApp(root: HTMLElement): void {
         obj.append(relicGlyph(relic, tx.glyph));
         b.append(obj);
         if (RELICS[relic].trigger === 'start') b.append(el('span', 'trig', '✦'));
-        b.setAttribute('aria-label', `${where}: ${tx.name}${RELICS[relic].trigger === 'start' ? ` (${t('bench.start')})` : ''}`);
+        // Prévia: ordem de ação e quem fica parada nesta noite (forma + texto, não só cor).
+        const tr = pv?.relics[id];
+        let extra = '';
+        if (tr?.order != null) {
+          b.append(el('span', 'ord', tr.order));
+          extra = `, ${t('bench.order', { n: tr.order })}`;
+        } else if (tr?.idle) {
+          b.classList.add('idle');
+          b.append(el('span', 'idle-mark', 'z'));
+          extra = `, ${t('bench.idle')}`;
+        }
+        if (tr?.destroyed) {
+          b.classList.add('doomed');
+          extra += `, ${t('bench.doomed')}`;
+        }
+        b.setAttribute('aria-label', `${where}: ${tx.name}${RELICS[relic].trigger === 'start' ? ` (${t('bench.start')})` : ''}${extra}`);
+        const show = () => {
+          if (!drag) paintReach(i);
+        };
+        const back = () => {
+          if (!drag) paintReach(selCell());
+        };
+        b.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse') show();
+        });
+        b.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse') back();
+        });
+        b.addEventListener('focus', show);
+        b.addEventListener('blur', back);
         b.title = tx.name;
         attachDrag(b, { kind: 'cell', i });
       } else if (isLocked(i)) {
@@ -634,13 +754,30 @@ export function mountApp(root: HTMLElement): void {
         b.setAttribute('aria-label', `${where}: ${t('bench.blocked')}`);
       } else {
         b.setAttribute('aria-label', `${where}: ${t('bench.empty')}`);
-        if (offerSel && organizing()) b.classList.add('drop-ok');
+        if (offerSel && organizing()) {
+          b.classList.add('drop-ok');
+          // Com uma oferta escolhida, passar o mouse/foco numa casa vazia mostra o alcance que ela teria ali.
+          const k = selOffer();
+          const offerRelic = k != null && inRun() ? run!.market[k]?.relic : undefined;
+          if (offerRelic) {
+            const show = () => {
+              if (!drag) paintReach(i, offerRelic);
+            };
+            b.addEventListener('pointerenter', (e) => {
+              if (e.pointerType === 'mouse') show();
+            });
+            b.addEventListener('focus', show);
+            b.addEventListener('pointerleave', () => {
+              if (!drag) paintReach(null);
+            });
+          }
+        }
       }
       if (si === i) b.classList.add('sel');
-      if (reach.includes(i)) b.classList.add('target');
       b.addEventListener('click', () => onCell(i));
       bench.append(b);
     });
+    paintReach(si);
     if (focusIdx != null) {
       (bench.children[focusIdx] as HTMLElement | undefined)?.focus();
       focusIdx = null;
@@ -779,6 +916,25 @@ export function mountApp(root: HTMLElement): void {
     }
   }
 
+  /** Uma linha sobre o que a relíquia faz nesta noite, a partir do rastro da prévia. */
+  function traceText(tr: ProductionPreview['relics'][number]): string {
+    const parts: string[] = [];
+    if (tr.order == null) {
+      parts.push(tr.idleReason === 'not_woken' ? t('trace.idle') : t('trace.idleStart'));
+    } else {
+      parts.push(t('trace.order', { n: tr.order }));
+      if (tr.wokenBy != null) {
+        const by = run?.instances[tr.wokenBy];
+        if (by) parts.push(t('trace.wokenBy', { a: relicText(by.relic).name }));
+      }
+      if (tr.gain) parts.push(t('trace.gain', { n: tr.gain }));
+      if (tr.curse) parts.push(t('trace.curse', { d: `${tr.curse > 0 ? '+' : ''}${tr.curse}` }));
+      if (tr.noEffect) parts.push(t('trace.noEffect', { r: noEffectText(tr.noEffect) }));
+    }
+    if (tr.destroyed) parts.push(t('trace.destroyed'));
+    return `${t('trace.head')}: ${parts.join(' · ')}`;
+  }
+
   function renderTip(): void {
     tip.textContent = '';
     tip.classList.remove('on');
@@ -817,6 +973,9 @@ export function mountApp(root: HTMLElement): void {
         button('btn tip-act', label, () => buyOffer(k), r.balance < price || noRoom),
       );
     } else if (ci != null) {
+      const id = r.grid.cells[ci];
+      const tr = id != null ? pv?.relics[id] : undefined;
+      if (tr) tip.append(el('p', 'tip-trace', traceText(tr)));
       tip.append(el('p', 'hint', t('tip.benchHint')));
       tip.append(
         button('btn tip-act ico ico-sell', t('tip.sell', { n: sellPrice(rel) }), () => {
@@ -908,7 +1067,7 @@ export function mountApp(root: HTMLElement): void {
       } else {
         card.append(
           el('h2', '', t('end.debtTitle')),
-          el('p', 'lead', t('end.debtBody', { short: n.tribute + n.fine - r.balance, t: n.tribute, n: n.night, seed: '' }).replace(/\s*Seed\s*\.?$/, '')),
+          el('p', 'lead', t('end.debtBody', { short: n.settlement?.deficit ?? n.tribute + n.fine - r.balance, t: n.tribute, n: n.night, seed: '' }).replace(/\s*Seed\s*\.?$/, '')),
         );
       }
       for (const x of endExtras()) card.append(el('p', 'hint warn', x));
@@ -941,8 +1100,11 @@ export function mountApp(root: HTMLElement): void {
     if (!n) return [];
     const out: string[] = [];
     const o = n.requestOutcome;
-    if (o) out.push(o.fulfilled ? t('end.orderDone', { n: o.tip }) : o.curse > 0 ? t('end.orderOffended', { n: o.curse }) : t('end.orderFailed'));
-    if (n.fine > 0) out.push(t('end.fine', { n: n.fine }));
+    // Noite encerrada pela maldição 100: não houve acerto, então nada de gorjeta ou multa para relatar.
+    const cursed = n.settlement?.result === 'curse' || n.outcome === 'curse_defeat';
+    if (o && !cursed) out.push(o.fulfilled ? t('end.orderDone', { n: o.tip }) : o.curse > 0 ? t('end.orderOffended', { n: o.curse }) : t('end.orderFailed'));
+    const fine = n.settlement ? n.settlement.fine : n.fine;
+    if (fine > 0) out.push(t('end.fine', { n: fine }));
     if (n.penalty?.kind === 'block') out.push(t('end.blocked', { cell: cellName(n.penalty.cell) }));
     if (n.penalty?.kind === 'consume') out.push(t('end.consumed', { relic: relicText(n.penalty.relic).name }));
     return out;
@@ -1332,6 +1494,7 @@ export function mountApp(root: HTMLElement): void {
       };
       check('set-mute', t('settings.mute'), s.muted, (v) => setSettings({ muted: v }));
       check('set-motion', t('settings.motion'), s.reducedMotion, (v) => setSettings({ reducedMotion: v }));
+      check('set-preview', t('settings.preview'), s.preview, (v) => setSettings({ preview: v }));
       const sp = el('select', 'btn');
       sp.id = 'set-speed';
       for (const [v, label] of [['1', '1×'], ['2', '2×'], ['0', t('speed.instant')]] as const) {
@@ -1539,7 +1702,12 @@ export function mountApp(root: HTMLElement): void {
     shop.classList.remove('sell-hover');
     const tg = dropTargetAt(x, y);
     if (!tg || !drag) return;
-    if ('cell' in tg) bench.children[tg.cell]?.classList.add('hover');
+    if ('cell' in tg) {
+      bench.children[tg.cell]?.classList.add('hover');
+      // Alcance que a relíquia teria na casa de destino (mesmo cálculo da seleção).
+      const relic = drag.from.kind === 'cell' ? relicAt(drag.from.i) : inRun() ? run!.market[drag.from.k]?.relic : undefined;
+      if (relic) paintReach(tg.cell, relic);
+    }
     else if (drag.from.kind === 'cell' && inRun()) shop.classList.add('sell-hover');
   }
 
@@ -1561,8 +1729,7 @@ export function mountApp(root: HTMLElement): void {
       sel = drag.from;
       document.body.classList.add('dragging');
       if (drag.from.kind === 'cell') {
-        const reach = reachOf(drag.from.i);
-        for (const j of reach) bench.children[j]?.classList.add('target');
+        paintReach(drag.from.i);
         const r = relicAt(drag.from.i);
         if (r && inRun()) {
           const d = shop.querySelector('.sell-drop');

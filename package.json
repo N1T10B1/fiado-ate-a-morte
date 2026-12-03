@@ -1,6 +1,6 @@
 {
   "name": "grave-credit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Grave Credit — puzzle roguelite de inventário espacial (protótipo P1)",
   "type": "module",

@@ -28,6 +28,9 @@ Substitui `tasks/THREADS.md` e `tasks/CODEX-001.md` (mantidos como histórico). 
 | ALPHA-04 | Rafael | aguardando | ALPHA-03 | — | jogar o artefato e listar o que lapidar |
 | JOGO-04 | thread "bancada e pedidos" | **feito (PR aberto)** | tela do balcão (etapas 1–2) | src/core/bench.ts, src/core/requests.ts, src/core/run.ts, src/core/config.ts, src/persistence/save.ts, src/ui/*, tests/bench-growth.test.ts, tests/requests.test.ts | bancada 3×3 que cresce, pedido da noite com gorjeta, testes e build verdes (D040–D042) |
 | META-01 | Claude | **feito (PR)** | balcão + tela de título | src/core/meta.ts, src/persistence/*, src/ui/unlocks.ts, tests/meta.test.ts | desbloqueios, lembranças, melhorias, juros, save v2 (D050–D053); 180 testes |
+| A03-02 | 02/05/09 (Claude, thread 00) | **feito (PR)** | baseline #13–#17 | src/core/run.ts, src/core/preview.ts, src/persistence/save.ts, src/persistence/profile.ts, src/ui/*, tests/alpha03.test.ts, scripts/e2e/* | REPRO-1/2 corrigidos com regressão; prévia e alcance expostos e na UI; 229 testes; E2E 16/16 |
+| A03-08 | 08+01 (thread de regras e balanceamento) | em andamento | A03-02 | scripts/sim/*, docs (propostas) | harness sobre o motor real e propostas para aprovação; nada aplicado sem o Rafael |
+| A04 | Rafael | aguardando | A03-02 | — | aprovar a Alpha 0.3 e as propostas antes da Alpha 0.4 |
 | ART-01 | thread de arte | em andamento (PR #11) | — | public/assets/**, docs/ASSET_* | assets e UI com os IDs combinados |
 | JOGO-03 | Claude (thread do guichê) | **feito (PR)** | etapa 1 (balcão) | src/ui/guiche.ts, src/ui/guiche.css, src/ui/tutorial.ts, src/ui/dialogue.ts | morto no guichê com falas e reações por noite; primeira noite guiada pela viúva (vela ao lado do crânio → sino → presente → penhores); dicas de primeira vez (presságio, maldição, destruição, última noite); retratos `char_customer_*` e `ui_tutorial_hand` entram sozinhos quando existirem em src/assets |
 

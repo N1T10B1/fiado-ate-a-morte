@@ -218,3 +218,23 @@ describe('alcance exposto à UI = geometria do motor', () => {
     expect(reachOf(b.grid, b.instances, { row: 0, col: 0 }, 'eye').global).toBe(true);
   });
 });
+
+describe('fronteiras de maldição (matriz de QA)', () => {
+  it('29/30, 59/60, 89/90, 99/100 mudam de faixa exatamente na fronteira', async () => {
+    const { curseBand } = await import('../src/core/config');
+    const ids = [0, 29, 30, 59, 60, 89, 90, 99, 100].map((c) => curseBand(c).id);
+    expect(ids).toEqual(['stable', 'stable', 'uneasy', 'uneasy', 'torment', 'torment', 'abyss', 'abyss', 'doom']);
+  });
+
+  it('bônus abissal congelado na abertura: livro 18 em 29 vs 30 (+25%)', () => {
+    const b = bench({ '2,1': 'candle', '2,2': 'book' });
+    const at = (curse: number) => resolveNight({ grid: b.grid, instances: b.instances, curse, destroyedThisRun: 0, night: 1 }).gain;
+    expect([at(29), at(30), at(60), at(90)]).toEqual([18, 22, 27, 36]);
+  });
+
+  it('maldição 92 + livro (+8) = 100 é derrota; 91 + 8 = 99 não é', () => {
+    const b = bench({ '2,1': 'candle', '2,2': 'book' });
+    const r = (curse: number) => resolveNight({ grid: b.grid, instances: b.instances, curse, destroyedThisRun: 0, night: 1 }).outcome;
+    expect([r(91), r(92)]).toEqual(['complete', 'curse_defeat']);
+  });
+});

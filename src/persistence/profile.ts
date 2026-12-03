@@ -41,6 +41,8 @@ export interface Settings {
   /** 0 = instantânea, 1 = 1×, 2 = 2×. */
   readonly speed: 0 | 1 | 2;
   readonly reducedMotion: boolean;
+  /** Prévia do sino na mesa (Alpha 0.3; desligar devolve o suspense de D033). */
+  readonly preview: boolean;
 }
 
 /** Metaprogressão (src/core/meta.ts): estatísticas, lembranças, melhorias e juros liberados. */
@@ -82,6 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   muted: false,
   speed: 2,
   reducedMotion: false,
+  preview: true,
 };
 
 export function emptyProfile(): Profile {
@@ -117,6 +120,7 @@ export function sanitizeSettings(v: unknown): Settings {
     muted: o['muted'] === true,
     speed: o['speed'] === 0 || o['speed'] === 1 || o['speed'] === 2 ? o['speed'] : d.speed,
     reducedMotion: o['reducedMotion'] === true,
+    preview: o['preview'] !== false,
   };
 }
 

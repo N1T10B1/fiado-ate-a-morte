@@ -1,5 +1,14 @@
-# Estado do projeto — v0.4.0
-Data: 2026-11-28 | Fase: jogo completo alpha com placeholders em PR (#6), aguardando playtest do Rafael | Coordenação: thread 00 (Claude)
+# Estado do projeto — Alpha 0.3
+Data: 2026-12-03 | Fase: Alpha 0.3 (refinamento) em PR, aguardando aprovação do Rafael antes da Alpha 0.4 | Coordenação: thread 00 (Claude)
+
+## Alpha 0.3 (2026-12-03) — resumo verificável
+- **Baseline congelada**: PRs #13 (8286376) + #14 (6892054) + #15 (39e4218) + #16 (f31478d) + #17 (b10eaba) integrados na branch `claude/project-thread-a30oqm`. O build único gerado dela tem sha256 `94ba17db…5b7b9a`, idêntico à build de teste v12 (`testes/grave-credit-teste.html`). 210 testes passando na baseline.
+- **REPRO-1 confirmado e corrigido**: noite que terminava em maldição 100 ainda creditava a gorjeta do pedido e cobrava a multa da Auditoria. Agora `settle()` (src/core/run.ts) encerra antes de gorjeta, multa, tributo, penalidade, recompensa e nova noite (D060).
+- **REPRO-2 confirmado e corrigido**: a previsão dava "saldo −7" e o jogo terminava com saldo 3 sem dizer quanto faltou; o carimbo e a tela de fim somavam a multa duas vezes. Agora `NightSummary.settlement` guarda bolsa, produção, gorjeta, multa, tributo, disponível, déficit e saldo real (D061).
+- **Contratos para a UI**: `src/core/preview.ts` com `productionPreview` (mesmo motor do sino, sem mutar estado nem PRNG), `reachOf`/`reachAt` (alcance por tipo: acorda, copia, destrói, reativa; todos ou o primeiro) e `relicTrace` (ordem, quem acordou, ganho, maldição, por que ficou parada). Teste de propriedade: todo alvo real do log está no alcance declarado (400 bancadas aleatórias).
+- **UI**: prévia do sino acima da bancada (computador) ou numa faixa (celular), com veredito por ícone + texto (✓ sobram, ✕ faltam, ☠ maldição 100); trecho previsto na barra de maldição; alcance por tipo com símbolo e contorno (sólido no alvo que o motor vai pegar); ordem de ação e relíquia parada ("z") na bancada; linha "Nesta noite" na ficha; hover, foco do teclado, toque e arrasto usam a mesma pintura. Configuração "Mostrar prévia do sino" (ligada; desligar devolve o suspense de D033, D062). Mercado no celular com nome e alvos de 44 px. B008 (ficha cortada no notebook) corrigido.
+- Evidência: typecheck ok; **229 testes** (19 novos em `tests/alpha03.test.ts`); simulação SIM_FULL=300 igual à baseline (curto 63,3%, completo 18,0%); E2E `scripts/e2e/alpha03.cjs` 16/16 no Chromium headless (1366×768 e 390×844); capturas em 360×800, 390×844, 1366×768, 1920×1080 sem rolagem horizontal nem erro de console. Não executado: Safari/iOS, aparelho físico, escuta humana.
+
 
 ## Estado verificável
 - Nome oficial do jogo: **Grave Credit** (D010, decisão do diretor em 2026-11-27). Repositório mantém o nome `fiado-ate-a-morte`.
