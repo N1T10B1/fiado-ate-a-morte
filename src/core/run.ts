@@ -44,6 +44,40 @@ export interface NightSummary {
   readonly requestOutcome: RequestOutcome | null;
   /** Instâncias presentes antes da resolução (para a UI nomear destruídos). */
   readonly instancesBefore: Readonly<Record<InstanceId, RelicInstance>>;
+  /**
+   * Acerto de contas da noite (Alpha 0.3). Opcional só para ler saves antigos;
+   * toda noite nova grava. Ver `Settlement`.
+   */
+  readonly settlement?: Settlement;
+}
+
+/**
+ * Acerto de contas depois da resolução, calculado num lugar só (motor e prévia usam o mesmo).
+ * Ordem: produção → (maldição 100 encerra aqui) → gorjeta → multa → tributo.
+ * Saldo nunca fica negativo; quando falta dinheiro, o que falta é `deficit`, não um saldo < 0.
+ */
+export interface Settlement {
+  /** Saldo antes do sino. */
+  readonly balanceBefore: number;
+  /** Óbolos produzidos pela resolução (até a maldição 100, se houver). */
+  readonly production: number;
+  /** Gorjeta efetivamente creditada (0 se a noite terminou em maldição 100). */
+  readonly tip: number;
+  /** Multa da Auditoria cobrada (0 se a noite terminou em maldição 100). */
+  readonly fine: number;
+  readonly tribute: number;
+  /** Saldo disponível para pagar o tributo (produção, gorjeta e multa já aplicadas; 0 a maxBalance). */
+  readonly available: number;
+  /** Quanto faltou para pagar tributo e multa; 0 se pagou ou se perdeu pela maldição. */
+  readonly deficit: number;
+  /** Saldo real depois do acerto (o que fica na bolsa). */
+  readonly balanceAfter: number;
+  readonly curseBefore: number;
+  /** Maldição no fim da noite, já com a ofensa do pedido. */
+  readonly curseAfter: number;
+  readonly paid: boolean;
+  /** Como a noite termina: paga, derrota por maldição ou derrota por tributo. */
+  readonly result: 'paid' | 'curse' | 'tribute';
 }
 
 export interface RunState {
@@ -249,6 +283,8 @@ export interface NightForecast {
   readonly balanceAfter: number;
   /** Penalidade que a faixa congelada aplicará se a noite for paga e não for a última. */
   readonly penalty: Penalty | null;
+  /** Acerto de contas exato que o sino fará (mesma função do motor). */
+  readonly settlement: Settlement;
 }
 
 /** Tudo o que tocar o sino fará, sem alterar nada: base da prévia e do `ring`. */
@@ -257,9 +293,11 @@ export function forecastNight(state: RunState, cfg: RunConfig = configOf(state))
   const tribute = tributeFor(state, cfg);
   const final = isFinalNight(state, cfg);
   const fine = final && cfg.finalAudit ? cfg.auditFinePerIdle * result.idleIds.length : 0;
-  const request = state.request
+  const judged = state.request
     ? evaluateRequest({ request: state.request, result, instances: state.instances, curseBefore: state.curse, tribute })
     : null;
+  // Maldição 100 encerra a noite antes de pagamento e recompensas: o pedido não paga gorjeta (Alpha 0.3).
+  const request: RequestOutcome | null = judged && result.outcome === 'curse_defeat' ? { fulfilled: false, tip: 0, curse: 0 } : judged;
   const balanceAfter = state.balance + result.gain + (request?.tip ?? 0) - fine - tribute;
   let penalty: Penalty | null = null;
   if (cfg.cursePenalties && !final) {
@@ -277,7 +315,33 @@ export function forecastNight(state: RunState, cfg: RunConfig = configOf(state))
       }
     }
   }
-  return { result, tribute, fine, request, balanceAfter, penalty };
+  const settlement = settle(state, result, tribute, fine, request, cfg);
+  return { result, tribute, fine, request, balanceAfter, penalty, settlement };
+}
+
+/** Acerto de contas puro (ver `Settlement`). Mesmas regras de antes da Alpha 0.3, sem benefício após maldição 100. */
+function settle(
+  state: RunState,
+  result: NightResult,
+  tribute: number,
+  fine: number,
+  request: RequestOutcome | null,
+  cfg: RunConfig,
+): Settlement {
+  const clamp = (n: number) => Math.max(0, Math.min(cfg.maxBalance, n));
+  const curseLoss = result.outcome === 'curse_defeat';
+  const curseAfter = Math.min(cfg.curseMax, result.curse + (curseLoss ? 0 : (request?.curse ?? 0)));
+  const common = { balanceBefore: state.balance, production: result.gain, tribute, curseBefore: state.curse, curseAfter };
+  if (curseLoss || curseAfter >= cfg.curseMax) {
+    const available = clamp(state.balance + result.gain);
+    return { ...common, tip: 0, fine: 0, available, deficit: 0, balanceAfter: available, paid: false, result: 'curse' };
+  }
+  const tip = request?.tip ?? 0;
+  const gross = state.balance + result.gain + tip;
+  const available = clamp(gross - fine);
+  const paid = available >= tribute;
+  const deficit = paid ? 0 : Math.max(0, tribute + fine - gross);
+  return { ...common, tip, fine, available, deficit, balanceAfter: paid ? available - tribute : available, paid, result: paid ? 'paid' : 'tribute' };
 }
 
 // ---------- ações ----------
@@ -413,12 +477,11 @@ function addRelic(state: RunState, relic: RelicId): RunState | null {
 
 function settleNight(state: RunState, fc: NightForecast, cfg: RunConfig): RunState {
   const res = fc.result;
+  const st = fc.settlement;
   const instances = { ...state.instances };
   for (const id of res.destroyedIds) delete instances[id];
-  const tip = fc.request?.tip ?? 0;
-  const balanceAfterGain = Math.max(0, Math.min(cfg.maxBalance, state.balance + res.gain + tip - fc.fine));
   // Aversão violada: o morto sai ofendido e a maldição sobe depois da noite (D041).
-  const curse = Math.min(cfg.curseMax, res.curse + (res.outcome === 'curse_defeat' ? 0 : (fc.request?.curse ?? 0)));
+  const curse = st.curseAfter;
   const base: RunState = {
     ...state,
     grid: res.grid,
@@ -441,16 +504,18 @@ function settleNight(state: RunState, fc: NightForecast, cfg: RunConfig): RunSta
     request: state.request,
     requestOutcome: fc.request,
     instancesBefore: state.instances,
+    settlement: st,
   });
 
   // Maldição em 100 tem precedência sobre o pagamento.
-  if (res.outcome === 'curse_defeat' || curse >= cfg.curseMax) {
-    return { ...base, balance: balanceAfterGain, phase: 'lost', lossReason: 'curse', lastNight: summary(false, null) };
+  // Nada depois dela: sem gorjeta, multa, pagamento, penalidade, recompensa ou nova noite.
+  if (st.result === 'curse') {
+    return { ...base, balance: st.balanceAfter, phase: 'lost', lossReason: 'curse', lastNight: summary(false, null) };
   }
-  if (balanceAfterGain < fc.tribute) {
-    return { ...base, balance: balanceAfterGain, phase: 'lost', lossReason: 'tribute', lastNight: summary(false, null) };
+  if (st.result === 'tribute') {
+    return { ...base, balance: st.balanceAfter, phase: 'lost', lossReason: 'tribute', lastNight: summary(false, null) };
   }
-  const balance = balanceAfterGain - fc.tribute;
+  const balance = st.balanceAfter;
   if (isFinalNight(state, cfg)) {
     return { ...base, balance, phase: 'won', blockedCell: null, lastNight: summary(true, null) };
   }

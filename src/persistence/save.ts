@@ -216,6 +216,22 @@ function validLastNight(v: unknown): boolean {
     typeof n['outcome'] === 'string' &&
     Array.isArray(n['destroyedIds']) &&
     typeof n['instancesBefore'] === 'object' &&
-    n['instancesBefore'] !== null
+    n['instancesBefore'] !== null &&
+    (n['settlement'] === undefined || validSettlement(n['settlement']))
+  );
+}
+
+/** Acerto de contas da noite (Alpha 0.3). Saves antigos não têm; quando existe, precisa ser coerente. */
+function validSettlement(v: unknown): boolean {
+  if (typeof v !== 'object' || v === null) return false;
+  const s = v as Record<string, unknown>;
+  const money = ['balanceBefore', 'production', 'tip', 'fine', 'tribute', 'available', 'deficit', 'balanceAfter'];
+  return (
+    money.every((k) => isInt(s[k], 0, DEFAULT_CONFIG.maxBalance)) &&
+    isInt(s['curseBefore'], 0, DEFAULT_CONFIG.curseMax) &&
+    isInt(s['curseAfter'], 0, DEFAULT_CONFIG.curseMax) &&
+    typeof s['paid'] === 'boolean' &&
+    (s['result'] === 'paid' || s['result'] === 'curse' || s['result'] === 'tribute') &&
+    (s['result'] === 'paid') === s['paid']
   );
 }
