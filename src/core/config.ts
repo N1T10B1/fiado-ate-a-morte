@@ -31,6 +31,8 @@ export interface RunConfig {
   readonly rerollCostStep: number;
   readonly rarityWeights: Readonly<Record<Rarity, number>>;
   readonly rewardChoices: number;
+  /** Renovações grátis no início da partida (melhoria "Freguesia fiel"). */
+  readonly startFreeRerolls?: number;
   readonly maxEventsPerNight: number;
   readonly maxBalance: number;
   readonly curseMax: number;

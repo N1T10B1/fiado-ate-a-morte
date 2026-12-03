@@ -2463,6 +2463,108 @@
       "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pela thread de prompts (2026-12-02)",
       "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
       "nota": "recortado em icon_order_<tipo>; ordem favorite, aversion, busy, quiet / no_idle, variety, lighter, offering"
+    },
+    {
+      "id": "icon_memento",
+      "finalidade": "ícone pintado da lembrança (moeda da metaprogressão); não recolorir",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/icon_memento.png",
+        "dimensoes": [
+          1254,
+          1254
+        ],
+        "sha256": "9c4facfd449fcd8469d5c2ca808e8ff18f15e81e4126f4234240af810bb24984"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_memento.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 7440
+        }
+      ],
+      "nota": "prompt 88",
+      "status": "aprovado",
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pelo thread de prompts",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
+    },
+    {
+      "id": "icon_perks_sheet",
+      "finalidade": "prancha 2×2 dos ícones das melhorias e dos juros, pintados",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/icon_perks_sheet.png",
+        "dimensoes": [
+          1536,
+          1024
+        ],
+        "sha256": "3056eae111e8af5870a8929c7b0cb1b4995df371f0ebe27c7208cdf386101343"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/icons/icon_perk_reserve.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 8680
+        },
+        {
+          "caminho": "src/assets/icons/icon_perk_regulars.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 11264
+        },
+        {
+          "caminho": "src/assets/icons/icon_perk_bronzeBell.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 8244
+        },
+        {
+          "caminho": "src/assets/icons/icon_perk_interest.webp",
+          "dimensoes": [
+            128,
+            128
+          ],
+          "bytes": 6518
+        }
+      ],
+      "nota": "prompt 89; ordem cofre, freguesia / sino, juros",
+      "status": "aprovado",
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pelo thread de prompts",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
+    },
+    {
+      "id": "bg_unlocks",
+      "finalidade": "fundo do livro de desbloqueios",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/bg_unlocks.png",
+        "dimensoes": [
+          1672,
+          941
+        ],
+        "sha256": "4be03bad667be10561c4428cb08b5198e1555b4d8a2422c41af28c931c8f3454"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/backgrounds/bg_unlocks.webp",
+          "dimensoes": [
+            1920,
+            1080
+          ],
+          "bytes": 184512
+        }
+      ],
+      "nota": "prompt 90; ampliado de 1672×941 para 1920×1080",
+      "status": "aprovado",
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir de arte/prompts; conferido pelo thread de prompts",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas"
     }
   ]
 }

@@ -27,6 +27,7 @@ Substitui `tasks/THREADS.md` e `tasks/CODEX-001.md` (mantidos como histórico). 
 | ALPHA-03 | 02 | **feito (PR #6)** | ALPHA-01 | src/ui/*, src/audio/*, src/persistence/profile.ts, tests/profile.test.ts | menu, presságios, perfil/diário, desafio do dia, configurações, pt/en, tutorial, áudio |
 | ALPHA-04 | Rafael | aguardando | ALPHA-03 | — | jogar o artefato e listar o que lapidar |
 | JOGO-04 | thread "bancada e pedidos" | **feito (PR aberto)** | tela do balcão (etapas 1–2) | src/core/bench.ts, src/core/requests.ts, src/core/run.ts, src/core/config.ts, src/persistence/save.ts, src/ui/*, tests/bench-growth.test.ts, tests/requests.test.ts | bancada 3×3 que cresce, pedido da noite com gorjeta, testes e build verdes (D040–D042) |
+| META-01 | Claude | **feito (PR)** | balcão + tela de título | src/core/meta.ts, src/persistence/*, src/ui/unlocks.ts, tests/meta.test.ts | desbloqueios, lembranças, melhorias, juros, save v2 (D050–D053); 180 testes |
 | ART-01 | thread de arte | em andamento (PR #11) | — | public/assets/**, docs/ASSET_* | assets e UI com os IDs combinados |
 | JOGO-03 | Claude (thread do guichê) | **feito (PR)** | etapa 1 (balcão) | src/ui/guiche.ts, src/ui/guiche.css, src/ui/tutorial.ts, src/ui/dialogue.ts | morto no guichê com falas e reações por noite; primeira noite guiada pela viúva (vela ao lado do crânio → sino → presente → penhores); dicas de primeira vez (presságio, maldição, destruição, última noite); retratos `char_customer_*` e `ui_tutorial_hand` entram sozinhos quando existirem em src/assets |
 

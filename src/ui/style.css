@@ -598,3 +598,54 @@ body.reduce-motion .title-bg *, body.reduce-motion .title-bg, body.reduce-motion
 /* Movimento reduzido. */
 body.reduce-motion .bellobj .bell-img, body.reduce-motion .curse-bar i { animation: none !important; transition: none; }
 @media (prefers-reduced-motion: reduce) { .bellobj .bell-img { animation: none !important; } }
+
+/* ---------- Metaprogressão: livro de desbloqueios, juros e ganhos do fim ---------- */
+/* Arte aprovada em 2026-12-02 (prompts 88–90): pintada em cores, por isso não é recolorida por CSS. */
+.icon_memento { display: inline-block; width: 24px; height: 24px; flex: none; background: url('../assets/icons/icon_memento.webp') center / contain no-repeat; vertical-align: middle; }
+.memento-purse .icon_memento { width: 30px; height: 30px; }
+.perk-icon { width: 48px; height: 48px; flex: none; background: center / contain no-repeat; }
+.icon_perk_reserve { background-image: url('../assets/icons/icon_perk_reserve.webp'); }
+.icon_perk_regulars { background-image: url('../assets/icons/icon_perk_regulars.webp'); }
+.icon_perk_bronzeBell { background-image: url('../assets/icons/icon_perk_bronzeBell.webp'); }
+.icon_perk_interest { background-image: url('../assets/icons/icon_perk_interest.webp'); }
+.interest legend { display: inline-flex; align-items: center; gap: 6px; }
+.interest legend .perk-icon, .unlocks h3 .perk-icon { width: 26px; height: 26px; }
+.unlocks h3 { display: flex; align-items: center; gap: 6px; }
+/* Fundo do livro de desbloqueios: o livro aberto sobre o balcão, atrás do papel do modal. */
+.overlay.unlocks-open { background: linear-gradient(#0b0a0e80, #0b0a0e80), url('../assets/backgrounds/bg_unlocks.webp') center / cover no-repeat, #0b0a0e; }
+.unlocks-modal { max-width: 640px; }
+.unlocks { display: grid; gap: 8px; }
+.unlocks-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.memento-purse { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-display); color: var(--ink-red); font-size: 1.05rem; }
+.unlock-list, .perk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.unlock-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.unlock, .perk { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid #5a2f2a33; background: #fff6e033; border-radius: 3px; }
+.unlock .obj { position: relative; width: 52px; height: 52px; flex: none; display: grid; place-items: center; }
+.unlock .obj .glyph { width: 100%; height: 100%; object-fit: contain; }
+.unlock.locked .obj .glyph { filter: grayscale(1) brightness(.35) contrast(1.2); }
+.unlock .lock-seal { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; background: url('../assets/ui/ui_wax_seal.webp') center / contain no-repeat; filter: drop-shadow(0 2px 2px #0008); }
+.unlock-text, .perk-text { display: grid; gap: 2px; min-width: 0; font-size: .9rem; }
+.unlock-text strong, .perk-text strong { color: #3a1f1c; }
+.unlock-cond { color: #3d322c; font-size: .85rem; }
+.unlock.open .unlock-cond { color: #2f5a35; }
+.unlock-bar { display: block; height: 5px; background: #5a2f2a26; border-radius: 3px; overflow: hidden; }
+.unlock-bar::after { content: ""; display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--ink-red); }
+.unlock-progress { font-size: .78rem; color: #5a4a40; }
+.perk { justify-content: space-between; }
+.perk-text { flex: 1; }
+.perk-owned { font-family: var(--f-display); color: #2f5a35; white-space: nowrap; }
+.perk-buy { white-space: nowrap; }
+.perk-buy:disabled { opacity: .5; }
+.interest { border: 1px solid #b49a6566; border-radius: 3px; padding: 6px 10px 8px; margin: 0; display: grid; gap: 6px; }
+.interest legend { font-family: var(--f-display); color: var(--gold); padding: 0 6px; }
+.interest-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+.interest-level[aria-pressed="true"] { outline: 2px solid var(--ink-red); outline-offset: 1px; }
+.scene-card .payout { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0; font-weight: 600; }
+.scene-card .payout.mementos { font-family: var(--f-display); font-size: 1.1rem; }
+.scene-card .payout.unlocked, .scene-card .payout.interest { color: #2f5a35; }
+@media (max-width: 480px) {
+  .perk { flex-wrap: wrap; }
+  .perk-icon { width: 40px; height: 40px; }
+  .perk-text { flex: 1 1 calc(100% - 56px); }
+  .perk-buy, .perk-owned { margin-left: 50px; }
+}
