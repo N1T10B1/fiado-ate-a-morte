@@ -511,6 +511,9 @@ export function mountApp(root: HTMLElement): void {
     renderModal();
   }
 
+  // Celular: o balão do morto começa logo abaixo da etiqueta da noite (altura medida, muda com 5 ou 8 noites).
+  new ResizeObserver(() => stage.style.setProperty('--nc-h', `${Math.round(nightCard.offsetHeight)}px`)).observe(nightCard);
+
   function renderWall(): void {
     calendar.textContent = '';
     menuBtn.setAttribute('aria-label', t('tool.menu'));
@@ -602,6 +605,7 @@ export function mountApp(root: HTMLElement): void {
     forecast.textContent = '';
     forecast.className = 'forecast';
     forecast.hidden = pv === null;
+    stage.classList.toggle('has-forecast', pv !== null);
     if (!pv) return;
     const p = pv;
     forecast.classList.add(`fc-${p.blocked ? 'blocked' : p.result}`);

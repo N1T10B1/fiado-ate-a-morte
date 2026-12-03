@@ -737,3 +737,26 @@ body.reduce-motion .bellobj .bell-img, body.reduce-motion .curse-bar i { animati
   .left { position: relative; }
   .left > .tip.on { position: absolute; left: 0; bottom: 0; z-index: 3; max-height: calc(100% - 120px); overflow-y: auto; }
 }
+/* Alpha 0.3, ajuste do iPhone 13 (390×664): a prévia não pode empurrar o sino para fora da tela.
+   No celular, com a prévia visível, ela ocupa o lugar do recibo (a dívida está nela) na linha de moedas e maldição;
+   o recibo volta depois do sino, com o carimbo. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .stage.has-forecast .left > .receipt { display: none; }
+  .left > .forecast { order: 0; flex: 1 1 0; flex-basis: 0; min-width: 0; display: grid; gap: 1px; padding: 3px 7px; font-size: .66rem; line-height: 1.2; align-self: stretch; align-content: center; }
+  .left > .forecast .fc-rows { gap: 0 7px; }
+  .left > .forecast .fc-verdict { margin: 0; font-size: .74rem; }
+  .left > .forecast .fc-curse { display: none; }
+  .cursebox { min-width: 96px; }
+  /* Etiqueta da noite numa faixa no topo da coluna da direita; o balão do morto fala logo abaixo dela, sem cobri-la. */
+  .stage .wall .nightcard { align-self: start; max-width: none; width: auto; margin-right: 50px; aspect-ratio: auto; padding: 3px 8px; transform: none; background: #16151ce0; border: 1px solid var(--ash); border-radius: 3px; filter: none; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: var(--parchment); }
+  .stage .wall .night-title { font-size: .72rem; color: var(--candle); white-space: nowrap; }
+  .stage .wall .calendar { margin: 0; flex-wrap: wrap; gap: 2px; }
+  .stage .wall .calendar .day { font-size: .52rem; min-width: 1.5em; padding: 0 2px; }
+  .stage .wall .calendar .day { color: var(--parchment-dim); border-color: #ffffff40; }
+  .stage .wall .calendar .day.now { color: #f4e6cf; border-color: var(--ink-red); }
+  .stage .wall .gq-bubble { top: calc(var(--nc-h, 30px) + 10px); max-height: 120px; overflow: auto; }
+}
+@media (max-width: 760px) and (max-height: 760px), (max-aspect-ratio: 4/5) and (max-height: 760px) {
+  /* Tela baixa: o nome da oferta fica na ficha (toque) e no leitor de tela; a bandeja volta à altura de antes. */
+  .ware .wname { display: none; }
+}

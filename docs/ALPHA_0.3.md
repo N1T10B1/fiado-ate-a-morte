@@ -10,7 +10,7 @@ Mudanças efetivamente realizadas:
   - UI: prévia do sino com veredito por ícone+texto e opção de desligar (D062); maldição prevista na barra;
     alcance por tipo, alvo previsto, ordem de ação, relíquia parada e "será destruída" na bancada (D063);
     linha "Nesta noite" na ficha; hover = foco = toque = arrasto; carimbo e tela de fim com o déficit certo;
-    mercado do celular com nomes e alvos de 44 px; ficha cortada no notebook (B008).
+    mercado do celular com nomes e alvos de 44 px; ficha cortada no notebook (B008); iPhone 13 sem rolagem e balão sem cobrir a etiqueta da noite (B009).
 Arquivos e/ou patch entregue: branch claude/project-thread-a30oqm (PR para a main, sem mesclar);
   build /mnt/project-files/testes/builds/grave-credit-alpha-0.3.html
 Testes executados (comandos, resultados, evidências):
