@@ -1,6 +1,8 @@
 /**
- * UI placeholder do jogo completo (alpha). Só apresenta estado e reproduz o log do motor;
- * toda regra vem de src/core. A animação é cosmética: pular ou acelerar não muda nada.
+ * Interface do jogo. A partida é uma mesa: o balcão de mármore visto de frente, com a bancada no
+ * centro, as moedas e a dívida à esquerda, os penhores da noite à direita e o sino. Só apresenta o
+ * estado e reproduz o log do motor; toda regra vem de src/core. Animação é cosmética: acelerar ou
+ * pular não muda nada.
  */
 import {
   applyAction,
@@ -9,8 +11,6 @@ import {
   createGrid,
   createRun,
   curseBand,
-  DEFAULT_CONFIG,
-  forecastNight,
   hungryFloorTarget,
   inBounds,
   neighbors,
@@ -34,18 +34,11 @@ import {
 } from '../core';
 import { AudioEngine } from '../audio/engine';
 import type { Sfx } from '../audio/mixer';
-import {
-  dailySeed,
-  finishRun,
-  loadProfile,
-  observeRun,
-  saveProfile,
-  type Profile,
-  type Settings,
-} from '../persistence/profile';
+import { dailySeed, finishRun, loadProfile, observeRun, saveProfile, type Profile, type Settings } from '../persistence/profile';
 import { clearRun, loadRun, saveRun, type KeyValueStore } from '../persistence/save';
-import { noEffectText, omenText, rarityText, relicText, setLang, t, type StringKey } from './strings';
+import { noEffectText, omenText, rarityText, relicShort, relicText, setLang, t, type StringKey } from './strings';
 import { curseMeterFill, relicGlyph } from './art';
+import { beam, centerIn, floatText, flyCoins, pulse, rise, shake, shatter, stamp, tweenNumber, wait } from './fx';
 
 function browserStore(): KeyValueStore | null {
   try {
@@ -56,7 +49,8 @@ function browserStore(): KeyValueStore | null {
 }
 
 type View = 'menu' | 'run' | 'lab';
-type Modal = null | 'diary' | 'settings' | 'tutorial';
+type Modal = null | 'diary' | 'settings' | 'tutorial' | 'pause' | 'log';
+type Sel = { readonly kind: 'cell'; readonly i: number } | { readonly kind: 'offer'; readonly k: number } | null;
 
 interface LabState {
   grid: Grid;
@@ -74,7 +68,7 @@ interface Playback {
   grid: Grid;
 }
 
-const SIZE = DEFAULT_CONFIG.gridSize;
+const SIZE = 5;
 const rc = (i: number): Coord => ({ row: Math.floor(i / SIZE), col: i % SIZE });
 const idx = (c: Coord) => c.row * SIZE + c.col;
 const cellName = (c: Coord) => `${String.fromCharCode(65 + c.col)}${c.row + 1}`;
@@ -115,6 +109,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 
 function button(cls: string, text: string, onClick: () => void, disabled = false): HTMLButtonElement {
   const b = el('button', cls, text);
+  b.type = 'button';
   b.disabled = disabled;
   b.addEventListener('click', onClick);
   return b;
@@ -130,16 +125,17 @@ export function mountApp(root: HTMLElement): void {
   let tutStep = 0;
   let run: RunState | null = null;
   let lab: LabState = emptyLab();
-  let sel: number | null = null;
+  let sel: Sel = null;
   let focusIdx: number | null = null;
   let playing = false;
+  let hurry = false;
   let labPick: RelicId = 'candle';
   let playback: Playback | null = null;
-  let activeSeq: number | null = null;
-  let flashes = new Map<number, string>();
   let notice: string | null = null;
   let record = false;
   let menuContract: ContractId = profile.runs === 0 ? 'short' : 'full';
+  /** Cena revelada (recompensa, presságio, fim) só depois que a animação da noite termina. */
+  let sceneReady = true;
 
   if (store) {
     const loaded = loadRun(store);
@@ -159,7 +155,7 @@ export function mountApp(root: HTMLElement): void {
     audio.apply(profile.settings);
     persist();
   };
-  const sfx = (s: Sfx) => audio.play(s);
+  const sfx = (s: Sfx, pitch = 1) => audio.play(s, pitch);
   loadPreset('combo60');
 
   function emptyLab(): LabState {
@@ -182,91 +178,110 @@ export function mountApp(root: HTMLElement): void {
     lab.grid = { ...lab.grid, cells };
   }
 
-  // ---------- esqueleto ----------
+  // =====================================================================
+  // Esqueleto
+  // =====================================================================
   root.innerHTML = '';
-  const wrap = el('div', 'wrap');
-  const header = el('header', 'top');
-  const titleBox = el('div');
-  const h1 = el('h1');
-  const sub = el('p', 'sub');
-  titleBox.append(h1, sub);
-  const tabs = el('div', 'tabs');
-  tabs.setAttribute('role', 'tablist');
-  const tabMenu = el('button', 'tab');
-  const tabRun = el('button', 'tab');
-  const tabLab = el('button', 'tab');
-  const gear = el('button', 'tab ico-only ico-settings');
-  gear.setAttribute('aria-label', 'settings');
-  for (const b of [tabMenu, tabRun, tabLab]) b.setAttribute('role', 'tab');
-  tabs.append(tabMenu, tabRun, tabLab, gear);
-  header.append(titleBox, tabs);
 
-  const ledger = el('div', 'ledger');
-  ledger.setAttribute('aria-live', 'polite');
-  const cell = () => {
-    const d = el('div');
-    const key = el('span', 'k');
-    const v = el('span', 'v');
-    const extra = el('span', 'band');
-    d.append(key, v, extra);
-    return { d, key, v, extra };
-  };
-  const lNight = cell();
-  const lBal = cell();
-  const lTrib = cell();
-  const lCurse = cell();
+  // --- Menu (tela de título) ---
+  const menuScreen = el('div', 'menu-screen');
+  const menuBox = el('div', 'menu');
+  menuScreen.append(menuBox);
+
+  // --- Mesa ---
+  const stage = el('div', 'stage');
+  stage.id = 'stage';
+  const wall = el('div', 'wall');
+  const nightCard = el('div', 'nightcard');
+  const nightTitle = el('div', 'night-title');
+  const calendar = el('div', 'calendar');
+  nightCard.append(nightTitle, calendar);
+  const windowBox = el('div', 'guiche');
+  windowBox.id = 'guiche';
+  const menuBtn = el('button', 'tool round ico-only ico-settings');
+  menuBtn.type = 'button';
+  wall.append(nightCard, windowBox, menuBtn);
+
+  const counter = el('div', 'counter');
+  // coluna esquerda: moedas, recibo da dívida, maldição, ficha da relíquia
+  const left = el('div', 'left');
+  const purse = el('div', 'purse');
+  const pile = el('div', 'pile');
+  const purseNum = el('div', 'purse-num');
+  const purseLabel = el('div', 'purse-label');
+  const purseExtra = el('div', 'purse-extra');
+  purse.append(pile, purseNum, purseLabel, purseExtra);
+  const receipt = el('div', 'receipt');
+  const receiptLabel = el('div', 'r-label');
+  const receiptNum = el('div', 'r-num');
+  const receiptExtra = el('div', 'r-extra');
+  const receiptStamp = el('div', 'r-stamp');
+  receipt.append(receiptLabel, receiptNum, receiptExtra, receiptStamp);
+  const curseBox = el('div', 'cursebox');
+  const curseLabel = el('div', 'c-label');
+  const curseNum = el('span', 'c-num');
   const bar = el('div', 'curse-bar');
   const fill = el('i');
   bar.append(fill);
-  lCurse.d.insertBefore(bar, lCurse.extra);
-  lNight.key.classList.add('ico', 'ico-night');
-  lBal.key.classList.add('ico', 'ico-obol');
-  lTrib.key.classList.add('ico', 'ico-tribute');
-  lCurse.key.classList.add('ico', 'ico-curse');
-  ledger.append(lNight.d, lBal.d, lTrib.d, lCurse.d);
+  const curseBandEl = el('div', 'c-band');
+  curseBox.append(curseLabel, bar, curseBandEl);
+  const tip = el('div', 'tip');
+  left.append(purse, receipt, curseBox, tip);
 
-  const menuBox = el('div', 'menu');
-  const main = el('div', 'main');
-  const benchBox = el('div', 'benchbox');
-  const banner = el('div');
+  // centro: bancada
+  const center = el('div', 'center');
+  const gainCounter = el('div', 'gain-counter');
+  const benchWrap = el('div', 'benchwrap');
   const bench = el('div', 'bench');
   bench.setAttribute('role', 'grid');
-  const preview = el('div', 'preview');
-  const actions = el('div', 'actions');
-  const bellBtn = el('button', 'bell main-bell');
-  const undoBtn = el('button', 'btn ico ico-undo');
-  const sellBtn = el('button', 'btn ico ico-sell');
-  const speedLabel = el('label', 'hint ico ico-speed');
-  speedLabel.htmlFor = 'speed';
-  const speed = el('select', 'btn');
-  speed.id = 'speed';
-  actions.append(bellBtn, undoBtn, sellBtn, speedLabel, speed);
-  const logPanel = el('div', 'panel');
-  const logTitle = el('h2');
-  const logBox = el('div', 'log');
-  logPanel.append(logTitle, logBox);
-  benchBox.append(banner, bench, preview, actions, logPanel);
-  const side = el('aside', 'panel');
-  main.append(benchBox, side);
-  const foot = el('p', 'foot');
+  benchWrap.append(bench);
+  const tools = el('div', 'tools');
+  const undoBtn = el('button', 'tool ico ico-undo');
+  undoBtn.type = 'button';
+  const bookBtn = el('button', 'tool ico ico-help');
+  bookBtn.type = 'button';
+  tools.append(undoBtn, bookBtn);
+  center.append(gainCounter, benchWrap, tools);
+
+  // direita: penhores e sino
+  const right = el('div', 'right');
+  const shop = el('div', 'shop');
+  const bellBtn = el('button', 'bellobj');
+  bellBtn.type = 'button';
+  const bellImg = el('span', 'bell-img');
+  const bellLabel = el('span', 'bell-label');
+  bellBtn.append(bellImg, bellLabel);
+  right.append(shop, bellBtn);
+
+  counter.append(left, center, right);
+  const scene = el('div', 'scene');
+  const toast = el('div', 'toast');
+  toast.setAttribute('aria-live', 'polite');
+  const fxLayer = el('div', 'fx');
+  const dim = el('div', 'dim');
+  stage.append(wall, counter, dim, scene, fxLayer, toast);
+
   const overlay = el('div', 'overlay');
   overlay.setAttribute('role', 'dialog');
   overlay.setAttribute('aria-modal', 'true');
-  wrap.append(header, ledger, menuBox, main, foot);
-  root.append(wrap, overlay);
+  root.append(menuScreen, stage, overlay);
 
-  // ---------- helpers de estado ----------
+  // =====================================================================
+  // Estado auxiliar
+  // =====================================================================
   const inRun = () => view === 'run' && run !== null;
-  const curGrid = () => (inRun() ? run!.grid : lab.grid);
-  const curInstances = () => (inRun() ? run!.instances : lab.instances);
+  const curGrid = () => (playback && playing ? playback.grid : inRun() ? run!.grid : lab.grid);
+  const curInstances = () => (playback && playing ? playback.instances : inRun() ? run!.instances : lab.instances);
   const curCurse = () => (inRun() ? run!.curse : lab.curse);
   const relicAt = (i: number): RelicId | null => {
     const id = curGrid().cells[i];
     return id == null ? null : (curInstances()[id]?.relic ?? null);
   };
   const isBlocked = (i: number) => inRun() && run!.blockedCell !== null && idx(run!.blockedCell) === i;
+  const organizing = () => !playing && (view === 'lab' || (inRun() && run!.phase === 'organize'));
   const labPreview = () =>
     resolveNight({ grid: lab.grid, instances: lab.instances, curse: lab.curse, destroyedThisRun: lab.destroyedThisRun, night: lab.night });
+  const reduceMotion = () => profile.settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function track(): void {
     if (!run) return;
@@ -278,11 +293,27 @@ export function mountApp(root: HTMLElement): void {
     }
   }
 
+  let toastTimer = 0;
+  function say(text: string): void {
+    toast.textContent = text;
+    toast.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
   function act(a: Action): boolean {
     if (!run) return false;
     const r = applyAction(run, a);
     if (!r.ok) {
-      notice = t('action.refused', { e: r.error });
+      const key = `err.${r.error}` as StringKey;
+      let msg: string;
+      try {
+        msg = t(key);
+      } catch {
+        msg = t('err.generic');
+      }
+      say(msg && msg !== key ? msg : t('err.generic'));
+      shake(stage, reduceMotion(), 4, 260);
       return false;
     }
     run = r.value;
@@ -339,8 +370,8 @@ export function mountApp(root: HTMLElement): void {
     }
   }
 
-  function reachOf(i: number): number[] {
-    const relic = relicAt(i);
+  function reachOf(i: number, relicOverride?: RelicId): number[] {
+    const relic = relicOverride ?? relicAt(i);
     if (!relic) return [];
     const c = rc(i);
     const g = curGrid();
@@ -368,106 +399,135 @@ export function mountApp(root: HTMLElement): void {
     }
   }
 
-  function startOrder(): Map<InstanceId, number> {
-    const m = new Map<InstanceId, number>();
-    let n = 1;
-    for (const id of curGrid().cells) if (id != null && RELICS[curInstances()[id]!.relic].trigger === 'start') m.set(id, n++);
-    return m;
-  }
+  const selCell = (): number | null => (sel?.kind === 'cell' ? sel.i : null);
+  const selOffer = (): number | null => (sel?.kind === 'offer' ? sel.k : null);
+  const selRelic = (): RelicId | null => {
+    const i = selCell();
+    if (i != null) return relicAt(i);
+    const k = selOffer();
+    if (k != null && inRun()) return run!.market[k]?.relic ?? null;
+    return null;
+  };
 
-  // ---------- render ----------
+  // =====================================================================
+  // Render
+  // =====================================================================
   function render(): void {
     document.documentElement.lang = profile.settings.lang === 'en' ? 'en' : 'pt-BR';
     document.body.classList.toggle('reduce-motion', reduceMotion());
     document.documentElement.classList.toggle('view-menu', view === 'menu');
-    h1.textContent = t('app.title');
-    sub.textContent = `${t('app.alpha')} ${t('app.tagline')}`;
-    tabMenu.textContent = t('tab.menu');
-    tabRun.textContent = t('tab.run');
-    tabLab.textContent = t('tab.lab');
-    tabMenu.setAttribute('aria-selected', String(view === 'menu'));
-    tabRun.setAttribute('aria-selected', String(view === 'run'));
-    tabLab.setAttribute('aria-selected', String(view === 'lab'));
-    tabRun.disabled = run === null;
-    gear.setAttribute('aria-label', t('menu.settings'));
-    foot.textContent = t('foot');
-    menuBox.hidden = view !== 'menu';
-    main.hidden = ledger.hidden = view === 'menu';
+    document.documentElement.classList.toggle('view-table', view !== 'menu');
+    menuScreen.hidden = view !== 'menu';
+    stage.hidden = view === 'menu';
+    stage.classList.toggle('is-lab', view === 'lab');
     if (view === 'menu') renderMenu();
     else {
-      renderLedger();
+      renderWall();
+      renderHud();
       renderBench();
-      renderPreview();
-      renderSide();
-      renderBanner();
-      renderLog();
-      renderActions();
+      renderShop();
+      renderTip();
+      renderTools();
+      renderScene();
+      emit('gc:render', {});
     }
     renderModal();
   }
 
-  function renderLedger(): void {
-    const curse = curCurse();
-    lNight.extra.textContent = lBal.extra.textContent = lTrib.extra.textContent = '';
+  function renderWall(): void {
+    calendar.textContent = '';
+    menuBtn.setAttribute('aria-label', t('tool.menu'));
     if (inRun()) {
       const r = run!;
       const cfg = configOf(r);
-      lNight.key.textContent = t('ledger.night');
-      lNight.v.textContent = `${r.night} / ${cfg.tributes.length}`;
-      lNight.extra.textContent = t(`contract.${r.contract}`);
-      lBal.key.textContent = t('ledger.balance');
-      lBal.v.textContent = String(r.balance);
-      if (r.freeRerolls > 0) lBal.extra.textContent = t('ledger.freeReroll');
-      lTrib.key.textContent = t('ledger.tribute');
-      lTrib.v.textContent = String(tributeFor(r));
-      if (r.tributeDiscount > 0) lTrib.extra.textContent = t('ledger.discount', { n: r.tributeDiscount });
+      nightTitle.textContent = t('hud.night', { n: r.night, t: cfg.tributes.length });
+      calendar.setAttribute('aria-label', t('hud.calendar'));
+      cfg.tributes.forEach((v, k) => {
+        const n = k + 1;
+        const chip = el('span', `day${n < r.night ? ' past' : n === r.night ? ' now' : ''}${n === cfg.tributes.length ? ' last' : ''}`, v);
+        calendar.append(chip);
+      });
     } else {
-      lNight.key.textContent = t('ledger.mode');
-      lNight.v.textContent = 'lab';
-      lBal.key.textContent = t('ledger.labGain');
-      lBal.v.textContent = lab.result ? String(lab.result.gain) : '–';
-      lTrib.key.textContent = t('ledger.tribute');
-      lTrib.v.textContent = '–';
+      nightTitle.textContent = t('lab.title');
     }
-    lCurse.key.textContent = t('ledger.curse');
-    lCurse.v.textContent = String(curse);
+  }
+
+  function setPurse(n: number): void {
+    purseNum.textContent = String(n);
+    // Pilha de moedas em 4 alturas (ui_coin_pile_1..4); vazia sem óbolos.
+    pile.dataset['level'] = String(n <= 0 ? 0 : n < 10 ? 1 : n < 30 ? 2 : n < 70 ? 3 : 4);
+  }
+
+  function setCurse(curse: number): void {
+    curseNum.textContent = String(curse);
     fill.style.width = `${(curseMeterFill(curse) * 0.77).toFixed(2)}%`;
     const band = curseBand(curse).id;
     const penalties = inRun() && configOf(run!).cursePenalties;
-    lCurse.extra.textContent =
+    curseBandEl.textContent =
       penalties && band === 'torment' ? t('band.tormentPenalty') : penalties && band === 'abyss' ? t('band.abyssPenalty') : t(`band.${band}`);
+    stage.dataset['band'] = band;
   }
 
-  function renderActions(): void {
-    bellBtn.textContent = t('action.ring');
-    undoBtn.textContent = t('action.undo');
-    speedLabel.textContent = t('action.speed');
-    speed.textContent = '';
-    for (const [v, label] of [['1', '1×'], ['2', '2×'], ['0', t('speed.instant')]] as const) {
-      const o = el('option', '', label);
-      o.value = v;
-      speed.append(o);
+  function renderHud(): void {
+    purseLabel.textContent = t('hud.purse');
+    curseLabel.textContent = t('hud.curse') + ' ';
+    curseLabel.append(curseNum);
+    receiptStamp.className = 'r-stamp';
+    receiptStamp.textContent = '';
+    purseExtra.textContent = '';
+    receiptExtra.textContent = '';
+    if (inRun()) {
+      const r = run!;
+      setPurse(r.balance);
+      if (r.freeRerolls > 0) purseExtra.textContent = t('ledger.freeReroll');
+      receipt.hidden = false;
+      receiptLabel.textContent = t('hud.debt');
+      receiptNum.textContent = String(r.phase === 'organize' ? tributeFor(r) : (r.lastNight?.tribute ?? tributeFor(r)));
+      if (r.tributeDiscount > 0) receiptExtra.textContent = t('ledger.discount', { n: r.tributeDiscount });
+      const n = r.lastNight;
+      if (sceneReady && n && r.phase !== 'organize') {
+        if (n.paid) {
+          receiptStamp.className = 'r-stamp paid';
+          receiptStamp.textContent = t('scene.paid');
+        } else if (r.lossReason === 'tribute') {
+          receiptStamp.className = 'r-stamp unpaid';
+          receiptStamp.textContent = t('scene.unpaid', { n: Math.max(0, n.tribute + n.fine - r.balance) });
+        }
+      }
+    } else {
+      setPurse(lab.result ? lab.result.gain : 0);
+      purseLabel.textContent = t('ledger.labGain');
+      receipt.hidden = true;
     }
-    speed.value = String(profile.settings.speed);
-    const locked = playing || (inRun() && run!.phase !== 'organize');
+    setCurse(curCurse());
+    gainCounter.textContent = '';
+    gainCounter.classList.remove('on');
+  }
+
+  function renderTools(): void {
+    bellLabel.textContent = t('bell.ring');
+    const locked = !organizing();
     bellBtn.disabled = locked;
-    undoBtn.hidden = sellBtn.hidden = !inRun();
+    bellBtn.classList.toggle('ready', !locked);
+    undoBtn.textContent = t('tool.undo');
+    undoBtn.hidden = !inRun();
     undoBtn.disabled = locked || !run || run.undoStack.length === 0;
-    const selRelic = sel != null ? relicAt(sel) : null;
-    sellBtn.disabled = locked || selRelic == null;
-    sellBtn.textContent = selRelic && inRun() ? `${t('action.sell')} (+${sellPrice(selRelic)})` : t('action.sell');
+    bookBtn.textContent = t('tool.book');
+    bookBtn.disabled = playing || !(inRun() ? run!.lastNight : lab.result);
   }
 
   function renderBench(): void {
     bench.textContent = '';
     bench.setAttribute('aria-label', t('bench.label'));
-    const grid = playback && playing ? playback.grid : curGrid();
-    const inst = playback && playing ? playback.instances : curInstances();
-    const order = startOrder();
-    const reach = sel != null ? reachOf(sel) : [];
+    const grid = curGrid();
+    const inst = curInstances();
+    const si = selCell();
+    const reach = si != null ? reachOf(si) : [];
+    const offerSel = selOffer() != null;
     grid.cells.forEach((id, i) => {
       const c = rc(i);
       const b = el('button', 'cell');
+      b.type = 'button';
       b.setAttribute('role', 'gridcell');
       b.dataset['i'] = String(i);
       const where = t('bench.cell', { r: c.row + 1, c: c.col + 1 });
@@ -475,20 +535,23 @@ export function mountApp(root: HTMLElement): void {
       if (id != null && relic) {
         const tx = relicText(relic);
         b.classList.add('filled', `tag-${RELICS[relic].tags[0] ?? 'none'}`);
-        b.append(relicGlyph(relic, tx.glyph), el('span', 'nm', tx.name));
-        const ord = order.get(id);
-        if (ord) b.append(el('span', 'ord', ord));
-        if (RELICS[relic].trigger === 'start') b.append(el('span', 'trig', t('bench.start')));
-        b.setAttribute('aria-label', `${where}: ${tx.name}${ord ? ` (${t('bench.start')} ${ord})` : ''}`);
+        const obj = el('span', 'obj');
+        obj.append(relicGlyph(relic, tx.glyph));
+        b.append(obj);
+        if (RELICS[relic].trigger === 'start') b.append(el('span', 'trig', '✦'));
+        b.setAttribute('aria-label', `${where}: ${tx.name}${RELICS[relic].trigger === 'start' ? ` (${t('bench.start')})` : ''}`);
+        b.title = tx.name;
+        attachDrag(b, { kind: 'cell', i });
       } else if (isBlocked(i)) {
         b.classList.add('blocked');
-        b.append(el('span', 'glyph', '✕'), el('span', 'nm', t('bench.blocked')));
+        b.append(el('span', 'glyph', '✕'));
         b.setAttribute('aria-label', `${where}: ${t('bench.blocked')}`);
-      } else b.setAttribute('aria-label', `${where}: ${t('bench.empty')}`);
-      if (sel === i) b.classList.add('sel');
+      } else {
+        b.setAttribute('aria-label', `${where}: ${t('bench.empty')}`);
+        if (offerSel && organizing()) b.classList.add('drop-ok');
+      }
+      if (si === i) b.classList.add('sel');
       if (reach.includes(i)) b.classList.add('target');
-      const fl = flashes.get(i);
-      if (fl) b.classList.add('flash', fl);
       b.addEventListener('click', () => onCell(i));
       bench.append(b);
     });
@@ -498,283 +561,321 @@ export function mountApp(root: HTMLElement): void {
     }
   }
 
-  function renderPreview(): void {
-    preview.textContent = '';
-    if (playing) {
-      preview.append(el('span', '', t('preview.resolving')));
-      return;
-    }
-    if (inRun() && run!.phase !== 'organize') return;
-    const add = (label: string, val: string, cls = '') => {
-      const s = el('span', '', `${label} `);
-      s.append(el('b', cls, val));
-      preview.append(s);
-    };
-    const line = (text: string) => preview.append(el('span', 'warn', text));
-    if (inRun()) {
-      const fc = forecastNight(run!);
-      const res = fc.result;
-      const defeat = res.outcome === 'curse_defeat';
-      add(t('preview.gain'), `+${res.gain}`);
-      add(t('preview.curse'), `${run!.curse} → ${res.curse}`, defeat ? 'bad' : '');
-      add(t('preview.after'), defeat ? t('preview.defeat') : String(fc.balanceAfter), defeat || fc.balanceAfter < 0 ? 'bad' : 'ok');
-      if (res.destroyedIds.length) add(t('preview.destroyed'), res.destroyedIds.map((id) => relicText(run!.instances[id]!.relic).glyph).join(', '), 'bad');
-      if (fc.fine > 0) line(t('preview.fine', { n: fc.fine, k: res.idleIds.length }));
-      if (!defeat && fc.balanceAfter >= 0 && fc.penalty?.kind === 'block') line(t('preview.block', { cell: cellName(fc.penalty.cell) }));
-      if (!defeat && fc.balanceAfter >= 0 && fc.penalty?.kind === 'consume') line(t('preview.consume', { relic: relicText(fc.penalty.relic).name }));
-    } else {
-      const res = labPreview();
-      add(t('preview.gain'), `+${res.gain}`);
-      add(t('preview.curse'), `${lab.curse} → ${res.curse}`, res.outcome === 'curse_defeat' ? 'bad' : '');
-      if (res.destroyedIds.length) add(t('preview.destroyed'), res.destroyedIds.map((id) => relicText(lab.instances[id]!.relic).glyph).join(', '), 'bad');
-    }
-  }
-
-  function offerButton(relic: RelicId, priceLabel: string, disabled: boolean, onClick: () => void, soldOut = false): HTMLButtonElement {
-    const tx = relicText(relic);
-    const def = RELICS[relic];
-    const b = el('button', 'offer');
-    b.disabled = disabled;
-    const mid = el('div');
-    const title = el('div', 't', soldOut ? `${tx.name} (${t('market.sold')})` : tx.name);
-    title.append(el('span', `rar ${def.rarity}`, rarityText(def.rarity)));
-    mid.append(title, el('div', 'd', tx.desc), el('div', 'tags', def.tags.map((g) => t(`tag.${g}`)).join(' · ')));
-    b.append(relicGlyph(relic, tx.glyph), mid, el('span', 'p', priceLabel));
-    b.addEventListener('click', onClick);
-    return b;
-  }
-
-  function renderSide(): void {
-    side.textContent = '';
-    if (inRun()) {
-      const r = run!;
-      if (r.phase === 'organize') {
-        side.append(el('h2', '', t('market.title')), el('p', 'hint', t('market.hint')));
-        const cfgA = configOf(r);
-        if (cfgA.finalAudit && r.night === cfgA.tributes.length) side.insertBefore(el('div', 'art-slot screen_audit'), side.firstChild);
-        const list = el('div', 'offers');
-        const noRoom = !r.grid.cells.some((c, i) => c == null && !isBlocked(i));
-        r.market.forEach((o, k) => {
-          const price = RELICS[o.relic].price;
-          list.append(
-            offerButton(o.relic, t('market.price', { n: price }), o.sold || r.balance < price || noRoom || playing, () => {
-              const at = sel != null && r.grid.cells[sel] == null && !isBlocked(sel) ? rc(sel) : undefined;
-              if (act(at ? { type: 'buy', offer: k, at } : { type: 'buy', offer: k })) {
-                sel = null;
-                sfx('buy');
-              }
-              render();
-            }, o.sold),
-          );
-        });
-        side.append(list);
-        const free = r.freeRerolls > 0;
-        side.append(
-          button('btn ico ico-reroll', free ? t('market.rerollFree') : `${t('market.reroll')} (${t('market.price', { n: r.rerollCost })})`, () => {
-            if (act({ type: 'reroll' })) sfx('click');
-            render();
-          }, (!free && r.balance < r.rerollCost) || playing),
-        );
-      } else if (r.phase === 'reward') {
-        side.append(el('h2', '', t('reward.title')), el('p', 'hint', r.rewardOptions.length ? t('reward.pick') : t('reward.full')));
-        const list = el('div', 'offers');
-        r.rewardOptions.forEach((relic, k) =>
-          list.append(offerButton(relic, t('reward.free'), playing, () => {
-            if (act({ type: 'chooseReward', index: k })) sfx('place');
-            playback = null;
-            if (run?.phase === 'omen') sfx('omen');
-            render();
-          })),
-        );
-        side.append(list);
-        side.append(button('btn', t('reward.skip'), () => {
-          act({ type: 'skipReward' });
-          playback = null;
-          if (run?.phase === 'omen') sfx('omen');
-          render();
-        }, playing));
-      } else if (r.phase === 'omen' && r.omen) {
-        const o = r.omen;
-        const target = o === 'hungry_floor' ? hungryFloorTarget(r) : null;
-        const tx = omenText(o);
-        const body = tx.body
-          .replace('{relic}', target !== null ? relicText(r.instances[target]!.relic).name : '–')
-          .replace('{n}', String(target !== null ? RELICS[r.instances[target]!.relic].price * OMEN.hungryFloorMultiplier : 0));
-        const card = el('div', 'omen');
-        card.append(el('div', `omen-art omen_${o}`), el('h3', '', tx.title), el('p', '', body));
-        const can = omenAvailable(r, o);
-        if (!can) card.append(el('p', 'hint', t('omen.unavailable')));
-        const row = el('div', 'row');
-        row.append(
-          button('bell', t('omen.accept'), () => {
-            if (act({ type: 'omen', accept: true })) sfx('omen');
-            render();
-          }, !can),
-          button('btn', t('omen.refuse'), () => {
-            act({ type: 'omen', accept: false });
+  function renderShop(): void {
+    shop.textContent = '';
+    if (view === 'lab') return renderLabShop();
+    const r = run!;
+    shop.append(el('h2', 'shop-title', t('shop.title')));
+    const cfgA = configOf(r);
+    if (cfgA.finalAudit && r.night === cfgA.tributes.length && r.phase === 'organize') shop.append(el('div', 'art-slot screen_audit'));
+    const row = el('div', 'wares');
+    const noRoom = !r.grid.cells.some((c, i) => c == null && !isBlocked(i));
+    r.market.forEach((o, k) => {
+      const price = RELICS[o.relic].price;
+      const ware = el('button', `ware rar-${RELICS[o.relic].rarity}`);
+      ware.type = 'button';
+      const tx = relicText(o.relic);
+      const objBox = el('span', 'obj');
+      objBox.append(relicGlyph(o.relic, tx.glyph));
+      const tag = el('span', 'tag', price);
+      ware.append(objBox, tag, el('span', 'wname', tx.name));
+      ware.setAttribute('aria-label', `${tx.name}, ${t('market.price', { n: price })}. ${relicShort(o.relic)}`);
+      if (o.sold) {
+        ware.classList.add('sold');
+        ware.disabled = true;
+        tag.textContent = t('market.sold');
+      } else {
+        if (r.balance < price) ware.classList.add('poor');
+        if (selOffer() === k) ware.classList.add('sel');
+        if (r.phase !== 'organize' || playing) ware.disabled = true;
+        else {
+          attachDrag(ware, { kind: 'offer', k });
+          ware.addEventListener('click', () => {
+            if (consumeDragClick()) return;
+            sel = selOffer() === k ? null : { kind: 'offer', k };
             sfx('click');
             render();
-          }),
-        );
-        card.append(row);
-        side.append(el('h2', '', t('omen.title')), el('p', 'hint', t('omen.hint')), card);
-      } else {
-        side.append(el('h2', '', t('over.title')), el('p', 'hint', t('over.hint')));
-        const row = el('div', 'row');
-        row.append(
-          button('btn', t('again'), () => startRun(r.contract, randomSeedText())),
-          button('btn', t('toMenu'), () => {
-            view = 'menu';
-            render();
-          }),
-        );
-        side.append(row);
-      }
-      side.append(el('p', 'hint', `${t('seed.label')}: ${r.seedText}`));
-    } else {
-      side.append(el('h2', '', t('lab.title')), el('p', 'hint', t('lab.hint')));
-      const pal = el('div', 'palette');
-      for (const rid of RELIC_IDS) {
-        const b = el('button');
-        b.setAttribute('aria-pressed', String(labPick === rid));
-        b.append(relicGlyph(rid, relicText(rid).glyph), el('span', '', relicText(rid).name));
-        b.addEventListener('click', () => {
-          labPick = rid;
-          sel = null;
-          render();
-        });
-        pal.append(b);
-      }
-      side.append(pal);
-      const row = el('div', 'row');
-      const num = (id: string, label: string, value: number, min: number, max: number, set: (n: number) => void) => {
-        const l = el('label', '', label);
-        l.htmlFor = id;
-        const i = el('input');
-        i.type = 'number';
-        i.id = id;
-        i.min = String(min);
-        i.max = String(max);
-        i.value = String(value);
-        i.addEventListener('change', () => {
-          set(Math.max(min, Math.min(max, Math.floor(Number(i.value) || 0))));
-          lab.result = null;
-          render();
-        });
-        row.append(l, i);
-      };
-      num('labcurse', t('lab.curse'), lab.curse, 0, 99, (n) => (lab.curse = n));
-      num('labdes', t('lab.destroyed'), lab.destroyedThisRun, 0, 50, (n) => (lab.destroyedThisRun = n));
-      num('labnight', t('lab.night'), lab.night, 1, 8, (n) => (lab.night = n));
-      side.append(row);
-      const pr = el('div', 'row');
-      const ps = el('select', 'btn');
-      ps.id = 'preset';
-      const o0 = el('option', '', t('lab.preset'));
-      o0.value = '';
-      ps.append(o0);
-      for (const [k, p] of Object.entries(PRESETS)) {
-        const o = el('option', '', p.name);
-        o.value = k;
-        ps.append(o);
-      }
-      ps.addEventListener('change', () => {
-        if (ps.value) {
-          loadPreset(ps.value);
-          sel = null;
-          playback = null;
-          render();
+          });
         }
+      }
+      if (noRoom && !o.sold) ware.classList.add('noroom');
+      row.append(ware);
+    });
+    shop.append(row);
+    const free = r.freeRerolls > 0;
+    const reroll = button('reroll ico ico-reroll', '', () => {
+      if (act({ type: 'reroll' })) {
+        sel = null;
+        sfx('buy');
+        render();
+        if (!reduceMotion()) for (const w of Array.from(shop.querySelectorAll('.ware'))) void rise(w as HTMLElement, false);
+      }
+    }, (!free && r.balance < r.rerollCost) || r.phase !== 'organize' || playing);
+    // Rótulo em duas partes: no celular só o ícone e o preço aparecem.
+    reroll.append(el('span', 'lbl', `${t('shop.rerollLabel')} · `), free ? t('shop.rerollFreeShort') : String(r.rerollCost));
+    reroll.setAttribute('aria-label', free ? t('shop.rerollFree') : t('shop.reroll', { n: r.rerollCost }));
+    shop.append(reroll);
+    const ci = selCell();
+    const drop = el('div', 'sell-drop', ci != null && relicAt(ci) ? t('shop.sellDrop', { n: sellPrice(relicAt(ci)!) }) : '');
+    shop.append(drop);
+  }
+
+  function renderLabShop(): void {
+    shop.append(el('h2', 'shop-title', t('lab.title')), el('p', 'hint', t('lab.hint')));
+    const pal = el('div', 'palette');
+    for (const rid of RELIC_IDS) {
+      const b = el('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(labPick === rid));
+      b.title = relicText(rid).name;
+      b.append(relicGlyph(rid, relicText(rid).glyph));
+      b.addEventListener('click', () => {
+        labPick = rid;
+        sel = null;
+        render();
       });
-      pr.append(ps, button('btn', t('lab.clear'), () => {
+      pal.append(b);
+    }
+    shop.append(pal);
+    const row = el('div', 'row');
+    const num = (id: string, label: string, value: number, min: number, max: number, set: (n: number) => void) => {
+      const l = el('label', '', label);
+      l.htmlFor = id;
+      const i = el('input');
+      i.type = 'number';
+      i.id = id;
+      i.min = String(min);
+      i.max = String(max);
+      i.value = String(value);
+      i.addEventListener('change', () => {
+        set(Math.max(min, Math.min(max, Math.floor(Number(i.value) || 0))));
+        lab.result = null;
+        render();
+      });
+      row.append(l, i);
+    };
+    num('labcurse', t('lab.curse'), lab.curse, 0, 99, (n) => (lab.curse = n));
+    num('labdes', t('lab.destroyed'), lab.destroyedThisRun, 0, 50, (n) => (lab.destroyedThisRun = n));
+    num('labnight', t('lab.night'), lab.night, 1, 8, (n) => (lab.night = n));
+    shop.append(row);
+    const pr = el('div', 'row');
+    const ps = el('select', 'btn');
+    const o0 = el('option', '', t('lab.preset'));
+    o0.value = '';
+    ps.append(o0);
+    for (const [k, p] of Object.entries(PRESETS)) {
+      const o = el('option', '', p.name);
+      o.value = k;
+      ps.append(o);
+    }
+    ps.addEventListener('change', () => {
+      if (ps.value) {
+        loadPreset(ps.value);
+        sel = null;
+        playback = null;
+        render();
+      }
+    });
+    pr.append(
+      ps,
+      button('btn', t('lab.clear'), () => {
         lab = emptyLab();
         sel = null;
         playback = null;
         render();
-      }));
-      side.append(pr);
-    }
-    const det = el('div', 'detail');
-    const rel = sel != null ? relicAt(sel) : null;
-    if (rel) {
-      const d = RELICS[rel];
-      det.append(
-        el('b', '', relicText(rel).name),
-        ` · ${rarityText(d.rarity)} · ${t(d.trigger === 'start' ? 'trigger.start' : 'trigger.wake')} · ${d.tags.map((g) => t(`tag.${g}`)).join(', ')}`,
-        el('br'),
-        relicText(rel).desc,
-      );
-    } else det.append(el('span', 'hint', t('detail.none')));
-    side.append(det);
-  }
-
-  function renderBanner(): void {
-    banner.textContent = '';
-    const box = (title: string, lines: string[], lose: boolean, screen?: string) => {
-      const b = el('div', `banner${lose ? ' lose' : ''}`);
-      if (screen) b.append(el('div', `screen-art ${screen}`));
-      b.append(el('h3', '', title));
-      for (const l of lines) if (l) b.append(el('p', 'hint', l));
-      banner.append(b);
-    };
-    if (playing) return;
-    if (notice) {
-      box(notice, [], true);
-      return;
-    }
-    if (inRun()) {
-      const r = run!;
-      const n = r.lastNight;
-      const extras = (): string[] => {
-        if (!n) return [];
-        const out: string[] = [];
-        if (n.fine > 0) out.push(t('end.fine', { n: n.fine }));
-        if (n.penalty?.kind === 'block') out.push(t('end.blocked', { cell: cellName(n.penalty.cell) }));
-        if (n.penalty?.kind === 'consume') out.push(t('end.consumed', { relic: relicText(n.penalty.relic).name }));
-        return out;
-      };
-      if (r.phase === 'lost' && n) {
-        if (r.lossReason === 'curse') box(t('end.curseTitle'), [t('end.curseBody', { n: n.night, seed: r.seedText }), ...extras()], true, 'end_defeat_curse');
-        else
-          box(t('end.debtTitle'), [t('end.debtBody', { short: n.tribute + n.fine - r.balance, t: n.tribute, n: n.night, seed: r.seedText }), ...extras()], true, 'end_defeat_debt');
-      } else if (r.phase === 'won') {
-        box(
-          t('end.winTitle'),
-          [t('end.winBody', { n: configOf(r).tributes.length, b: r.balance, c: r.curse, seed: r.seedText }), ...extras(), record ? t('end.record') : ''],
-          false,
-          'end_victory',
-        );
-      } else if ((r.phase === 'reward' || r.phase === 'omen') && n) {
-        box(t('end.paidTitle', { t: n.tribute }), [t('end.paidBody', { g: n.gain, b: r.balance }), ...extras()], false, 'tribute_paid');
-      }
-    } else if (lab.result) {
+      }),
+      button('btn', t('toMenu'), () => switchView('menu')),
+    );
+    shop.append(pr);
+    if (lab.result) {
       const res = lab.result;
-      const lose = res.outcome === 'curse_defeat';
-      box(lose ? t('lab.lose') : t('lab.win', { n: res.gain }), [t('lab.summary', { a: lab.curse, b: res.curse, n: res.events.length })], lose);
+      shop.append(el('p', 'hint', res.outcome === 'curse_defeat' ? t('lab.lose') : t('lab.win', { n: res.gain })));
     }
   }
 
-  function renderLog(): void {
-    logTitle.textContent = t('log.title');
-    logBox.textContent = '';
-    if (!playback) {
-      logBox.append(el('div', 'm', t('log.empty')));
+  function renderTip(): void {
+    tip.textContent = '';
+    tip.classList.remove('on');
+    const rel = selRelic();
+    if (!rel) {
+      if (organizing() && inRun()) tip.append(el('p', 'tip-empty', t('tip.empty')));
       return;
     }
-    for (const e of playback.events) {
-      if (activeSeq != null && e.seq > activeSeq) break;
-      const [cls, txt] = logLine(e, playback.instances);
-      const d = el('div', cls, txt);
-      if (e.seq === activeSeq) d.classList.add('now');
-      logBox.append(d);
+    tip.classList.add('on');
+    const d = RELICS[rel];
+    const tx = relicText(rel);
+    const head = el('div', 'tip-head');
+    head.append(relicGlyph(rel, tx.glyph));
+    const names = el('div');
+    names.append(el('div', 'tip-name', tx.name), el('div', `tip-rar rar ${d.rarity}`, `${rarityText(d.rarity)} · ${t(d.trigger === 'start' ? 'tip.start' : 'tip.wake')}`));
+    head.append(names);
+    const close = button('tip-close', '✕', () => {
+      sel = null;
+      render();
+    });
+    close.setAttribute('aria-label', t('diary.close'));
+    tip.append(close, head, el('p', 'tip-short', relicShort(rel)));
+    const more = el('details', 'tip-more');
+    more.append(el('summary', '', t('tip.more')), el('p', '', tx.desc), el('p', 'tags', d.tags.map((g) => t(`tag.${g}`)).join(' · ')));
+    tip.append(more);
+    if (!inRun() || !organizing()) return;
+    const r = run!;
+    const k = selOffer();
+    const ci = selCell();
+    if (k != null) {
+      const price = d.price;
+      const noRoom = !r.grid.cells.some((c, i) => c == null && !isBlocked(i));
+      tip.append(el('p', 'hint', t('tip.shopHint')));
+      const label = r.balance < price ? t('tip.short', { n: price - r.balance }) : noRoom ? t('tip.full') : t('tip.buy', { n: price });
+      tip.append(
+        button('btn tip-act', label, () => buyOffer(k), r.balance < price || noRoom),
+      );
+    } else if (ci != null) {
+      tip.append(el('p', 'hint', t('tip.benchHint')));
+      tip.append(
+        button('btn tip-act ico ico-sell', t('tip.sell', { n: sellPrice(rel) }), () => {
+          if (act({ type: 'sell', at: rc(ci) })) {
+            sfx('sell');
+            const from = centerIn(bench.children[ci] as HTMLElement, fxLayer);
+            sel = null;
+            render();
+            void flyCoins(fxLayer, from, centerIn(pile, fxLayer), 3, reduceMotion(), () => sfx('gain', 1.2));
+          } else render();
+        }),
+      );
     }
-    logBox.scrollTop = logBox.scrollHeight;
   }
 
+  function renderScene(): void {
+    scene.textContent = '';
+    scene.className = 'scene';
+    dim.classList.remove('on');
+    if (!inRun() || !sceneReady) return;
+    const r = run!;
+    if (r.phase === 'organize') return;
+    dim.classList.add('on');
+    scene.classList.add('on');
+    const card = el('div', 'scene-card');
+    const n = r.lastNight;
+    if (r.phase === 'reward') {
+      card.classList.add('reward');
+      if (n) card.append(el('div', 'seal'), el('h2', '', t('end.paidTitle', { t: n.tribute })), el('p', 'lead', t('end.paidBody', { g: n.gain, b: r.balance })));
+      for (const x of endExtras()) card.append(el('p', 'hint warn', x));
+      card.append(el('h3', '', t('reward.title')), el('p', 'hint', r.rewardOptions.length ? t('scene.rewardHint') : t('reward.full')));
+      const gifts = el('div', 'gifts');
+      r.rewardOptions.forEach((relic, k) => {
+        const tx = relicText(relic);
+        const g = el('button', `gift rar-${RELICS[relic].rarity}`);
+        g.type = 'button';
+        const objBox = el('span', 'obj');
+        objBox.append(relicGlyph(relic, tx.glyph));
+        g.append(objBox, el('span', 'g-name', tx.name), el('span', `g-rar rar ${RELICS[relic].rarity}`, rarityText(RELICS[relic].rarity)), el('span', 'g-short', relicShort(relic)));
+        g.addEventListener('click', () => {
+          if (act({ type: 'chooseReward', index: k })) sfx('place');
+          afterBetweenNights();
+        });
+        gifts.append(g);
+      });
+      card.append(gifts);
+      card.append(
+        button('btn', t('reward.skip'), () => {
+          act({ type: 'skipReward' });
+          sfx('click');
+          afterBetweenNights();
+        }),
+      );
+    } else if (r.phase === 'omen' && r.omen) {
+      card.classList.add('omen');
+      const o = r.omen;
+      const target = o === 'hungry_floor' ? hungryFloorTarget(r) : null;
+      const tx = omenText(o);
+      const body = tx.body
+        .replace('{relic}', target !== null ? relicText(r.instances[target]!.relic).name : '–')
+        .replace('{n}', String(target !== null ? RELICS[r.instances[target]!.relic].price * OMEN.hungryFloorMultiplier : 0));
+      card.append(el('div', `omen-art omen_${o}`), el('div', 'kicker', t('omen.title')), el('h2', '', tx.title), el('p', 'lead', body));
+      const can = omenAvailable(r, o);
+      if (!can) card.append(el('p', 'hint', t('omen.unavailable')));
+      const row = el('div', 'row center');
+      row.append(
+        button('bell', t('omen.accept'), () => {
+          if (act({ type: 'omen', accept: true })) sfx('omen');
+          afterBetweenNights();
+        }, !can),
+        button('btn', t('omen.refuse'), () => {
+          act({ type: 'omen', accept: false });
+          sfx('click');
+          afterBetweenNights();
+        }),
+      );
+      card.append(row);
+    } else if (n) {
+      card.classList.add('end');
+      const won = r.phase === 'won';
+      const art = won ? 'end_victory' : r.lossReason === 'curse' ? 'end_defeat_curse' : 'end_defeat_debt';
+      card.classList.toggle('lose', !won);
+      card.append(el('div', `screen-art ${art}`));
+      if (won) {
+        card.append(el('h2', '', t('end.winTitle')), el('p', 'lead', t('end.winBody', { n: configOf(r).tributes.length, b: r.balance, c: r.curse, seed: '' }).replace(/\s*Seed\s*\.?$/, '')));
+        if (record) card.append(el('p', 'record', t('end.record')));
+      } else if (r.lossReason === 'curse') {
+        card.append(el('h2', '', t('end.curseTitle')), el('p', 'lead', t('end.curseBody', { n: n.night, seed: '' }).replace(/\s*Seed\s*\.?$/, '')));
+      } else {
+        card.append(
+          el('h2', '', t('end.debtTitle')),
+          el('p', 'lead', t('end.debtBody', { short: n.tribute + n.fine - r.balance, t: n.tribute, n: n.night, seed: '' }).replace(/\s*Seed\s*\.?$/, '')),
+        );
+      }
+      for (const x of endExtras()) card.append(el('p', 'hint warn', x));
+      const row = el('div', 'row center');
+      row.append(
+        button('bell', t('again'), () => startRun(r.contract, randomSeedText())),
+        button('btn', t('toMenu'), () => switchView('menu')),
+      );
+      card.append(row);
+    }
+    scene.append(card);
+  }
+
+  function endExtras(): string[] {
+    const n = run?.lastNight;
+    if (!n) return [];
+    const out: string[] = [];
+    if (n.fine > 0) out.push(t('end.fine', { n: n.fine }));
+    if (n.penalty?.kind === 'block') out.push(t('end.blocked', { cell: cellName(n.penalty.cell) }));
+    if (n.penalty?.kind === 'consume') out.push(t('end.consumed', { relic: relicText(n.penalty.relic).name }));
+    return out;
+  }
+
+  /** Depois de recompensa ou presságio: talvez venha outro presságio, senão começa a próxima noite. */
+  function afterBetweenNights(): void {
+    playback = null;
+    sel = null;
+    if (run?.phase === 'omen') sfx('omen');
+    render();
+    const card = scene.querySelector('.scene-card') as HTMLElement | null;
+    if (card) void rise(card, reduceMotion());
+    else if (run?.phase === 'organize') void nightIntro();
+  }
+
+  /** Cartão curto de abertura da noite. */
+  async function nightIntro(): Promise<void> {
+    if (!run || reduceMotion() || profile.settings.speed === 0) return;
+    const r = run;
+    const card = el('div', 'night-intro');
+    card.append(el('div', 'ni-title', t('hud.night', { n: r.night, t: configOf(r).tributes.length })), el('div', 'ni-debt', `${t('hud.debt')}: ${tributeFor(r)}`));
+    stage.append(card);
+    await rise(card, false);
+    await wait(900);
+    const a = card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
+    await a.finished.catch(() => undefined);
+    card.remove();
+  }
+
+  // ---------- menu ----------
   function renderMenu(): void {
     menuBox.textContent = '';
     const hero = el('div', 'hero');
-    hero.append(el('div', 'screen-art bg_title'), el('p', 'tagline', t('app.tagline')));
+    hero.append(el('div', 'screen-art bg_title'), el('h1', 'title', t('app.title')), el('p', 'tagline', t('app.tagline')));
     menuBox.append(hero);
     if (notice) {
       const b = el('div', 'banner lose');
@@ -785,7 +886,6 @@ export function mountApp(root: HTMLElement): void {
     const firstTime = p.runs === 0 && run == null;
     const resumable = run != null && (run.phase === 'organize' || run.phase === 'reward' || run.phase === 'omen');
 
-    // 1. Uma ação principal, grande, que muda conforme a situação (continuar, primeira vez ou nova partida).
     const main = el('section', 'panel menu-main');
     main.setAttribute('aria-label', t('menu.mainLabel'));
     if (resumable) {
@@ -796,6 +896,7 @@ export function mountApp(root: HTMLElement): void {
         button('bell big', t('menu.continue'), () => {
           view = 'run';
           notice = null;
+          sfx('click');
           render();
         }),
       );
@@ -807,7 +908,6 @@ export function mountApp(root: HTMLElement): void {
       );
     }
 
-    // 2. Escolha de contrato. Na primeira vez e com partida em andamento fica recolhida.
     const contractBox = el('details', 'contract-pick');
     contractBox.open = !firstTime && !resumable;
     const sum = el('summary', '', firstTime || resumable ? t('menu.newRunOther') : t('menu.newRun'));
@@ -815,6 +915,7 @@ export function mountApp(root: HTMLElement): void {
     const choices = el('div', 'offers contracts');
     for (const id of ['short', 'full'] as const) {
       const b = el('button', 'offer contract');
+      b.type = 'button';
       b.setAttribute('aria-pressed', String(menuContract === id));
       const mid = el('div');
       mid.append(el('div', 't', t(`contract.${id}`)), el('div', 'd', t(`contract.${id}Desc` as StringKey)));
@@ -837,7 +938,12 @@ export function mountApp(root: HTMLElement): void {
     inp.style.width = '11em';
     row.append(lbl, inp);
     seedBox.append(row, el('p', 'hint', t('menu.seedHint')));
-    contractBox.append(el('div', 'art-slot screen_contract_select'), choices, seedBox, button(firstTime || resumable ? 'btn' : 'bell big', t('menu.sign'), () => startRun(menuContract, inp.value.trim() || randomSeedText())));
+    contractBox.append(
+      el('div', 'art-slot screen_contract_select'),
+      choices,
+      seedBox,
+      button(firstTime || resumable ? 'btn' : 'bell big', t('menu.sign'), () => startRun(menuContract, inp.value.trim() || randomSeedText())),
+    );
     if (firstTime || resumable) main.append(contractBox);
     else {
       main.append(el('h2', '', t('menu.newRun')));
@@ -849,7 +955,6 @@ export function mountApp(root: HTMLElement): void {
     const grid = el('div', 'menu-grid');
     grid.append(main);
 
-    // 3. Desafio do dia: mesmo contrato para todos, com data e contagem até o próximo.
     const daily = el('section', 'panel daily');
     const now = new Date();
     const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -865,7 +970,6 @@ export function mountApp(root: HTMLElement): void {
     grid.append(daily);
     menuBox.append(grid);
 
-    // 4. Progresso em uma linha, para o jogador ver que está avançando.
     if (p.runs > 0) {
       const stats = el('div', 'menu-stats');
       stats.append(
@@ -876,7 +980,6 @@ export function mountApp(root: HTMLElement): void {
       menuBox.append(stats);
     }
 
-    // 5. Atalhos discretos.
     const more = el('nav', 'menu-links');
     more.setAttribute('aria-label', t('menu.linksLabel'));
     more.append(
@@ -890,6 +993,7 @@ export function mountApp(root: HTMLElement): void {
     menuBox.append(more);
   }
 
+  // ---------- modais ----------
   function openModal(m: Modal): void {
     modal = m;
     sfx('click');
@@ -912,9 +1016,47 @@ export function mountApp(root: HTMLElement): void {
       overlay.setAttribute('aria-label', t('tut.title', { i: tutStep + 1 }));
       box.append(el('h2', '', t('tut.title', { i: tutStep + 1 })), el('p', '', t(`tut.${tutStep + 1}` as StringKey)));
       const row = el('div', 'row');
-      if (tutStep < 2) row.append(button('bell', t('tut.next'), () => { tutStep++; render(); }), button('btn', t('tut.skip'), closeModal));
+      if (tutStep < 2)
+        row.append(
+          button('bell', t('tut.next'), () => {
+            tutStep++;
+            render();
+          }),
+          button('btn', t('tut.skip'), closeModal),
+        );
       else row.append(button('bell', t('tut.done'), closeModal));
       box.append(row);
+    } else if (modal === 'pause') {
+      overlay.setAttribute('aria-label', t('pause.title'));
+      box.classList.add('pause');
+      box.append(el('h2', '', t('pause.title')));
+      const col = el('div', 'col');
+      col.append(
+        button('bell', t('pause.resume'), closeModal),
+        button('btn', t('menu.tutorial'), () => {
+          tutStep = 0;
+          openModal('tutorial');
+        }),
+        button('btn', t('menu.settings'), () => openModal('settings')),
+        button('btn', t('menu.diary'), () => openModal('diary')),
+        button('btn', t('pause.quit'), () => {
+          modal = null;
+          switchView('menu');
+        }),
+      );
+      box.append(col);
+    } else if (modal === 'log') {
+      overlay.setAttribute('aria-label', t('log.title'));
+      box.append(el('h2', '', t('log.title')));
+      const logBox = el('div', 'log');
+      const events = inRun() ? (run!.lastNight?.events ?? []) : (lab.result?.events ?? []);
+      const inst = inRun() ? (run!.lastNight?.instancesBefore ?? run!.instances) : lab.instances;
+      if (!events.length) logBox.append(el('div', 'm', t('log.empty')));
+      for (const e of events) {
+        const [cls, txt] = logLine(e, inst);
+        logBox.append(el('div', cls, txt));
+      }
+      box.append(logBox, button('btn', t('diary.close'), closeModal));
     } else if (modal === 'diary') {
       overlay.setAttribute('aria-label', t('diary.title'));
       const p = profile;
@@ -931,7 +1073,7 @@ export function mountApp(root: HTMLElement): void {
       for (const rid of RELIC_IDS) {
         const seen = p.seenRelics.includes(rid);
         const d = el('div', `dia${seen ? '' : ' unknown'}`);
-        d.title = seen ? relicText(rid).desc : '';
+        d.title = seen ? relicShort(rid) : '';
         d.append(seen ? relicGlyph(rid, relicText(rid).glyph) : el('span', 'glyph', '?'), el('span', '', seen ? relicText(rid).name : t('diary.unknown')));
         pal.append(d);
       }
@@ -1001,14 +1143,13 @@ export function mountApp(root: HTMLElement): void {
     overlay.append(box);
   }
 
-  // ---------- interações ----------
-  function reduceMotion(): boolean {
-    return profile.settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  }
-
+  // =====================================================================
+  // Interações
+  // =====================================================================
   function startRun(contract: ContractId, seed: string): void {
     run = createRun(seed, CONTRACTS[contract]);
     record = false;
+    sceneReady = true;
     track();
     persist();
     view = 'run';
@@ -1021,15 +1162,53 @@ export function mountApp(root: HTMLElement): void {
       modal = 'tutorial';
     }
     render();
+    void nightIntro();
+  }
+
+  function buyOffer(k: number, at?: Coord): void {
+    if (!run) return;
+    const ware = shop.querySelectorAll('.ware')[k] as HTMLElement | undefined;
+    const from = ware ? centerIn(ware, fxLayer) : null;
+    if (!act(at ? { type: 'buy', offer: k, at } : { type: 'buy', offer: k })) return render();
+    sel = null;
+    sfx('buy');
+    // A relíquia comprada cai na casa: descobre qual é pela instância nova.
+    const newId = run.nextId - 1;
+    const pos = run.grid.cells.indexOf(newId);
+    render();
+    const cellEl = pos >= 0 ? (bench.children[pos] as HTMLElement) : null;
+    if (cellEl && from && !reduceMotion()) {
+      const to = centerIn(cellEl, fxLayer);
+      const obj = cellEl.querySelector('.obj') as HTMLElement | null;
+      obj?.animate(
+        [
+          { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(.8)`, opacity: 0.6 },
+          { transform: 'translate(0,0) scale(1.15)', opacity: 1, offset: 0.8 },
+          { transform: 'translate(0,0) scale(1)' },
+        ],
+        { duration: 420, easing: 'cubic-bezier(.3,.7,.4,1)' },
+      );
+      window.setTimeout(() => sfx('place'), 380);
+    }
   }
 
   function onCell(i: number): void {
+    if (consumeDragClick()) return;
     if (playing) return;
     focusIdx = i;
     notice = null;
-    if (inRun() && run!.phase !== 'organize') return;
+    if (!organizing()) return;
     const g = curGrid();
-    if (view === 'lab' && sel == null && g.cells[i] == null) {
+    const k = selOffer();
+    if (k != null && inRun()) {
+      if (g.cells[i] == null && !isBlocked(i)) buyOffer(k, rc(i));
+      else {
+        sel = g.cells[i] != null ? { kind: 'cell', i } : null;
+        render();
+      }
+      return;
+    }
+    if (view === 'lab' && selCell() == null && g.cells[i] == null) {
       const id = lab.nextId++;
       lab.instances[id] = { relic: labPick };
       const cells = g.cells.slice();
@@ -1040,12 +1219,16 @@ export function mountApp(root: HTMLElement): void {
       render();
       return;
     }
-    if (sel == null || g.cells[sel] == null) {
-      sel = i;
+    const si = selCell();
+    if (si == null || g.cells[si] == null) {
+      if (g.cells[i] != null) {
+        sel = { kind: 'cell', i };
+        sfx('click');
+      }
       render();
       return;
     }
-    if (sel === i) {
+    if (si === i) {
       if (view === 'lab') {
         const id = g.cells[i]!;
         delete lab.instances[id];
@@ -1058,19 +1241,145 @@ export function mountApp(root: HTMLElement): void {
       render();
       return;
     }
+    moveRelic(si, i);
+  }
+
+  function moveRelic(from: number, to: number): void {
+    const g = curGrid();
     if (inRun()) {
-      if (act({ type: 'move', from: rc(sel), to: rc(i) })) sfx('place');
+      if (act({ type: 'move', from: rc(from), to: rc(to) })) sfx('place');
     } else {
       const cells = g.cells.slice();
-      [cells[sel], cells[i]] = [cells[i] ?? null, cells[sel] ?? null];
+      [cells[from], cells[to]] = [cells[to] ?? null, cells[from] ?? null];
       lab.grid = { ...g, cells };
       lab.result = null;
       sfx('place');
     }
     sel = null;
     render();
+    const obj = (bench.children[to] as HTMLElement | undefined)?.querySelector('.obj') as HTMLElement | null;
+    if (obj && !reduceMotion()) obj.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
   }
 
+  // ---------- arrastar (mouse e toque) ----------
+  interface Drag {
+    from: Exclude<Sel, null>;
+    src: HTMLElement;
+    x0: number;
+    y0: number;
+    ghost: HTMLElement | null;
+    pointerId: number;
+  }
+  let drag: Drag | null = null;
+  let suppressClick = false;
+  function consumeDragClick(): boolean {
+    if (!suppressClick) return false;
+    suppressClick = false;
+    return true;
+  }
+
+  function attachDrag(elm: HTMLElement, from: Exclude<Sel, null>): void {
+    elm.classList.add('draggable');
+    elm.addEventListener('pointerdown', (e) => {
+      if (!organizing() || e.button > 0) return;
+      drag = { from, src: elm, x0: e.clientX, y0: e.clientY, ghost: null, pointerId: e.pointerId };
+    });
+  }
+
+  function dropTargetAt(x: number, y: number): { cell: number } | { shop: true } | null {
+    const hit = document.elementFromPoint(x, y);
+    const c = hit?.closest('.cell') as HTMLElement | null;
+    if (c && c.dataset['i'] !== undefined) return { cell: Number(c.dataset['i']) };
+    if (hit?.closest('.shop')) return { shop: true };
+    return null;
+  }
+
+  function highlightDrop(x: number, y: number): void {
+    for (const c of Array.from(bench.querySelectorAll('.cell.hover'))) c.classList.remove('hover');
+    shop.classList.remove('sell-hover');
+    const tg = dropTargetAt(x, y);
+    if (!tg || !drag) return;
+    if ('cell' in tg) bench.children[tg.cell]?.classList.add('hover');
+    else if (drag.from.kind === 'cell' && inRun()) shop.classList.add('sell-hover');
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.x0;
+    const dy = e.clientY - drag.y0;
+    if (!drag.ghost) {
+      if (Math.hypot(dx, dy) < 7) return;
+      const img = drag.src.querySelector('.obj') ?? drag.src;
+      const g = el('div', 'drag-ghost');
+      g.append(img.cloneNode(true));
+      const box = img.getBoundingClientRect();
+      g.style.width = `${box.width}px`;
+      g.style.height = `${box.height}px`;
+      document.body.append(g);
+      drag.ghost = g;
+      drag.src.classList.add('lifted');
+      sel = drag.from;
+      document.body.classList.add('dragging');
+      if (drag.from.kind === 'cell') {
+        const reach = reachOf(drag.from.i);
+        for (const j of reach) bench.children[j]?.classList.add('target');
+        const r = relicAt(drag.from.i);
+        if (r && inRun()) {
+          const d = shop.querySelector('.sell-drop');
+          if (d) d.textContent = t('shop.sellDrop', { n: sellPrice(r) });
+        }
+      } else for (const c of Array.from(bench.children)) if (!(c as HTMLElement).classList.contains('filled') && !(c as HTMLElement).classList.contains('blocked')) c.classList.add('drop-ok');
+      sfx('click');
+    }
+    drag.ghost.style.left = `${e.clientX}px`;
+    drag.ghost.style.top = `${e.clientY}px`;
+    highlightDrop(e.clientX, e.clientY);
+    e.preventDefault();
+  });
+
+  const endDrag = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const d = drag;
+    drag = null;
+    if (!d.ghost) return;
+    suppressClick = true;
+    window.setTimeout(() => (suppressClick = false), 0);
+    d.ghost.remove();
+    document.body.classList.remove('dragging');
+    d.src.classList.remove('lifted');
+    const tg = e.type === 'pointerup' ? dropTargetAt(e.clientX, e.clientY) : null;
+    if (!tg) {
+      sel = null;
+      render();
+      return;
+    }
+    if (d.from.kind === 'offer') {
+      if ('cell' in tg && curGrid().cells[tg.cell] == null && !isBlocked(tg.cell)) buyOffer(d.from.k, rc(tg.cell));
+      else {
+        sel = null;
+        render();
+      }
+      return;
+    }
+    if ('cell' in tg) {
+      if (tg.cell !== d.from.i) moveRelic(d.from.i, tg.cell);
+      else render();
+    } else if (inRun()) {
+      const i = d.from.i;
+      if (act({ type: 'sell', at: rc(i) })) {
+        sfx('sell');
+        sel = null;
+        render();
+        void flyCoins(fxLayer, centerIn(shop, fxLayer), centerIn(pile, fxLayer), 3, reduceMotion(), () => sfx('gain', 1.2));
+      } else render();
+    }
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // =====================================================================
+  // A noite: sino, resolução animada e acerto de contas
+  // =====================================================================
   function eventSfx(e: GameEvent): Sfx | null {
     switch (e.type) {
       case 'ACTIVATE':
@@ -1092,11 +1401,22 @@ export function mountApp(root: HTMLElement): void {
     }
   }
 
+  const cellOfId = (grid: Grid, id: InstanceId): HTMLElement | null => {
+    const p = grid.cells.indexOf(id);
+    return p >= 0 ? ((bench.children[p] as HTMLElement | undefined) ?? null) : null;
+  };
+
+  let ringAt = 0;
   async function ringBell(): Promise<void> {
+    if (!organizing()) return;
+    ringAt = performance.now();
     sel = null;
     notice = null;
-    let events: readonly GameEvent[];
+    hurry = false;
+    const beforeBalance = inRun() ? run!.balance : 0;
+    const beforeCurse = curCurse();
     const before: Playback = { events: [], instances: { ...curInstances() }, grid: curGrid() };
+    let events: readonly GameEvent[];
     if (inRun()) {
       if (!act({ type: 'ring' })) return render();
       events = run!.lastNight?.events ?? [];
@@ -1104,74 +1424,254 @@ export function mountApp(root: HTMLElement): void {
       lab.result = labPreview();
       events = lab.result.events;
     }
-    sfx('bell');
     playback = { ...before, events };
     const sp = profile.settings.speed;
-    if (sp > 0) {
-      playing = true;
-      const delay = (reduceMotion() ? 120 : 380) / sp;
-      let grid = before.grid;
-      for (const e of events) {
-        activeSeq = e.seq;
-        flashes = new Map();
-        const hit = (id: InstanceId, cls: string) => {
-          const p = grid.cells.indexOf(id);
-          if (p >= 0) flashes.set(p, cls);
-        };
-        if ('sourceId' in e)
-          hit(e.sourceId, e.type === 'CHANGE_CURSE' ? 'flash-curse' : /GAIN|COPY|REPEAT|WARD|BLOCKED/.test(e.type) ? 'flash-gain' : 'flash');
-        if (e.type === 'COPY_EFFECT' || e.type === 'REACTIVATE') hit(e.targetId, 'flash-gain');
-        if (e.type === 'DESTROY') {
-          hit(e.targetId, 'flash-destroy');
-          playback = { ...playback, grid };
-        }
-        const s = eventSfx(e);
-        if (s) sfx(s);
-        render();
-        if (e.type === 'DESTROY') {
-          const cells = grid.cells.slice();
-          cells[cells.indexOf(e.targetId)] = null;
-          grid = { ...grid, cells };
-          playback = { ...playback, grid };
-        }
-        await new Promise((r) => setTimeout(r, delay));
-      }
-      playing = false;
-      flashes = new Map();
-      activeSeq = null;
+    sfx('bell');
+    if (sp === 0) {
+      playback = null;
+      sceneReady = true;
+      finishSounds();
+      render();
+      revealScene();
+      return;
     }
-    if (inRun() && run!.phase === 'won') sfx('win');
-    else if (inRun() && run!.phase === 'lost') sfx('lose');
+    playing = true;
+    sceneReady = false;
     render();
+    emit('gc:night-start', { events });
+    setPurse(inRun() ? beforeBalance : 0);
+    setCurse(beforeCurse);
+    const reduced = () => reduceMotion() || hurry;
+    const base = (reduceMotion() ? 140 : 520) / sp;
+    const pause = (f = 1) => (hurry ? Promise.resolve() : wait(base * f));
+
+    // O sino: sala escurece, a mesa treme.
+    stage.classList.add('night-on');
+    bellBtn.classList.add('ringing');
+    void shake(stage, reduced(), 5, 500);
+    gainCounter.classList.add('on');
+    gainCounter.innerHTML = '';
+    const gcLabel = el('span', 'gc-label', t('hud.gainNight'));
+    const gcNum = el('span', 'gc-num', '0');
+    gainCounter.append(gcLabel, gcNum);
+    await pause(1.2);
+
+    let grid = before.grid;
+    let shown = inRun() ? beforeBalance : 0;
+    let nightGain = 0;
+    let chain = 0;
+    for (const e of events) {
+      const s = eventSfx(e);
+      const srcEl = 'sourceId' in e ? cellOfId(grid, e.sourceId) : null;
+      const srcObj = (srcEl?.querySelector('.obj') as HTMLElement | null) ?? srcEl;
+      switch (e.type) {
+        case 'ACTIVATE':
+        case 'REACTIVATE': {
+          chain++;
+          srcEl?.classList.add('awake');
+          if (e.type === 'ACTIVATE' && e.byId !== null) {
+            const by = cellOfId(grid, e.byId);
+            if (by && srcEl) void beam(fxLayer, centerIn(by, fxLayer), centerIn(srcEl, fxLayer), 'wake', reduced());
+          }
+          if (e.type === 'REACTIVATE') {
+            const tg = cellOfId(grid, e.targetId);
+            if (tg && srcEl) void beam(fxLayer, centerIn(srcEl, fxLayer), centerIn(tg, fxLayer), 'wake', reduced());
+          }
+          if (s) sfx(s, 1 + Math.min(chain, 12) * 0.06);
+          void pulse(srcObj, reduced());
+          await pause(0.8);
+          break;
+        }
+        case 'GAIN_CURRENCY':
+        case 'COPY_EFFECT':
+        case 'REPEAT_GAIN': {
+          const amount = e.amount;
+          if (srcEl) {
+            const from = centerIn(srcEl, fxLayer);
+            void floatText(fxLayer, from, `+${amount}`, e.type === 'GAIN_CURRENCY' && e.doubledBy !== null ? 'gain big' : 'gain', reduced());
+            if (e.type === 'COPY_EFFECT') {
+              const tg = cellOfId(grid, e.targetId);
+              if (tg) void beam(fxLayer, centerIn(tg, fxLayer), from, 'copy', reduced());
+            }
+            const coins = Math.min(8, Math.max(1, Math.ceil(amount / 4)));
+            const per = amount / coins;
+            let landed = 0;
+            const startShown = shown;
+            const startGain = nightGain;
+            const job = flyCoins(fxLayer, from, centerIn(pile, fxLayer), coins, reduced(), (k) => {
+              landed = k + 1;
+              const add = landed === coins ? amount : Math.round(per * landed);
+              shown = startShown + add;
+              nightGain = startGain + add;
+              purseNum.textContent = String(shown);
+              gcNum.textContent = String(nightGain);
+              if (!reduced()) {
+                purseNum.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 160 });
+                gcNum.animate([{ transform: 'scale(1.3)', color: '#ffe08a' }, { transform: 'scale(1)' }], { duration: 200 });
+              }
+              sfx('gain', 1 + Math.min(chain, 14) * 0.05 + k * 0.03);
+            });
+            void pulse(srcObj, reduced(), 1.1);
+            await (hurry ? job : Promise.race([job, wait(base * 1.4)]));
+            shown = startShown + amount;
+            nightGain = startGain + amount;
+          } else {
+            shown += amount;
+            nightGain += amount;
+          }
+          purseNum.textContent = String(shown);
+          gcNum.textContent = String(nightGain);
+          break;
+        }
+        case 'CHANGE_CURSE': {
+          if (srcEl) void floatText(fxLayer, centerIn(srcEl, fxLayer), `${e.delta > 0 ? '+' : ''}${e.delta}`, e.delta > 0 ? 'curse' : 'ward', reduced());
+          setCurse(e.curse);
+          if (s) sfx(s);
+          if (e.delta > 0 && !reduced()) {
+            stage.classList.add('curse-pulse');
+            window.setTimeout(() => stage.classList.remove('curse-pulse'), 500);
+            void shake(curseBox, false, 4, 300);
+          }
+          await pause(0.9);
+          break;
+        }
+        case 'DESTROY': {
+          const tg = cellOfId(grid, e.targetId);
+          if (tg && srcEl) void beam(fxLayer, centerIn(srcEl, fxLayer), centerIn(tg, fxLayer), 'kill', reduced());
+          if (s) sfx(s);
+          void shake(stage, reduced(), 7, 420);
+          await shatter(tg?.querySelector('.obj'), reduced());
+          const cells = grid.cells.slice();
+          const p = cells.indexOf(e.targetId);
+          if (p >= 0) cells[p] = null;
+          grid = { ...grid, cells };
+          tg?.classList.remove('filled', 'awake');
+          await pause(0.5);
+          break;
+        }
+        case 'ARM_MULTIPLIER':
+        case 'ARM_WARD':
+        case 'CURSE_BLOCKED': {
+          if (srcEl) void floatText(fxLayer, centerIn(srcEl, fxLayer), e.type === 'ARM_MULTIPLIER' ? '×2' : '✚', e.type === 'ARM_MULTIPLIER' ? 'arm' : 'ward', reduced());
+          if (s) sfx(s);
+          await pause(0.7);
+          break;
+        }
+        case 'NO_EFFECT': {
+          if (srcEl) {
+            void floatText(fxLayer, centerIn(srcEl, fxLayer), '…', 'none', reduced(), 800);
+            srcEl.classList.add('fizzle');
+          }
+          await pause(0.5);
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    await pause(0.6);
+
+    // Acerto de contas: as moedas da dívida saem da bolsa para o recibo; o carimbo cai.
+    if (inRun() && run!.lastNight) {
+      const n = run!.lastNight;
+      const r = run!;
+      if (n.fine > 0) {
+        void floatText(fxLayer, centerIn(receipt, fxLayer), `−${n.fine}`, 'curse', reduced());
+        shown = Math.max(0, shown - n.fine);
+        purseNum.textContent = String(shown);
+        await pause(0.8);
+      }
+      if (n.outcome !== 'curse_defeat') {
+        const pay = n.paid ? n.tribute : Math.min(shown, n.tribute);
+        const coins = Math.min(10, Math.max(1, Math.ceil(pay / 6)));
+        const startShown = shown;
+        await flyCoins(fxLayer, centerIn(pile, fxLayer), centerIn(receiptNum, fxLayer), coins, reduced(), (k) => {
+          shown = Math.max(0, startShown - Math.round((pay * (k + 1)) / coins));
+          purseNum.textContent = String(shown);
+          sfx('click');
+        });
+        await tweenNumber(purseNum, shown, r.balance, 250, reduced());
+        receiptStamp.className = `r-stamp ${n.paid ? 'paid' : 'unpaid'}`;
+        receiptStamp.textContent = n.paid ? t('scene.paid') : t('scene.unpaid', { n: Math.max(0, n.tribute + n.fine - r.balance) });
+        sfx(n.paid ? 'stamp' : 'lose');
+        await stamp(receiptStamp, reduced());
+        void shake(receipt, reduced(), 5, 260);
+      }
+      await pause(1.4);
+    }
+
+    stage.classList.remove('night-on');
+    bellBtn.classList.remove('ringing');
+    playing = false;
+    hurry = false;
+    sceneReady = true;
+    if (view === 'lab') playback = null;
+    finishSounds();
+    render();
+    revealScene();
+    emit('gc:night-end', {});
   }
 
+  function finishSounds(): void {
+    if (inRun() && run!.phase === 'won') sfx('win');
+    else if (inRun() && run!.phase === 'lost') sfx('lose');
+  }
+
+  /**
+   * Ganchos para módulos de fora da mesa (cliente no guichê, tutorial): eventos no elemento #stage.
+   * gc:render (toda renderização da mesa), gc:night-start (sino tocado, antes da animação, com os
+   * eventos do motor), gc:night-end (animação e acerto de contas terminados; a cena já está na tela).
+   */
+  function emit(name: string, detail: Record<string, unknown>): void {
+    stage.dispatchEvent(new CustomEvent(name, { detail: { ...detail, run, view } }));
+  }
+
+  function revealScene(): void {
+    // No celular a mesa pode rolar (B007): volta ao topo para o morto e a cena aparecerem juntos.
+    if (window.scrollY > 0) window.scrollTo({ top: 0 });
+    const card = scene.querySelector('.scene-card') as HTMLElement | null;
+    if (card) {
+      void rise(card, reduceMotion());
+      for (const [k, g] of Array.from(card.querySelectorAll('.gift')).entries()) void rise(g as HTMLElement, reduceMotion(), 120 + k * 90);
+    }
+  }
+
+  // =====================================================================
+  // Ligações
+  // =====================================================================
   bellBtn.addEventListener('click', () => void ringBell());
   undoBtn.addEventListener('click', () => {
-    if (act({ type: 'undo' })) sfx('click');
+    if (act({ type: 'undo' })) sfx('place');
     sel = null;
     render();
   });
-  sellBtn.addEventListener('click', () => {
-    if (sel != null && act({ type: 'sell', at: rc(sel) })) {
-      sel = null;
-      sfx('sell');
-    }
-    render();
+  bookBtn.addEventListener('click', () => openModal('log'));
+  menuBtn.addEventListener('click', () => {
+    if (view === 'lab') switchView('menu');
+    else openModal('pause');
   });
-  speed.addEventListener('change', () => setSettings({ speed: Number(speed.value) as 0 | 1 | 2 }));
-  const switchView = (v: View) => {
+  stage.addEventListener('click', (e) => {
+    if (playing) {
+      // Tocar a mesa durante a noite acelera o resto (o clique do próprio sino não conta).
+      if (performance.now() - ringAt > 300) hurry = true;
+      return;
+    }
+    const tgt = e.target as HTMLElement;
+    if (sel && !tgt.closest('.cell, .ware, .tip, .shop, button')) {
+      sel = null;
+      render();
+    }
+  });
+  function switchView(v: View): void {
     if (playing) return;
     if (v === 'run' && !run) return;
     view = v;
     sel = null;
     playback = null;
+    sceneReady = true;
     sfx('click');
     render();
-  };
-  tabMenu.addEventListener('click', () => switchView('menu'));
-  tabRun.addEventListener('click', () => switchView('run'));
-  tabLab.addEventListener('click', () => switchView('lab'));
-  gear.addEventListener('click', () => openModal('settings'));
+  }
   // O áudio só pode nascer num gesto do jogador.
   root.addEventListener('pointerdown', () => audio.unlock(), { capture: true });
   root.addEventListener('keydown', () => audio.unlock(), { capture: true });
@@ -1179,7 +1679,13 @@ export function mountApp(root: HTMLElement): void {
     if (e.target === overlay) closeModal();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal !== null) closeModal();
+    if (e.key === 'Escape') {
+      if (modal !== null) closeModal();
+      else if (sel) {
+        sel = null;
+        render();
+      } else if (view === 'run') openModal('pause');
+    }
   });
   bench.addEventListener('keydown', (e) => {
     const target = e.target as HTMLElement;
@@ -1195,7 +1701,8 @@ export function mountApp(root: HTMLElement): void {
     (bench.children[idx(n)] as HTMLElement).focus();
   });
 
-  if (run && (run.phase === 'organize' || run.phase === 'reward' || run.phase === 'omen')) view = 'run';
+  if (location.hash === '#lab') view = 'lab';
+  else if (run && (run.phase === 'organize' || run.phase === 'reward' || run.phase === 'omen')) view = 'run';
   render();
   // Gancho para testes E2E/inspeção manual; não é API do jogo.
   (window as unknown as { __graveCredit?: unknown }).__graveCredit = {
