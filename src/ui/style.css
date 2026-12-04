@@ -1,0 +1,762 @@
+/*
+ * Grave Credit — a partida é uma mesa vista de frente: parede de gavetas em cima (noite, guichê),
+ * balcão de mármore embaixo (moedas e dívida à esquerda, bancada no centro, penhores e sino à direita).
+ * No celular: régua fina em cima, guichê, bancada, bandeja de penhores e sino. Sem rolar a página.
+ */
+:root {
+  --abyss: #16151c;
+  --abyss-2: #1e1c25;
+  --wood: #342a27;
+  --wood-hi: #45372f;
+  --gold: #b49a65;
+  --ritual: #a34747;
+  --violet: #8063a6;
+  --spectral: #85b6a7;
+  --parchment: #ded0b5;
+  --parchment-dim: #a89d8a;
+  --ash: #51465b;
+  --candle: #e5b56b;
+  --ink: #16151c;
+  --ink-red: #7a2622;
+  --f-display: "IM Fell English SC", "Iowan Old Style", Georgia, serif;
+  --f-body: "Spectral", Georgia, "Times New Roman", serif;
+  --f-num: "IM Fell English SC", Georgia, serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: #0d1317; color: var(--parchment); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--candle); outline-offset: 2px; }
+button:disabled { cursor: not-allowed; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 400; margin: 0; }
+.hint { font-size: .85rem; color: var(--parchment-dim); margin: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row.center { justify-content: center; }
+.col { display: grid; gap: 8px; }
+.row label { font-size: .85rem; color: var(--parchment-dim); }
+input[type=number], input[type=text] { background: var(--abyss); color: var(--parchment); border: 1px solid var(--ash); border-radius: 3px; padding: 5px 8px; font-family: inherit; width: 7em; }
+
+/* Ícones em carimbo: máscara pintada pela cor do texto. */
+.ico::before, .ico-only::before { content: ""; display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: .4em; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.ico-only::before { margin: 0; width: 1.3em; height: 1.3em; }
+.ico-night { --ico: url('../assets/icons/icon_night.webp'); }
+.ico-obol { --ico: url('../assets/icons/icon_obol.webp'); }
+.ico-tribute { --ico: url('../assets/icons/icon_tribute.webp'); }
+.ico-curse { --ico: url('../assets/icons/icon_curse.webp'); }
+.ico-undo { --ico: url('../assets/icons/icon_undo.webp'); }
+.ico-sell { --ico: url('../assets/icons/icon_sell.webp'); }
+.ico-reroll { --ico: url('../assets/icons/icon_reroll.webp'); }
+.ico-speed { --ico: url('../assets/icons/icon_speed.webp'); }
+.ico-settings { --ico: url('../assets/icons/icon_settings.webp'); }
+.ico-help { --ico: url('../assets/icons/icon_help.webp'); }
+
+/* Botões em placa de latão (9-slice), texto em tinta. */
+button.btn { border: 10px solid transparent; border-image: url('../assets/ui/ui_button_plate.webp') 40 60 fill / 10px 16px stretch; background: none; color: var(--ink); font-weight: 600; padding: 2px 8px; min-height: 44px; text-shadow: 0 1px 0 #e5c98a66; }
+button.btn:hover:not(:disabled) { filter: brightness(1.12); }
+button.btn:disabled { opacity: .55; filter: grayscale(.4); }
+select.btn { background: #16151c; border: 1px solid var(--gold); color: var(--parchment); min-height: 44px; border-radius: 3px; padding: 0 8px; }
+.bell { background: linear-gradient(180deg, #3b2a22, #2a1d18); border: 2px solid var(--gold); color: var(--candle); font-family: var(--f-display); font-size: 1.2rem; padding: 8px 24px; border-radius: 3px; letter-spacing: .04em; box-shadow: 0 4px 14px #0009; min-height: 48px; }
+.bell:hover:not(:disabled) { filter: brightness(1.15); }
+.bell:disabled { opacity: .5; }
+.bell.big { width: 100%; min-height: 56px; font-size: 1.3rem; }
+
+/* Painéis em moldura de madeira (9-slice). */
+.panel, .banner { border: 18px solid transparent; border-image: url('../assets/ui/ui_panel_frame.webp') 80 / 18px stretch; background: #16151ced; background-clip: padding-box; padding: 8px 10px; display: grid; gap: 10px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; color: var(--gold); letter-spacing: .03em; }
+.banner h3 { color: var(--candle); }
+.banner.lose h3 { color: #d97b7b; }
+
+/* Medidor de maldição: líquido por baixo, moldura pintada por cima. */
+.curse-bar { position: relative; aspect-ratio: 768 / 93; width: 100%; max-width: 280px; }
+.curse-bar::before { content: ""; position: absolute; left: 17%; top: 33%; width: 77%; height: 31%; background: #16151c; }
+.curse-bar i { position: absolute; left: 17%; top: 33%; height: 31%; width: 0; background: linear-gradient(180deg, #c45a5a, #a34747 60%, #6e2c2c); transition: width .45s cubic-bezier(.3,.8,.4,1); }
+.curse-bar::after { content: ""; position: absolute; inset: 0; background: url('../assets/ui/ui_curse_meter.webp') center / 100% 100% no-repeat; pointer-events: none; }
+
+img.glyph.art { display: block; object-fit: contain; filter: drop-shadow(0 4px 4px #000b); pointer-events: none; user-select: none; }
+.glyph { font-family: var(--f-display); color: var(--candle); }
+
+/* =====================================================================
+   MESA
+   ===================================================================== */
+html.view-table, html.view-table body { height: 100%; overflow: hidden; }
+.stage {
+  position: fixed; inset: 0; overflow: hidden;
+  display: grid; grid-template-rows: 34% 1fr;
+  background: url('../assets/backgrounds/bg_shop_desktop.webp') center bottom / cover no-repeat, #0d1317;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  user-select: none; -webkit-user-select: none;
+}
+.stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 70%, transparent 40%, #05080acc 100%); pointer-events: none; transition: background .6s; }
+.stage.night-on::before { background: radial-gradient(ellipse 55% 50% at 50% 62%, #e5b56b10 0%, transparent 45%, #000000e6 100%); }
+.stage[data-band="uneasy"]::before { box-shadow: inset 0 0 120px #8063a633; }
+.stage[data-band="torment"]::before { box-shadow: inset 0 0 160px #8063a666; }
+.stage[data-band="abyss"]::before, .stage[data-band="doom"]::before { box-shadow: inset 0 0 200px #a34747aa; }
+.stage.curse-pulse::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, transparent 30%, #8063a655); pointer-events: none; animation: cursepulse .5s ease-out; }
+@keyframes cursepulse { from { opacity: 1; } to { opacity: 0; } }
+
+/* Parede: noite + calendário de dívidas, guichê, menu. */
+.wall { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; padding: 14px 18px 0; gap: 12px; z-index: 1; }
+/* Cartão da noite (ui_night_card): pendurado por um barbante; o texto fica no corpo do cartão, à direita da lua. */
+.nightcard { justify-self: start; width: 250px; max-width: 100%; aspect-ratio: 512 / 346; background: url('../assets/ui/ui_night_card.webp') center / 100% 100% no-repeat; color: var(--ink); padding: 42px 14px 16px 46px; filter: drop-shadow(0 8px 12px #000a); transform: rotate(-1.5deg); transform-origin: 50% 0; display: flex; flex-direction: column; justify-content: center; }
+.night-title { font-family: var(--f-display); font-size: 1.55rem; line-height: 1.1; color: #3b1f1b; }
+.calendar { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.calendar .day { font-family: var(--f-display); font-size: .8rem; min-width: 1.9em; text-align: center; padding: 1px 4px; border: 1px solid #6b5a44; color: #4a3b2c; border-radius: 2px; }
+.calendar .day.past { text-decoration: line-through; opacity: .5; }
+.calendar .day.now { background: var(--ink-red); border-color: var(--ink-red); color: #f4e6cf; transform: scale(1.12); }
+.calendar .day.last { border-style: double; border-width: 3px; }
+.guiche { justify-self: center; }
+.tool.round { justify-self: end; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold); background: #16151cd9; color: var(--candle); display: grid; place-items: center; }
+.tool.round:hover { background: #2a1d18; }
+
+/* Balcão: três colunas. */
+.counter { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(190px, 1fr) auto minmax(230px, 1fr); gap: 2.5vw; padding: 1.5vh 2.5vw 2.5vh; min-height: 0; align-items: stretch; }
+.left, .right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.left { align-items: flex-start; }
+.right { align-items: stretch; }
+
+/* Bolsa de óbolos: pilha de moedas (placeholder em CSS até chegar ui_coin_pile) e número grande. */
+.purse { position: relative; display: grid; grid-template-columns: 74px auto; grid-template-rows: auto auto auto; column-gap: 12px; align-items: end; }
+/* Pilha de moedas (ui_coin_pile_1..4), escolhida pelo saldo em setPurse. */
+.pile { grid-row: 1 / 4; position: relative; width: 78px; height: 86px; background: none center bottom / contain no-repeat; filter: drop-shadow(0 6px 6px #000b); transition: background-image .2s; }
+.pile[data-level="1"] { background-image: url('../assets/ui/ui_coin_pile_1.webp'); background-size: 52%; }
+.pile[data-level="2"] { background-image: url('../assets/ui/ui_coin_pile_2.webp'); background-size: auto 72%; }
+.pile[data-level="3"] { background-image: url('../assets/ui/ui_coin_pile_3.webp'); background-size: auto 88%; }
+.pile[data-level="4"] { background-image: url('../assets/ui/ui_coin_pile_4.webp'); }
+.purse-num { font-family: var(--f-num); font-size: clamp(2rem, 4.6vh, 3.2rem); line-height: 1; color: var(--candle); text-shadow: 0 2px 0 #000, 0 0 18px #e5b56b55; font-variant-numeric: tabular-nums; display: inline-block; }
+.purse-label { font-family: var(--f-display); color: var(--gold); letter-spacing: .08em; font-size: .9rem; }
+.purse-extra { font-size: .78rem; color: var(--spectral); min-height: 1em; }
+
+/* Recibo da dívida de hoje, preso no balcão. */
+/* Recibo da dívida (ui_receipt_tribute) em 9 fatias: o alfinete e a borda picotada não esticam. */
+.receipt { position: relative; border: solid transparent; border-width: 20px 12px 16px; border-image: url('../assets/ui/ui_receipt_tribute.webp') 64 34 44 34 fill / 20px 12px 16px stretch; color: var(--ink); padding: 2px 10px 0; transform: rotate(1.2deg); filter: drop-shadow(0 6px 10px #000a); min-width: 170px; }
+.r-label { font-family: var(--f-display); font-size: .9rem; color: #4a3b2c; }
+.r-num { font-family: var(--f-num); font-size: clamp(1.8rem, 4vh, 2.6rem); line-height: 1; color: var(--ink-red); }
+.r-extra { font-size: .75rem; color: #3d322c; min-height: .5em; }
+/* Carimbos (ui_stamp_paid / ui_stamp_unpaid): moldura em tinta, a palavra vai por cima. */
+.r-stamp { position: absolute; right: -6px; top: 50%; translate: 0 -50%; font-family: var(--f-display); font-size: 1.3rem; padding: 10px 18px; transform: rotate(-8deg); opacity: 0; pointer-events: none; background: none center / 100% 100% no-repeat; white-space: nowrap; }
+.r-stamp.paid { color: #3f7d6f; opacity: .92; background-image: url('../assets/ui/ui_stamp_paid.webp'); }
+.r-stamp.unpaid { color: #8e2b2b; opacity: .95; font-size: 1rem; background-image: url('../assets/ui/ui_stamp_unpaid.webp'); }
+/* Ficha do pedido do morto (D041). Placeholder até a arte ui_order_note (prompt 85). */
+.order { position: relative; isolation: isolate; color: var(--ink); width: 250px; max-width: 100%; padding: 80px 22px 30px 64px; transform: rotate(-1deg); filter: drop-shadow(0 5px 8px #0009); }
+/* bilhete ui_order_note: parte de cima (com o lacre) e a borda rasgada de baixo, sem esticar o lacre */
+.order::before, .order::after { content: ""; position: absolute; left: 0; right: 0; z-index: -1; background: url('../assets/ui/ui_order_note.webp') no-repeat; background-size: 100% auto; }
+.order::before { top: 0; bottom: 26px; background-position: center top; }
+.order::after { bottom: 0; height: 26px; background-position: center bottom; }
+.order[hidden] { display: none; }
+.o-icon { position: absolute; left: 22px; top: 82px; width: 34px; height: 34px; background: #5a4532; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+.order[data-kind='favorite'] .o-icon { --ico: url('../assets/icons/icon_order_favorite.webp'); }
+.order[data-kind='aversion'] .o-icon { --ico: url('../assets/icons/icon_order_aversion.webp'); }
+.order[data-kind='busy'] .o-icon { --ico: url('../assets/icons/icon_order_busy.webp'); }
+.order[data-kind='quiet'] .o-icon { --ico: url('../assets/icons/icon_order_quiet.webp'); }
+.order[data-kind='no_idle'] .o-icon { --ico: url('../assets/icons/icon_order_no_idle.webp'); }
+.order[data-kind='variety'] .o-icon { --ico: url('../assets/icons/icon_order_variety.webp'); }
+.order[data-kind='lighter'] .o-icon { --ico: url('../assets/icons/icon_order_lighter.webp'); }
+.order[data-kind='offering'] .o-icon { --ico: url('../assets/icons/icon_order_offering.webp'); }
+.o-title { font-family: var(--f-display); font-size: .85rem; color: #4a3b2c; }
+.o-text { font-size: .92rem; line-height: 1.3; margin: 2px 0 4px; font-style: italic; }
+.o-reward { font-size: .75rem; color: #3d322c; }
+.o-title::after { margin-left: .4em; font-size: 1.1rem; }
+.order.done .o-icon { background: #2f6b47; }
+.order.done .o-title::after { content: "✓"; color: #2f6b47; }
+.order.failed { opacity: .75; }
+.order.offended .o-icon { background: #9b1d1d; }
+.order.offended .o-title::after { content: "✕"; color: #9b1d1d; }
+
+.cursebox { width: 100%; max-width: 280px; }
+.c-label { font-family: var(--f-display); color: #d97b7b; letter-spacing: .05em; }
+.c-num { font-family: var(--f-num); font-size: 1.2rem; color: var(--parchment); }
+.c-band { font-size: .78rem; color: var(--violet); }
+
+/* Ficha da relíquia selecionada. */
+.tip { width: 100%; max-width: 300px; margin-top: auto; background: #16151ce6; border: 1px solid var(--ash); border-radius: 4px; padding: 10px 12px; display: grid; gap: 6px; box-shadow: 0 8px 20px #0009; }
+.tip:not(.on) { background: transparent; border-color: transparent; box-shadow: none; }
+.tip-empty { margin: 0; font-size: .85rem; color: var(--parchment-dim); font-style: italic; }
+.tip-head { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; }
+.tip-head img.glyph.art { width: 52px; height: 52px; }
+.tip-name { font-family: var(--f-display); font-size: 1.15rem; color: var(--candle); line-height: 1.1; }
+.tip-rar { font-size: .75rem; }
+.rar { color: var(--parchment-dim); }
+.rar.rare { color: #b49ad8; }
+.rar.uncommon { color: var(--spectral); }
+.tip-short { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+.tip-more summary { cursor: pointer; font-size: .8rem; color: var(--gold); }
+.tip-more p { margin: 4px 0 0; font-size: .82rem; color: var(--parchment-dim); }
+.tip-more .tags { color: var(--spectral); font-size: .75rem; }
+.tip-act { justify-self: start; }
+.tip { position: relative; }
+.tip-close { display: none; position: absolute; top: 2px; right: 4px; width: 30px; height: 30px; place-items: center; background: none; border: none; color: var(--parchment-dim); font-size: .9rem; z-index: 1; }
+.tip-close:hover { color: var(--candle); }
+
+/* Bancada: tampo de mármore e casas de ardósia. */
+.center { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; min-height: 0; gap: 6px; }
+.benchwrap { height: 100%; aspect-ratio: 1; max-width: 46vw; min-height: 0; display: grid; place-items: center; }
+.bench { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4%; padding: 4%; background: url('../assets/ui/tex_marble_counter.webp') center / 256px repeat, #26333a; border-radius: 6px; box-shadow: inset 0 0 0 1px #00000088, inset 0 12px 30px #000000aa, 0 18px 40px #000c; touch-action: none; }
+.cell { position: relative; min-width: 0; min-height: 0; border: none; padding: 0; background: url('../assets/ui/ui_bench_slot.webp') center / 100% 100% no-repeat; border-radius: 3px; display: grid; place-items: center; transition: box-shadow .15s, filter .15s; }
+.cell .obj { width: 86%; height: 86%; display: grid; place-items: center; transition: transform .15s; }
+.cell .obj img.glyph.art { width: 100%; height: 100%; }
+.cell .obj .glyph { font-size: clamp(.9rem, 3vh, 1.5rem); }
+.cell.filled:hover .obj { transform: translateY(-3px) scale(1.05); }
+.cell .trig { position: absolute; top: 4%; right: 7%; font-size: clamp(.6rem, 1.6vh, .85rem); color: var(--candle); text-shadow: 0 0 6px #e5b56b, 0 1px 2px #000; pointer-events: none; }
+.cell.sel { box-shadow: 0 0 0 3px var(--candle), 0 0 22px #e5b56b88; }
+.cell.target::after { content: ""; position: absolute; inset: 8%; border: 2px dashed var(--spectral); border-radius: 3px; pointer-events: none; box-shadow: 0 0 12px #85b6a755 inset; }
+.cell.drop-ok { box-shadow: inset 0 0 0 2px #e5b56b55; }
+.cell.hover { box-shadow: inset 0 0 0 3px var(--candle), 0 0 18px #e5b56b88; }
+.cell.blocked { background: repeating-linear-gradient(45deg, #a3474755 0 6px, transparent 6px 12px), url('../assets/ui/ui_bench_slot.webp') center / 100% 100% no-repeat; cursor: not-allowed; }
+.cell.blocked .glyph { color: var(--ritual); }
+/* Bancada que cresce (D040): casas trancadas são tábuas escuras; as compráveis mostram o preço.
+   Placeholder até chegar a arte ui_bench_slot_locked (prompt 84). */
+.cell.locked { background: url('../assets/ui/ui_bench_slot_locked.webp') center / 100% 100% no-repeat; opacity: .45; filter: saturate(.6); cursor: default; }
+.cell.locked.buyable { opacity: 1; filter: none; cursor: pointer; }
+.cell.locked.buyable:hover, .cell.locked.confirm { box-shadow: inset 0 0 0 2px var(--candle), 0 0 16px #e5b56b55; }
+/* O preço acompanha o tamanho da casa (cqi), para caber até em 320 px e com preço de dois dígitos. */
+.cell.locked { container-type: inline-size; overflow: hidden; }
+.cell.locked .price { position: absolute; left: 50%; bottom: 7%; translate: -50% 0; font-family: var(--f-num); font-size: clamp(8px, 22cqi, 1rem); line-height: 1; color: var(--gold); text-shadow: 0 1px 2px #000; display: inline-flex; align-items: center; gap: .15em; max-width: 88%; white-space: nowrap; background: #16151cd9; padding: .15em .35em; border-radius: 3px; }
+.cell.locked .price::before { content: ""; flex: none; width: .9em; height: .9em; background: url('../assets/icons/icon_obol.webp') center / contain no-repeat; }
+.cell.locked.poor .price { color: var(--parchment-dim); opacity: .7; }
+.cell.locked.confirm .price { color: var(--candle); }
+.cell.awake { filter: brightness(1.18); box-shadow: 0 0 16px #e5b56b77; }
+.cell.fizzle .obj { filter: grayscale(.7) brightness(.8); }
+.draggable { touch-action: none; }
+.lifted .obj, .ware.lifted .obj { opacity: .25; }
+body.dragging, body.dragging * { cursor: grabbing !important; }
+.drag-ghost { position: fixed; z-index: 100; pointer-events: none; translate: -50% -60%; transform: scale(1.15) rotate(-4deg); filter: drop-shadow(0 16px 12px #000c); }
+.drag-ghost > * { width: 100%; height: 100%; display: grid; place-items: center; }
+.drag-ghost img.glyph.art { width: 100%; height: 100%; }
+
+.tools { display: flex; gap: 8px; }
+.tool { background: #16151cd9; border: 1px solid var(--ash); color: var(--parchment); border-radius: 20px; padding: 6px 14px; font-size: .85rem; min-height: 38px; }
+.tool:hover:not(:disabled) { border-color: var(--gold); color: var(--candle); }
+.tool:disabled { opacity: .4; }
+
+/* Contador do ganho da noite, sobre a bancada. */
+.gain-counter { min-height: 2.4rem; display: flex; align-items: baseline; gap: 10px; opacity: 0; transition: opacity .3s; }
+.gain-counter.on { opacity: 1; }
+.gc-label { font-family: var(--f-display); color: var(--gold); }
+.gc-num { font-family: var(--f-num); font-size: 2.2rem; line-height: 1; color: #ffe2a0; text-shadow: 0 0 16px #e5b56b, 0 2px 0 #000; display: inline-block; min-width: 2ch; }
+
+/* Penhores da meia-noite: objetos deitados no balcão com etiqueta de preço. */
+.shop { position: relative; display: grid; gap: 10px; align-content: start; padding: 10px; border-radius: 6px; transition: background .2s, box-shadow .2s; }
+.shop.sell-hover { background: #a3474733; box-shadow: inset 0 0 0 2px var(--ritual); }
+.shop-title { font-size: 1.15rem; color: var(--gold); text-shadow: 0 2px 4px #000; letter-spacing: .03em; }
+.wares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+.ware { position: relative; background: none; border: none; padding: 6px 4px 4px; display: grid; justify-items: center; gap: 2px; border-radius: 6px; }
+.ware .obj { width: clamp(64px, 11vh, 104px); aspect-ratio: 1; display: grid; place-items: center; position: relative; transition: transform .18s; }
+.ware .obj::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: 2%; height: 12%; border-radius: 50%; background: #000a; filter: blur(5px); z-index: -1; }
+.ware .obj img.glyph.art { width: 100%; height: 100%; }
+.ware:hover:not(:disabled) .obj, .ware.sel .obj { transform: translateY(-6px) scale(1.06); }
+.ware.sel { background: #e5b56b1a; box-shadow: inset 0 0 0 2px var(--candle); }
+.ware .tag { position: absolute; top: 6px; right: 0; background: url('../assets/ui/ui_price_tag.webp') center / 100% 100% no-repeat; color: var(--ink); font-family: var(--f-num); font-size: 1.05rem; padding: 4px 10px 4px 20px; min-width: 54px; text-align: center; transform: rotate(8deg); filter: drop-shadow(0 3px 3px #0009); }
+.ware .wname { font-size: .78rem; line-height: 1.15; text-align: center; color: var(--parchment); text-shadow: 0 1px 3px #000; max-width: 12em; }
+.ware.poor .tag { filter: grayscale(.6) brightness(.8) drop-shadow(0 3px 3px #0009); }
+.ware.poor .obj { opacity: .7; }
+.ware.sold { opacity: .25; }
+.ware.rar-rare .obj { filter: drop-shadow(0 0 10px #8063a6aa); }
+.ware.rar-uncommon .obj { filter: drop-shadow(0 0 8px #85b6a766); }
+.reroll { justify-self: start; background: #16151cd9; border: 1px solid var(--ash); border-radius: 20px; padding: 6px 14px; font-size: .85rem; min-height: 38px; }
+.reroll:hover:not(:disabled) { border-color: var(--gold); color: var(--candle); }
+.reroll:disabled { opacity: .4; }
+.sell-drop { display: none; text-align: center; font-family: var(--f-display); color: #f0b0a0; padding: 8px; border: 2px dashed var(--ritual); border-radius: 6px; }
+body.dragging .shop .sell-drop:not(:empty) { display: block; }
+.shop .art-slot.screen_audit { width: 100%; aspect-ratio: 2 / 1; max-height: 110px; background: url('../assets/scenes/screen_audit.webp') center 40% / cover no-repeat; border-radius: 4px; }
+
+/* Sino: objeto grande no canto do balcão. */
+.bellobj { margin-top: auto; align-self: flex-end; display: grid; justify-items: center; gap: 2px; background: none; border: none; padding: 4px 10px; }
+.bell-img { width: clamp(84px, 15vh, 140px); aspect-ratio: 1; background: url('../assets/ui/ui_bell_counter.webp') center / contain no-repeat; filter: drop-shadow(0 10px 10px #000c); transform-origin: 50% 85%; transition: transform .2s; }
+.bell-label { font-family: var(--f-display); font-size: 1.2rem; color: var(--candle); text-shadow: 0 2px 4px #000; letter-spacing: .04em; }
+.bellobj.ready .bell-img { animation: bellidle 3.2s ease-in-out infinite; }
+.bellobj:hover:not(:disabled) .bell-img { transform: rotate(-10deg); }
+.bellobj:disabled { opacity: .55; }
+.bellobj.ringing .bell-img { animation: bellring .9s ease-out; }
+@keyframes bellidle { 0%, 88%, 100% { transform: rotate(0); } 92% { transform: rotate(-6deg); } 96% { transform: rotate(5deg); } }
+@keyframes bellring { 0% { transform: rotate(0); } 15% { transform: rotate(-22deg); } 35% { transform: rotate(18deg); } 55% { transform: rotate(-12deg); } 75% { transform: rotate(6deg); } 100% { transform: rotate(0); } }
+
+/* Camadas: escurecer, cena (recompensa/presságio/fim), efeitos e aviso. */
+.dim { position: absolute; inset: 0; background: #05080a; opacity: 0; pointer-events: none; transition: opacity .35s; z-index: 4; }
+.dim.on { opacity: .72; pointer-events: auto; }
+.scene { position: absolute; inset: 0; z-index: 5; display: none; place-items: center; padding: 16px; overflow: auto; }
+.scene.on { display: grid; }
+.scene-card { width: min(720px, 100%); background: url('../assets/ui/tex_paper.webp') center / 384px, #ded0b5; color: var(--ink); padding: 22px 24px; box-shadow: 0 20px 60px #000; display: grid; gap: 10px; justify-items: center; text-align: center; border-radius: 3px; position: relative; }
+.scene-card h2 { color: #5a2f2a; font-size: 1.7rem; }
+.scene-card h3 { color: #5a2f2a; font-size: 1.2rem; margin-top: 4px; }
+.scene-card .lead { margin: 0; font-size: 1.05rem; }
+.scene-card .hint { color: #4a3b2c; }
+.scene-card .warn { color: var(--ink-red); }
+.scene-card .kicker { font-family: var(--f-display); color: #6b4a3a; letter-spacing: .1em; }
+.scene-card .seal { width: 76px; height: 76px; background: url('../assets/ui/ui_wax_seal.webp') center / contain no-repeat; margin-bottom: -4px; filter: drop-shadow(0 4px 4px #0006); }
+.scene-card .record { font-family: var(--f-display); color: var(--ink-red); font-size: 1.2rem; margin: 0; }
+.gifts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; width: 100%; }
+.gift { background: #00000010; border: 1px solid #8f7b5599; border-radius: 6px; padding: 10px 8px; display: grid; justify-items: center; gap: 4px; color: var(--ink); }
+.gift:hover { background: #ffffff33; border-color: #5a2f2a; transform: translateY(-3px); }
+.gift .obj { width: 92px; height: 92px; }
+.gift .obj img.glyph.art { width: 100%; height: 100%; }
+.g-name { font-family: var(--f-display); font-size: 1.05rem; color: #3b1f1b; }
+.g-short { font-size: .88rem; line-height: 1.3; }
+.gift .rar { font-size: .72rem; color: #5c5246; }
+.gift .rar.rare { color: #5b3f8a; }
+.gift .rar.uncommon { color: #2f6b5f; }
+.scene-card .screen-art, .scene-card .omen-art { width: 100%; aspect-ratio: 16 / 9; max-height: 34vh; border-radius: 3px; }
+.scene-card.omen .omen-art { aspect-ratio: 3 / 2; }
+.end_victory { background: url('../assets/scenes/end_victory.webp') center / cover no-repeat; }
+.end_defeat_curse { background: url('../assets/scenes/end_defeat_curse.webp') center / cover no-repeat; }
+.end_defeat_debt { background: url('../assets/scenes/end_defeat_debt.webp') center / cover no-repeat; }
+.omen_candle_gift { background: url('../assets/scenes/omen_candle_gift.webp') center / cover no-repeat; }
+.omen_creditor { background: url('../assets/scenes/omen_creditor.webp') center / cover no-repeat; }
+.omen_confession { background: url('../assets/scenes/omen_confession.webp') center / cover no-repeat; }
+.omen_bone_auction { background: url('../assets/scenes/omen_bone_auction.webp') center / cover no-repeat; }
+.omen_rumor { background: url('../assets/scenes/omen_rumor.webp') center / cover no-repeat; }
+.omen_hungry_floor { background: url('../assets/scenes/omen_hungry_floor.webp') center / cover no-repeat; }
+.scene-card .bell { color: var(--candle); }
+
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
+.fx-float { position: absolute; font-family: var(--f-num); font-size: clamp(1.4rem, 3.4vh, 2.1rem); white-space: nowrap; text-shadow: 0 2px 0 #000, 0 0 14px currentColor; translate: 0 0; }
+.fx-float.gain { color: #ffd98a; }
+.fx-float.gain.big { font-size: clamp(2rem, 5vh, 3rem); color: #fff0b8; }
+.fx-float.curse { color: #c9a0f0; }
+.fx-float.ward { color: #a8f0dc; }
+.fx-float.arm { color: #f0c0ff; }
+.fx-float.none { color: #a89d8a; }
+.fx-coin { position: absolute; width: 26px; height: 26px; background: url('../assets/ui/ui_coin.webp') center / contain no-repeat; filter: drop-shadow(0 0 6px #e5b56bcc) drop-shadow(0 2px 2px #000a); transform: translate(-50%, -50%); }
+.fx-beam { position: absolute; height: 4px; transform-origin: 0 50%; translate: 0 -50%; background: linear-gradient(90deg, transparent, #ffe2a0 30%, #fff6d8 70%, #ffe2a0); box-shadow: 0 0 12px #e5b56b, 0 0 24px #e5b56b88; border-radius: 2px; }
+.fx-beam.copy { background: linear-gradient(90deg, transparent, #a8f0dc, #e8fff8); box-shadow: 0 0 12px #85b6a7; }
+.fx-beam.kill { background: linear-gradient(90deg, transparent, #ff8a7a, #ffd0c8); box-shadow: 0 0 14px #a34747; height: 6px; }
+
+.toast { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; z-index: 9; background: #16151cf2; border: 1px solid var(--ritual); color: var(--parchment); padding: 8px 16px; border-radius: 20px; opacity: 0; transition: opacity .25s, transform .25s; transform: translateY(10px); pointer-events: none; max-width: calc(100% - 32px); text-align: center; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+.night-intro { position: absolute; left: 50%; top: 40%; translate: -50% -50%; z-index: 7; text-align: center; pointer-events: none; padding: 18px 40px; background: radial-gradient(ellipse, #05080ae6 30%, transparent 75%); }
+.ni-title { font-family: var(--f-display); font-size: clamp(2.2rem, 7vh, 4rem); color: var(--candle); text-shadow: 0 0 30px #e5b56b88, 0 3px 0 #000; }
+.ni-debt { font-family: var(--f-display); font-size: 1.3rem; color: #e8a0a0; text-shadow: 0 2px 4px #000; }
+
+/* Laboratório (ferramenta de teste, fora do jogo). */
+.stage.is-lab .shop { background: #16151ce6; overflow: auto; max-height: 100%; }
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
+.palette button { background: var(--wood); border: 1px solid var(--ash); border-radius: 3px; padding: 3px; display: grid; place-items: center; }
+.palette button[aria-pressed="true"] { border-color: var(--candle); box-shadow: 0 0 0 1px var(--candle); }
+.palette img.glyph.art { width: 38px; height: 38px; }
+
+/* =====================================================================
+   CELULAR (retrato)
+   ===================================================================== */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  /* A bancada encolhe para caber no espaço que sobra (guichê, pedido e bandeja têm altura própria): nada sobrepõe. */
+  /* B007: a bancada nunca fica menor que ~44 px por casa. Se a tela for baixa demais, a página rola
+     (a mesa cresce além da tela) em vez de espremer a bancada. */
+  html.view-table, html.view-table body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  .stage { position: relative; inset: auto; min-height: 100vh; min-height: 100dvh; background-image: url('../assets/backgrounds/bg_shop_mobile.webp'); background-position: center top; grid-template-rows: auto 1fr; }
+  .dim, .scene { position: fixed; }
+  /* Topo compacto: guichê à esquerda, cartão da noite à direita, menu no canto. O balão do morto cobre o cartão enquanto ele fala. */
+  .wall { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: 6px 10px 0; gap: 6px; z-index: 3; }
+  .guiche { grid-column: 1; grid-row: 1; justify-self: start; }
+  .nightcard { grid-column: 2; grid-row: 1; width: 100%; max-width: 152px; padding: 25px 7px 8px 28px; transform: rotate(-1deg); }
+  .night-title { font-size: .95rem; }
+  .calendar { gap: 2px; margin-top: 3px; flex-wrap: nowrap; }
+  .calendar .day { font-size: .58rem; min-width: 1.6em; padding: 1px 2px; }
+  .calendar .day.now { transform: scale(1.06); }
+  .tool.round { position: absolute; right: 8px; top: 6px; width: 40px; height: 40px; }
+  .counter { display: flex; flex-direction: column; gap: 6px; padding: 6px 10px 8px; min-height: 0; }
+  .left { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; order: 0; }
+  /* Moedas, dívida e maldição numa linha só; qualquer outro cartão da coluna (pedido da noite) vai para a linha de baixo. */
+  .left > .purse, .left > .receipt, .left > .cursebox { order: 0; }
+  .left > :not(.purse):not(.receipt):not(.cursebox) { order: 1; }
+  .purse { grid-template-columns: 40px auto; column-gap: 6px; }
+  .pile { width: 40px; height: 44px; }
+  .purse-num { font-size: 1.7rem; }
+  .purse-label { font-size: .7rem; }
+  .purse-extra { display: none; }
+  .receipt { min-width: 0; border-width: 14px 9px 11px; border-image-width: 14px 9px 11px; padding: 0 6px; display: flex; align-items: baseline; gap: 6px; }
+  .r-label { font-size: .7rem; max-width: 4.5em; line-height: 1.05; }
+  .r-num { font-size: 1.45rem; }
+  .r-stamp { font-size: .95rem; right: -10px; padding: 6px 12px; }
+  .cursebox { width: auto; flex: 1; min-width: 110px; max-width: 170px; }
+  .order { flex-basis: 100%; width: auto; max-width: none; min-height: 0; padding: 7px 36px 7px 74px; transform: none; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .order::before { inset: 0; background-size: 100% auto; background-position: center 55%; border-radius: 2px; }
+  .order::after { display: none; }
+  .o-icon { left: 42px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; }
+  .o-title { display: none; }
+  .o-text { font-size: .8rem; margin: 0; flex: 1; min-width: 60%; }
+  .o-reward { font-size: .7rem; }
+  .c-label { font-size: .75rem; }
+  .c-band { display: none; }
+  /* Ficha sobre a bandeja de penhores, nunca sobre a bancada: tocar a relíquia e depois a casa continua funcionando. */
+  /* Para antes da coluna do sino (B006): com a ficha aberta, o sino continua tocável. */
+  .tip { position: absolute; left: 8px; right: 90px; bottom: 8px; width: auto; max-width: none; z-index: 3; margin: 0; grid-template-columns: minmax(0, 1fr); row-gap: 4px; padding: 8px 34px 8px 10px; max-height: 150px; overflow: hidden; }
+  .tip .tip-head { grid-column: 1; grid-template-columns: 40px 1fr; gap: 8px; }
+  .tip .tip-head img.glyph.art { width: 40px; height: 40px; }
+  .tip .tip-name { font-size: 1rem; }
+  .tip .tip-short { grid-column: 1; font-size: .92rem; }
+  .tip .tip-more, .tip .hint { display: none; }
+  .tip .tip-act { min-height: 36px; font-size: .9rem; }
+  .tip .tip-close { display: grid; }
+  .tip:not(.on) { display: none; }
+  .center { order: 1; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: stretch; min-height: 296px; flex: 1 1 0; width: 100%; }
+  .gain-counter { min-height: 0; height: 0; overflow: visible; position: relative; z-index: 2; }
+  .headline { position: relative; z-index: 2; }
+  .gain-counter.on { height: auto; }
+  .benchwrap { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; container-type: size; }
+  .bench { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); }
+  /* Desfazer e Livro-caixa viram ícones na linha do Trocar ofertas, para a bancada ganhar a altura. */
+  .tools { position: absolute; left: 92px; bottom: 10px; z-index: 2; gap: 6px; }
+  .tools .tool { width: 38px; height: 38px; min-height: 0; padding: 0; font-size: 0; display: grid; place-items: center; }
+  .tools .tool::before { margin: 0; font-size: 18px; }
+  .reroll .lbl { display: none; }
+  .right { flex: none; order: 2; flex-direction: row; align-items: flex-end; gap: 6px; }
+  .shop { flex: 1; padding: 4px; gap: 4px; }
+  .shop-title { display: none; }
+  .wares { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .ware .obj { width: min(16vw, 62px); }
+  .ware .tag { font-size: .85rem; padding: 2px 6px 2px 14px; min-width: 40px; top: 0; right: -4px; }
+  .ware .wname { display: none; }
+  .reroll { font-size: .85rem; padding: 4px 10px; min-height: 38px; width: 76px; }
+  .bellobj { margin: 0; padding: 0 2px; }
+  .bell-img { width: 72px; }
+  .bell-label { font-size: .85rem; }
+  .scene-card { padding: 16px 14px; }
+  .gifts { grid-template-columns: 1fr; }
+  .gift { grid-template-columns: 64px 1fr; justify-items: start; text-align: left; column-gap: 10px; }
+  .gift .obj { width: 64px; height: 64px; grid-row: 1 / 4; }
+  .shop .art-slot.screen_audit { display: none; }
+  /* B007, morto no guichê (src/ui/guiche.ts): só a janela ocupa espaço; o balão flutua por cima do cartão
+     da noite, à direita do morto. Seletores com .wall para valer sobre src/ui/guiche.css. */
+  .stage .wall .gq, .stage .wall .guiche { position: static; }
+  .stage .wall .gq { display: block; width: auto; height: auto; max-height: none; padding-top: 0; }
+  .stage .wall .gq-window { height: min(94px, 24vw); }
+  .stage .wall .gq-bubble { position: absolute; z-index: 3; top: 6px; left: calc(10px + min(94px, 24vw) * 768 / 509 + 2px); right: 6px; max-height: 128px; font-size: .72rem; border-width: 14px 10px 14px 16px; border-image-width: 14px 10px 14px 16px; }
+  .stage .wall .gq-request { right: 54px; top: 6px; max-width: 50%; }
+  .stage.stage:has(.scene.on) .scene { padding-top: 130px; }
+}
+/* B007 (notebook, ~720 px de altura): com o pedido do morto, a coluna da esquerda não cabia e a maldição saía da tela.
+   Moedas e dívida dividem a linha; o sino e a bandeja apertam um pouco. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) and (max-height: 820px) {
+  .left { flex-direction: row; flex-wrap: wrap; align-content: flex-start; align-items: flex-end; gap: 10px 14px; }
+  .left > :not(.purse):not(.receipt):not(.order) { flex-basis: 100%; }
+  .left > .order { flex: 0 0 250px; }
+  .receipt { min-width: 150px; }
+  .wares { gap: 6px 10px; }
+  .shop { gap: 6px; }
+  .bell-img { width: clamp(72px, 12vh, 120px); }
+}
+@media (max-height: 560px) and (min-width: 761px) {
+  .stage { grid-template-rows: 24% 1fr; }
+  .tip { display: none; }
+}
+
+/* =====================================================================
+   MENU (tela de título)
+   Fundo vivo (fachada + luz da porta + vela tremendo + névoa), nome do jogo
+   sobre o emblema e uma lista de itens como num jogo. A 2ª página é a escolha
+   de contrato. Computador: coluna à esquerda, fachada à direita. Celular:
+   nome em cima, porta no meio, menu embaixo.
+   ===================================================================== */
+html.view-menu, html.view-menu body { background: #0d1317; }
+.menu-screen { position: relative; min-height: 100vh; min-height: 100svh; overflow-x: clip; isolation: isolate; }
+
+/* --- fundo --- */
+.title-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0d1317; pointer-events: none; }
+/* A arte ocupa a tela como "cover", mas num quadro 16:9 próprio para as luzes ficarem presas à porta. */
+.title-art { position: absolute; top: 50%; left: 50%; width: max(100vw, 177.78vh); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); background: url('../assets/backgrounds/bg_title.webp') center / 100% 100% no-repeat; }
+.title-art i { position: absolute; display: block; pointer-events: none; mix-blend-mode: screen; }
+.door-light { left: 47%; top: 42%; width: 17%; height: 50%; background: radial-gradient(ellipse 50% 55% at 50% 62%, #e5b56b38, #e5b56b10 55%, transparent 75%); animation: tb-door 7s ease-in-out infinite; }
+.candle-light { left: 57.8%; top: 65.4%; width: 3.2%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #ffd99a 0 6%, #e5b56b99 14%, #e5b56b33 38%, transparent 70%); animation: tb-flicker 2.6s steps(1) infinite, tb-sway 3.3s ease-in-out infinite; }
+.floor-light { left: 44%; top: 86%; width: 26%; height: 10%; background: radial-gradient(ellipse at 50% 30%, #e5b56b26, transparent 70%); animation: tb-door 7s ease-in-out infinite; }
+.fog { position: absolute; left: -50%; width: 200%; bottom: -4%; height: 38%; display: block; opacity: .5; background:
+  radial-gradient(ellipse 18% 40% at 10% 70%, #9aa4a61c, transparent 70%),
+  radial-gradient(ellipse 22% 35% at 35% 80%, #9aa4a618, transparent 70%),
+  radial-gradient(ellipse 16% 45% at 62% 75%, #9aa4a61f, transparent 70%),
+  radial-gradient(ellipse 20% 38% at 85% 85%, #9aa4a61a, transparent 70%); animation: tb-fog 48s linear infinite; }
+.fog-b { bottom: -10%; height: 30%; opacity: .35; animation-duration: 70s; animation-direction: reverse; filter: blur(4px); }
+/* Escurece o lado do menu para o texto ler bem. */
+.title-shade { position: absolute; inset: 0; display: block; background: linear-gradient(90deg, #0d1317f2 0%, #0d1317c0 30%, #0d131740 55%, transparent 75%), radial-gradient(ellipse 120% 90% at 65% 55%, transparent 50%, #0d1317aa 100%); }
+
+@keyframes tb-flicker { 0% { opacity: 1; } 9% { opacity: .82; } 13% { opacity: 1; } 31% { opacity: .9; } 47% { opacity: .7; } 52% { opacity: .95; } 71% { opacity: .86; } 88% { opacity: 1; } }
+@keyframes tb-sway { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-52%, -51%) scale(1.08); } }
+@keyframes tb-door { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+@keyframes tb-fog { from { transform: translateX(0); } to { transform: translateX(25%); } }
+
+/* --- coluna do menu --- */
+.menu { position: relative; min-height: 100vh; min-height: 100svh; width: min(100%, 520px); margin-left: clamp(16px, 7vw, 120px); padding: max(24px, env(safe-area-inset-top, 0px)) 16px max(24px, env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.hero { display: grid; justify-items: center; text-align: center; gap: 0; }
+.hero .emblem { position: relative; width: min(230px, 46vw); aspect-ratio: 640 / 527; background: url('../assets/ui/ui_emblem_title.webp') center / contain no-repeat; filter: drop-shadow(0 8px 14px #000d); }
+/* Brilho da chama do emblema. */
+.hero .emblem::before { content: ""; position: absolute; left: 50%; top: 13%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #e5b56b66, #e5b56b1a 45%, transparent 70%); mix-blend-mode: screen; animation: tb-flicker 2.2s steps(1) infinite; z-index: -1; }
+.hero .title { font-size: clamp(2.6rem, 5.4vw, 4rem); line-height: 1; margin-top: -6px; color: #f0c987; letter-spacing: .05em; text-shadow: 0 3px 0 #000, 0 0 2px #000, 0 0 34px #e5b56b55; white-space: nowrap; }
+.hero .tagline { font-family: var(--f-display); font-size: clamp(1rem, 1.6vw, 1.2rem); color: var(--gold); margin: 6px 0 0; letter-spacing: .04em; text-shadow: 0 2px 4px #000; }
+.hero .tagline::before, .hero .tagline::after { content: ""; display: inline-block; width: 38px; height: 1px; margin: 0 10px; vertical-align: middle; background: linear-gradient(90deg, transparent, var(--gold)); }
+.hero .tagline::after { transform: scaleX(-1); }
+
+/* --- itens --- */
+.title-menu { display: grid; gap: 2px; justify-items: stretch; width: min(100%, 420px); margin-inline: auto; }
+.ti { position: relative; justify-self: center; display: grid; justify-items: center; gap: 0; background: none; border: none; padding: 8px 46px; min-height: 48px; color: var(--parchment); text-align: center; text-shadow: 0 2px 4px #000; transition: color .15s; }
+.ti-label { font-family: var(--f-display); font-size: clamp(1.3rem, 2.1vw, 1.6rem); line-height: 1.15; letter-spacing: .03em; }
+.ti-meta { font-size: .82rem; color: var(--parchment-dim); font-style: italic; }
+/* Marcador: duas velinhas acendem dos lados do item em foco. */
+.ti::before, .ti::after { content: ""; position: absolute; top: 50%; width: 26px; height: 34px; margin-top: -19px; background: url('../assets/relics/relic_candle_128.webp') center / contain no-repeat; opacity: 0; transform: translateY(4px) scale(.8); transition: opacity .18s, transform .18s; filter: drop-shadow(0 0 6px #e5b56b88); }
+.ti::before { left: 8px; }
+.ti::after { right: 8px; }
+.ti:hover, .ti:focus-visible { color: #f0c987; outline: none; }
+.ti:hover::before, .ti:hover::after, .ti:focus-visible::before, .ti:focus-visible::after { opacity: 1; transform: none; }
+.ti:focus-visible .ti-label { text-decoration: underline; text-decoration-color: #e5b56b88; text-underline-offset: 6px; }
+.ti:active .ti-label { transform: translateY(1px); }
+/* Item principal (continuar / abrir a loja / nova partida): placa de latão. */
+.ti.primary { justify-self: stretch; margin-bottom: 8px; padding: 10px 46px 12px; border: 12px solid transparent; border-image: url('../assets/ui/ui_button_plate.webp') 40 60 fill / 12px 20px stretch; color: var(--ink); text-shadow: 0 1px 0 #e5c98a88; filter: drop-shadow(0 6px 10px #000c); min-height: 64px; }
+.ti.primary .ti-label { font-size: clamp(1.45rem, 2.4vw, 1.8rem); }
+.ti.primary .ti-meta { color: #3d2f24; }
+.ti.primary:hover, .ti.primary:focus-visible { color: #000; filter: drop-shadow(0 6px 10px #000c) brightness(1.12); }
+.ti.primary:focus-visible { outline: 2px solid var(--candle); outline-offset: 4px; }
+.title-foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; color: var(--parchment-dim); font-size: .85rem; text-shadow: 0 1px 3px #000; }
+.title-foot span + span::before { content: "·"; margin-right: 18px; color: var(--ash); }
+
+/* --- escolha de contrato --- */
+.menu.page-contract .hero .emblem { width: min(120px, 26vw); }
+.menu.page-contract .hero .title { font-size: clamp(2rem, 3.6vw, 2.6rem); }
+.menu.page-contract .hero .tagline { display: none; }
+.contract-page { gap: 12px; }
+.contract-page h2 { font-size: 1.4rem; color: var(--candle); text-align: center; }
+.contract-page > .hint { text-align: center; }
+.contract-page .hint.warn { color: #d97b7b; }
+.art-slot.screen_contract_select { width: 100%; aspect-ratio: 3 / 1; max-height: 140px; background: url('../assets/scenes/screen_contract_select.webp') center / cover no-repeat; border-radius: 2px; -webkit-mask: linear-gradient(180deg, #000 60%, transparent); mask: linear-gradient(180deg, #000 60%, transparent); }
+.contracts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.contract { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; padding: 12px 10px 14px; background: url('../assets/ui/tex_paper.webp') center / 300px, #d9c9a8; color: var(--ink); border: none; border-radius: 2px; box-shadow: 0 6px 14px #000a; transform: rotate(-1deg); transition: transform .15s, box-shadow .15s, filter .15s; filter: saturate(.7) brightness(.82); }
+.contract + .contract { transform: rotate(1deg); }
+.contract .numeral { font-family: var(--f-display); font-size: 1.9rem; line-height: 1; color: var(--ink-red); }
+.contract .c-name { font-family: var(--f-display); font-size: 1.15rem; color: #3a2420; }
+.contract .c-desc { font-size: .8rem; line-height: 1.35; color: #3d322c; }
+.contract:hover, .contract:focus-visible { filter: none; }
+.contract[aria-pressed="true"] { filter: none; transform: rotate(0) translateY(-4px); box-shadow: 0 0 0 3px var(--candle), 0 10px 22px #000c; }
+.contract { position: relative; }
+.contract[aria-pressed="true"]::before { content: ""; position: absolute; right: -12px; top: -14px; width: 44px; height: 44px; background: url('../assets/ui/ui_wax_seal.webp') center / contain no-repeat; filter: drop-shadow(0 3px 4px #000a); }
+.contract-extra:empty { display: none; }
+.seed-box > summary { cursor: pointer; color: var(--parchment-dim); font-size: .9rem; padding: 6px 0; text-align: center; list-style-position: inside; }
+.seed-box .row { justify-content: center; }
+.seed-box input { width: 12em; }
+.seed-box .hint { margin: 6px 0 0; text-align: center; }
+.contract-acts { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+.contract-acts .btn.back { padding: 2px 14px; }
+.contract-acts .bell.big { white-space: nowrap; }
+@media (max-width: 420px) { .contract-acts { grid-template-columns: 1fr; } .contract-acts .bell.big { order: -1; } .contract-acts .btn.back { justify-self: center; } }
+
+/* --- entrada (só na primeira vez que a tela aparece) --- */
+.menu.intro .hero { animation: tb-rise 1.1s cubic-bezier(.2,.7,.2,1) both; }
+.menu.intro .ti, .menu.intro .title-foot { animation: tb-rise .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(.55s + var(--i, 6) * .07s); }
+.menu-screen:has(.menu.intro) .title-bg { animation: tb-fade 1.4s ease-out both; }
+@keyframes tb-rise { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes tb-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* --- celular e telas estreitas: nome em cima, porta no meio, menu embaixo --- */
+@media (max-width: 760px) {
+  /* Fundo próprio do celular (bg_title_mobile, 2:3): porta no meio, topo e base escuros. */
+  .title-art { top: 0; left: 0; width: max(100vw, 66.667vh); width: max(100vw, 66.667svh); aspect-ratio: 2 / 3; transform: translateX(clamp(calc(100vw - 100%), calc(50vw - 40%), 0px)); background-image: url('../assets/backgrounds/bg_title_mobile.webp'); }
+  .door-light { left: 18%; top: 29%; width: 29%; height: 32%; }
+  .candle-light { left: 32.5%; top: 45%; width: 5%; }
+  .floor-light { left: 12%; top: 56%; width: 40%; height: 9%; }
+  .title-shade { background: linear-gradient(180deg, #0d1317d9 0%, #0d131780 18%, #0d131700 30%, #0d131700 60%, #0d1317aa 68%, #0d1317 78%); }
+  .fog { bottom: auto; top: 50vh; height: 18vh; }
+  .fog-b { top: 55vh; }
+  .menu { margin: 0 auto; width: 100%; max-width: 460px; justify-content: space-between; gap: 10px; }
+  .hero .emblem { width: min(150px, 38vw); }
+  .hero .title { font-size: clamp(2.3rem, 11vw, 3rem); }
+  .title-menu { margin-top: auto; }
+  .ti { padding: 6px 40px; min-height: 46px; }
+  .ti-label { font-size: 1.3rem; }
+  .ti.primary .ti-label { font-size: 1.45rem; }
+  .menu.page-contract { justify-content: flex-start; }
+  .menu.page-contract .title-menu { margin-top: 0; }
+}
+@media (max-width: 420px) { .contracts { grid-template-columns: 1fr; } .contract, .contract + .contract { transform: none; } .contract[aria-pressed="true"] { transform: translateY(-2px); } }
+/* Telas baixas no computador: menos emblema. */
+@media (max-height: 640px) and (min-width: 761px) { .hero .emblem { width: 150px; } .ti { min-height: 40px; padding-block: 4px; } }
+
+/* Movimento reduzido: tudo parado. */
+body.reduce-motion .title-bg *, body.reduce-motion .title-bg, body.reduce-motion .menu.intro *, body.reduce-motion .hero .emblem::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .title-bg *, .title-bg, .menu.intro *, .hero .emblem::before { animation: none !important; } .ti::before, .ti::after, .contract { transition: none; } }
+
+/* =====================================================================
+   MODAIS (papel)
+   ===================================================================== */
+.overlay { position: fixed; inset: 0; z-index: 20; background: #0b0a0fcc; display: grid; place-items: center; padding: 16px; overflow: auto; }
+.modal { max-width: 560px; width: 100%; max-height: calc(100dvh - 32px); overflow: auto; background: url('../assets/ui/tex_paper.webp') center / 384px repeat, #ded0b5; color: var(--ink); border: none; border-image: none; padding: 20px 22px; box-shadow: 0 12px 40px #000c; border-radius: 3px; }
+.modal h2, .modal h3 { color: #5a2f2a; }
+.modal h3 { margin: 6px 0 0; }
+.modal p { margin: 0; }
+.modal .hint, .modal label { color: #3d322c; }
+.modal .bell { color: var(--candle); }
+.modal.pause .col { max-width: 320px; width: 100%; justify-self: center; }
+.settings { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+.settings input[type=range] { width: 100%; accent-color: #7a2622; }
+.modal .palette { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 5px; }
+.dia { background: #c9b892; border: 1px solid #8f7b55; border-radius: 3px; padding: 5px 4px; font-size: .74rem; display: grid; justify-items: center; text-align: center; }
+.dia.unknown { opacity: .45; }
+.dia img.glyph.art { width: 2.2rem; height: 2.2rem; }
+.dia .glyph { color: #5a2f2a; font-size: 1.1rem; }
+.log { max-height: 55vh; overflow: auto; font-size: .85rem; display: grid; gap: 1px; background: #0000000d; padding: 6px; border-radius: 3px; }
+.log div { padding: 1px 6px; white-space: pre-wrap; }
+.log .g { color: #6b4e12; }
+.log .c { color: #5b3f8a; }
+.log .x { color: #9b1d1d; }
+.log .m { color: #5c5246; font-style: italic; }
+
+/* Movimento reduzido. */
+body.reduce-motion .bellobj .bell-img, body.reduce-motion .curse-bar i { animation: none !important; transition: none; }
+@media (prefers-reduced-motion: reduce) { .bellobj .bell-img { animation: none !important; } }
+
+/* ---------- Metaprogressão: livro de desbloqueios, juros e ganhos do fim ---------- */
+/* Arte aprovada em 2026-12-02 (prompts 88–90): pintada em cores, por isso não é recolorida por CSS. */
+.icon_memento { display: inline-block; width: 24px; height: 24px; flex: none; background: url('../assets/icons/icon_memento.webp') center / contain no-repeat; vertical-align: middle; }
+.memento-purse .icon_memento { width: 30px; height: 30px; }
+.perk-icon { width: 48px; height: 48px; flex: none; background: center / contain no-repeat; }
+.icon_perk_reserve { background-image: url('../assets/icons/icon_perk_reserve.webp'); }
+.icon_perk_regulars { background-image: url('../assets/icons/icon_perk_regulars.webp'); }
+.icon_perk_bronzeBell { background-image: url('../assets/icons/icon_perk_bronzeBell.webp'); }
+.icon_perk_interest { background-image: url('../assets/icons/icon_perk_interest.webp'); }
+.interest legend { display: inline-flex; align-items: center; gap: 6px; }
+.interest legend .perk-icon, .unlocks h3 .perk-icon { width: 26px; height: 26px; }
+.unlocks h3 { display: flex; align-items: center; gap: 6px; }
+/* Fundo do livro de desbloqueios: o livro aberto sobre o balcão, atrás do papel do modal. */
+.overlay.unlocks-open { background: linear-gradient(#0b0a0e80, #0b0a0e80), url('../assets/backgrounds/bg_unlocks.webp') center / cover no-repeat, #0b0a0e; }
+.unlocks-modal { max-width: 640px; }
+.unlocks { display: grid; gap: 8px; }
+.unlocks-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.memento-purse { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-display); color: var(--ink-red); font-size: 1.05rem; }
+.unlock-list, .perk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.unlock-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.unlock, .perk { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid #5a2f2a33; background: #fff6e033; border-radius: 3px; }
+.unlock .obj { position: relative; width: 52px; height: 52px; flex: none; display: grid; place-items: center; }
+.unlock .obj .glyph { width: 100%; height: 100%; object-fit: contain; }
+.unlock.locked .obj .glyph { filter: grayscale(1) brightness(.35) contrast(1.2); }
+.unlock .lock-seal { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; background: url('../assets/ui/ui_wax_seal.webp') center / contain no-repeat; filter: drop-shadow(0 2px 2px #0008); }
+.unlock-text, .perk-text { display: grid; gap: 2px; min-width: 0; font-size: .9rem; }
+.unlock-text strong, .perk-text strong { color: #3a1f1c; }
+.unlock-cond { color: #3d322c; font-size: .85rem; }
+.unlock.open .unlock-cond { color: #2f5a35; }
+.unlock-bar { display: block; height: 5px; background: #5a2f2a26; border-radius: 3px; overflow: hidden; }
+.unlock-bar::after { content: ""; display: block; height: 100%; width: calc(var(--p) * 100%); background: var(--ink-red); }
+.unlock-progress { font-size: .78rem; color: #5a4a40; }
+.perk { justify-content: space-between; }
+.perk-text { flex: 1; }
+.perk-owned { font-family: var(--f-display); color: #2f5a35; white-space: nowrap; }
+.perk-buy { white-space: nowrap; }
+.perk-buy:disabled { opacity: .5; }
+.interest { border: 1px solid #b49a6566; border-radius: 3px; padding: 6px 10px 8px; margin: 0; display: grid; gap: 6px; }
+.interest legend { font-family: var(--f-display); color: var(--gold); padding: 0 6px; }
+.interest-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+.interest-level[aria-pressed="true"] { outline: 2px solid var(--ink-red); outline-offset: 1px; }
+.scene-card .payout { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0; font-weight: 600; }
+.scene-card .payout.mementos { font-family: var(--f-display); font-size: 1.1rem; }
+.scene-card .payout.unlocked, .scene-card .payout.interest { color: #2f5a35; }
+@media (max-width: 480px) {
+  .perk { flex-wrap: wrap; }
+  .perk-icon { width: 40px; height: 40px; }
+  .perk-text { flex: 1 1 calc(100% - 56px); }
+  .perk-buy, .perk-owned { margin-left: 50px; }
+}
+
+/* =====================================================================
+   ALPHA 0.3 — prévia do sino, alcance e estados da bancada
+   Linguagem: forma + texto, nunca só cor. Paleta existente (vela, espectral, ritual).
+   ===================================================================== */
+/* Prévia do sino: papel do livro-caixa, preso abaixo do recibo. */
+.forecast { position: relative; width: 100%; max-width: 250px; background: #16151ce0; border: 1px solid var(--ash); border-left: 3px solid var(--gold); border-radius: 3px; padding: 6px 10px 7px; font-size: .8rem; line-height: 1.25; box-shadow: 0 6px 14px #0008; }
+.forecast[hidden] { display: none; }
+.fc-title { font-family: var(--f-display); color: var(--gold); font-size: .78rem; letter-spacing: .04em; margin-bottom: 2px; }
+.fc-rows { display: grid; grid-template-columns: 1fr; }
+.fc-row { display: flex; justify-content: space-between; gap: 10px; color: var(--parchment-dim); }
+.fc-v { font-family: var(--f-num); font-variant-numeric: tabular-nums; color: var(--parchment); }
+.fc-gain .fc-v { color: var(--candle); }
+.fc-cost .fc-v { color: #d99a9a; }
+.fc-verdict { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding-top: 4px; border-top: 1px dashed #ffffff2a; font-family: var(--f-display); font-size: .9rem; color: var(--parchment); }
+.fc-icon { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 50%; border: 1.5px solid currentColor; font-size: .8em; line-height: 1; flex: none; }
+.forecast.fc-paid { border-left-color: var(--spectral); }
+.forecast.fc-paid .fc-verdict { color: #a9d4c6; }
+.forecast.fc-tribute, .forecast.fc-blocked { border-left-color: var(--ritual); }
+.forecast.fc-tribute .fc-verdict, .forecast.fc-blocked .fc-verdict { color: #f0a0a0; }
+.forecast.fc-curse { border-left-color: var(--violet); background: #2a1420e8; }
+.forecast.fc-curse .fc-verdict { color: #f0a0a0; }
+.forecast.fc-curse .fc-icon { border-style: double; border-width: 3px; }
+.fc-curse { margin-top: 2px; font-size: .76rem; color: var(--violet); }
+.fc-curse.up::before { content: "▲ "; }
+.fc-curse.down::before { content: "▼ "; color: var(--spectral); }
+/* Maldição prevista: trecho tracejado na barra, além do preenchimento atual. */
+.curse-bar i.next { background: repeating-linear-gradient(90deg, #d97b7bcc 0 4px, transparent 4px 7px); transition: left .3s, width .3s; }
+.curse-bar i.next.down { background: repeating-linear-gradient(90deg, #85b6a7cc 0 4px, transparent 4px 7px); }
+.curse-bar i.next[hidden] { display: none; }
+
+/* Alcance por tipo: contorno tracejado + símbolo no canto (acorda ✧, copia ⧉, destrói ✕, reativa ↻). */
+.cell.target::before { position: absolute; right: 6%; bottom: 4%; font-size: clamp(.6rem, 1.7vh, .9rem); line-height: 1; z-index: 2; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.cell.t-wake::before { content: "✧"; color: var(--candle); }
+.cell.t-wake::after { border-color: var(--candle); }
+.cell.t-copy::before { content: "⧉"; color: var(--spectral); }
+.cell.t-destroy::before { content: "✕"; color: #f08a8a; }
+.cell.t-destroy::after { border-color: var(--ritual); box-shadow: 0 0 12px #a3474755 inset; }
+.cell.t-reactivate::before { content: "↻"; color: #b49ad8; }
+.cell.t-reactivate::after { border-color: #b49ad8; }
+/* Quem escolhe só o primeiro alvo (N, L, S, O): contorno pontilhado; o alvo que o motor vai pegar fica sólido. */
+.cell.t-first::after { border-style: dotted; }
+.cell.t-hit::after { border-style: solid; border-width: 3px; }
+/* Ordem de ação prevista e relíquia parada. */
+.cell .ord { position: absolute; left: 6%; top: 4%; min-width: 1.4em; padding: 0 .25em; font-family: var(--f-num); font-size: clamp(.55rem, 1.5vh, .78rem); line-height: 1.35; text-align: center; color: var(--ink); background: #e5c98ae0; border-radius: 2px; box-shadow: 0 1px 2px #000a; pointer-events: none; }
+.cell.idle .obj { filter: grayscale(.55) brightness(.78); }
+.cell .idle-mark { position: absolute; left: 6%; top: 4%; font-family: var(--f-display); font-style: italic; font-size: clamp(.6rem, 1.6vh, .85rem); color: var(--parchment-dim); background: #16151cd0; border: 1px solid #ffffff33; border-radius: 50%; width: 1.5em; height: 1.5em; display: grid; place-items: center; pointer-events: none; }
+.cell.doomed .obj { outline: 2px dashed #f08a8a99; outline-offset: -4px; border-radius: 4px; }
+.tip-trace { margin: 0; font-size: .85rem; color: var(--candle); }
+.stage:not(.is-lab) .cell:focus-visible, .ware:focus-visible, .forecast:focus-visible { outline: 2px solid var(--candle); outline-offset: 2px; }
+
+/* Computador: a prévia ocupa a faixa acima da bancada (a mesma do contador do ganho, que só aparece na noite). */
+.headline { display: grid; justify-items: center; width: 100%; }
+.headline > * { grid-area: 1 / 1; }
+.headline .forecast { max-width: min(100%, 720px); width: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; padding: 4px 14px; border-left-width: 1px; border-bottom: 3px solid var(--gold); font-size: .85rem; }
+.headline .forecast.fc-paid { border-bottom-color: var(--spectral); }
+.headline .forecast.fc-tribute, .headline .forecast.fc-blocked { border-bottom-color: var(--ritual); }
+.headline .forecast.fc-curse { border-bottom-color: var(--violet); }
+.headline .fc-title { margin: 0; }
+.headline .fc-rows { display: flex; gap: 12px; flex-wrap: wrap; }
+.headline .fc-row { gap: 4px; }
+.headline .fc-bal { display: none; }
+.headline .fc-verdict { margin: 0; padding: 0 0 0 12px; border-top: 0; border-left: 1px dashed #ffffff2a; }
+.cell.locked.target::after { opacity: .55; }
+@media (max-height: 820px) { .headline .fc-title { display: none; } }
+
+/* Celular: prévia numa faixa só, abaixo de moedas/dívida/maldição; mercado com nome e alvo de toque maior. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .left > .forecast { order: 2; flex-basis: 100%; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 3px 8px; font-size: .72rem; box-shadow: none; }
+  .fc-title { display: none; }
+  .fc-rows { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fc-row { gap: 3px; }
+  .fc-bal { display: none; }
+  .fc-verdict { margin: 0 0 0 auto; padding: 0; border: 0; font-size: .8rem; }
+  .fc-curse { margin: 0; font-size: .7rem; }
+  .ware { min-height: 44px; padding: 2px 0 0; }
+  .ware .wname { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: .6rem; line-height: 1.1; max-width: 100%; }
+  .ware .obj { width: min(14vw, 54px); }
+  .reroll { min-height: 44px; min-width: 44px; }
+  .tools .tool { width: 44px; height: 44px; }
+}
+/* B008 (pré-existente): em telas de notebook a ficha da relíquia saía por baixo da tela.
+   Com a ficha aberta ela sobe por cima do pedido e da maldição, dentro da coluna, e rola se precisar. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) and (max-height: 820px) {
+  .left { position: relative; }
+  .left > .tip.on { position: absolute; left: 0; bottom: 0; z-index: 3; max-height: calc(100% - 120px); overflow-y: auto; }
+}
+/* Alpha 0.3, ajuste do iPhone 13 (390×664): a prévia não pode empurrar o sino para fora da tela.
+   No celular, com a prévia visível, ela ocupa o lugar do recibo (a dívida está nela) na linha de moedas e maldição;
+   o recibo volta depois do sino, com o carimbo. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .stage.has-forecast .left > .receipt { display: none; }
+  .left > .forecast { order: 0; flex: 1 1 0; flex-basis: 0; min-width: 0; display: grid; gap: 1px; padding: 3px 7px; font-size: .66rem; line-height: 1.2; align-self: stretch; align-content: center; }
+  .left > .forecast .fc-rows { gap: 0 7px; }
+  .left > .forecast .fc-verdict { margin: 0; font-size: .74rem; }
+  .left > .forecast .fc-curse { display: none; }
+  .cursebox { min-width: 96px; }
+  /* Etiqueta da noite numa faixa no topo da coluna da direita; o balão do morto fala logo abaixo dela, sem cobri-la. */
+  .stage .wall .nightcard { align-self: start; max-width: none; width: auto; margin-right: 50px; aspect-ratio: auto; padding: 3px 8px; transform: none; background: #16151ce0; border: 1px solid var(--ash); border-radius: 3px; filter: none; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 8px; color: var(--parchment); }
+  .stage .wall .night-title { font-size: .72rem; color: var(--candle); white-space: nowrap; }
+  .stage .wall .calendar { margin: 0; flex-wrap: wrap; gap: 2px; }
+  .stage .wall .calendar .day { font-size: .52rem; min-width: 1.5em; padding: 0 2px; }
+  .stage .wall .calendar .day { color: var(--parchment-dim); border-color: #ffffff40; }
+  .stage .wall .calendar .day.now { color: #f4e6cf; border-color: var(--ink-red); }
+  .stage .wall .gq-bubble { top: calc(var(--nc-h, 30px) + 10px); max-height: 120px; overflow: auto; }
+}
+@media (max-width: 760px) and (max-height: 760px), (max-aspect-ratio: 4/5) and (max-height: 760px) {
+  /* Tela baixa: o nome da oferta fica na ficha (toque) e no leitor de tela; a bandeja volta à altura de antes. */
+  .ware .wname { display: none; }
+}

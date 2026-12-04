@@ -1,0 +1,131 @@
+/* Morto no guichê (src/ui/guiche.ts) e mão do tutorial (src/ui/tutorial.ts). */
+.stage .gq {
+  justify-self: center; align-self: stretch;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px;
+  width: min(720px, 52vw); height: 100%; max-height: 100%; min-height: 0; position: relative;
+  padding-top: 6px; box-sizing: border-box;
+}
+/* Janela do guichê: moldura ui_guiche_frame por cima, interior escuro e o morto dentro. */
+.stage .gq-window {
+  position: relative; height: min(22vh, 210px); aspect-ratio: 768 / 509; align-self: center;
+  filter: drop-shadow(0 10px 18px #000b);
+}
+.stage .gq-window::before {
+  content: ""; position: absolute; inset: 9% 6% 14% 6%; z-index: 0;
+  background: radial-gradient(ellipse at 50% 35%, #2a3535 0%, #111819 65%, #080b0c 100%);
+}
+.stage .gq-window::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: url('../assets/ui/ui_guiche_frame.webp') center / 100% 100% no-repeat;
+}
+.stage .gq-portrait {
+  position: absolute; inset: 10% 6.5% 14% 6.5%; z-index: 1; overflow: hidden;
+  display: grid; place-items: end center; transform-origin: 50% 100%;
+}
+.stage .gq-img { position: absolute; left: 50%; bottom: 0; translate: -50% 0; height: 100%; width: auto; max-width: none; transition: filter .3s; }
+.stage .gq-sil { position: relative; width: 60%; height: 92%; }
+/* Silhueta reserva, só se faltar o retrato. */
+.stage .gq-sil::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 30% 26% at 50% 30%, #1d1a20 0 96%, transparent 100%), radial-gradient(ellipse 55% 50% at 50% 100%, #19161b 0 96%, transparent 100%);
+}
+.stage .gq-portrait[data-mood="angry"] .gq-img { filter: drop-shadow(0 0 10px #a34747) saturate(1.15) brightness(1.05); }
+.stage .gq-portrait[data-mood="scared"] .gq-img { filter: brightness(.8) saturate(.7) hue-rotate(-12deg); }
+.stage .gq-portrait[data-mood="happy"] .gq-img { filter: drop-shadow(0 0 10px #e5b56b88) brightness(1.08); }
+.stage .gq-portrait[data-mood="talk"] { animation: gq-talk 2.4s ease-in-out infinite; }
+.stage .gq-portrait.enter { animation: gq-enter .7s cubic-bezier(.2, .8, .3, 1.2) both; }
+.stage .gq-portrait.jolt[data-mood="angry"] { animation: gq-shake .45s ease-in-out; }
+.stage .gq-portrait.jolt[data-mood="scared"] { animation: gq-shake .6s ease-in-out; }
+.stage .gq-portrait.jolt[data-mood="happy"] { animation: gq-hop .5s ease-out; }
+@keyframes gq-enter { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes gq-talk { 0%, 100% { transform: none; } 50% { transform: translateY(-1.5%) rotate(.6deg); } }
+@keyframes gq-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-4%) rotate(-2deg); } 40% { transform: translateX(4%) rotate(2deg); } 60% { transform: translateX(-3%); } 80% { transform: translateX(2%); } }
+@keyframes gq-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-7%); } }
+.stage .gq-sill { display: none; }
+/* Nome do cliente na trave de baixo da moldura. */
+.stage .gq-name {
+  position: absolute; left: 50%; bottom: 2.5%; translate: -50% 0; z-index: 4; white-space: nowrap; max-width: 70%; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--f-display); font-size: .72rem; color: #f0e1c0; text-shadow: 0 1px 2px #000, 0 0 6px #000; letter-spacing: .02em;
+}
+.stage .gq.empty .gq-name, .stage .gq.empty .gq-bubble { display: none; }
+
+/* Balão ui_speech_bubble_left em 9 fatias: o rabicho fica na fatia esquerda, apontando para o morto. */
+.stage .gq-bubble {
+  position: relative; align-self: center; max-height: 100%; overflow: auto; box-sizing: border-box;
+  border-style: solid; border-width: 16px 16px 16px 22px;
+  border-image: url('../assets/ui/ui_speech_bubble_left.webp') 64 48 64 52 fill / 22px 18px 22px 22px; border-image-outset: 6px 2px 6px 0;
+  color: var(--ink); padding: 0 4px 0 6px; cursor: pointer; scrollbar-width: none;
+  font-family: var(--f-body); font-size: 1rem; line-height: 1.32;
+  filter: drop-shadow(0 8px 12px #000a);
+}
+.stage .gq-bubble.tut { filter: drop-shadow(0 0 3px var(--candle)) drop-shadow(0 8px 12px #000a); }
+.stage .gq-text { margin: 0; min-height: 2.6em; }
+.stage .gq-actions { display: flex; gap: 8px; margin: 6px 0 0; flex-wrap: wrap; }
+.stage .gq-btn { font-family: var(--f-display); font-size: .95rem; padding: 4px 14px; min-height: 34px; border-radius: 4px; border: 1px solid #6b5a44; background: transparent; color: #3b2a1f; cursor: pointer; }
+.stage .gq-btn.primary { background: #3b1f1b; color: #f4e6cf; border-color: #3b1f1b; }
+.stage .gq-btn:focus-visible { outline: 2px solid var(--candle); outline-offset: 2px; }
+.stage .gq-request {
+  position: absolute; right: -8px; top: 4px; max-width: 46%; z-index: 2; transform: rotate(3deg);
+  background: #efe2c4; color: #3b1f1b; font-family: var(--f-display); font-size: .82rem; padding: 6px 10px; box-shadow: 0 6px 14px #000a;
+}
+.stage .gq-request[hidden] { display: none; }
+
+/* Durante a cena (presente, presságio, fim), o guichê fica acima do escuro para o morto falar. */
+.stage:has(.scene.on) .wall { z-index: 6; }
+.stage:has(.scene.on) .wall > :not(.gq) { opacity: .25; pointer-events: none; }
+
+/* Mão do tutorial: aponta o alvo; com .drag, mostra o arrasto entre duas casas. */
+.stage .tut-hand {
+  position: absolute; left: 0; top: 0; z-index: 7; width: 54px; height: 54px; pointer-events: none;
+  transform: translate(var(--x1, 0), var(--y1, 0)); transition: transform .35s ease;
+}
+.stage .tut-hand[hidden] { display: none; }
+.stage .tut-hand::before {
+  content: ""; position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid var(--candle); box-shadow: 0 0 16px var(--candle); animation: tut-ring 1.3s ease-out infinite;
+}
+/* A ponta do dedo (canto de baixo à direita da ui_tutorial_hand) fica sobre o alvo. */
+.stage .tut-hand::after {
+  content: ""; position: absolute; left: -71px; top: -64px; width: 72px; height: 65px;
+  background: var(--tut-hand-img, none) center / contain no-repeat;
+  filter: drop-shadow(0 4px 6px #000c); animation: tut-tap 1.3s ease-in-out infinite;
+}
+.stage .tut-hand:not(.has-img)::after { content: "👆"; background: none; font-size: 40px; line-height: 1; left: -4px; top: 6px; width: auto; height: auto; }
+.stage .tut-hand.drag { transition: none; animation: tut-drag 2s ease-in-out infinite; }
+.stage .tut-hand.drag::before { animation: none; opacity: .8; }
+@keyframes tut-ring { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes tut-tap { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-7px, -7px); } }
+@keyframes tut-drag {
+  0%, 15% { transform: translate(var(--x1), var(--y1)); opacity: 0; }
+  25% { opacity: 1; transform: translate(var(--x1), var(--y1)); }
+  75% { transform: translate(var(--x2), var(--y2)); opacity: 1; }
+  90%, 100% { transform: translate(var(--x2), var(--y2)); opacity: 0; }
+}
+.stage .tut-glow { box-shadow: 0 0 0 3px var(--candle), 0 0 22px #e5b56baa !important; border-radius: 6px; animation: tut-glow 1.3s ease-in-out infinite; }
+@keyframes tut-glow { 50% { box-shadow: 0 0 0 3px #e5b56b55, 0 0 8px #e5b56b55; } }
+body.reduce-motion .stage .tut-hand, body.reduce-motion .stage .tut-hand::before, body.reduce-motion .stage .tut-hand::after,
+body.reduce-motion .stage .tut-glow, body.reduce-motion .stage .gq-portrait { animation: none !important; }
+body.reduce-motion .stage .tut-hand.drag { transform: translate(var(--x2), var(--y2)); }
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .stage .gq { width: 100%; height: max(16vh, 124px); max-height: max(16vh, 124px); gap: 4px; padding-top: 0; }
+  .stage .gq-window { height: min(13vh, 27vw); }
+  .stage .gq-name { font-size: .56rem; }
+  .stage .gq-bubble { font-size: .76rem; line-height: 1.2; border-width: 16px 12px 16px 16px; border-image-width: 16px 12px 16px 16px; padding: 0 2px 0 4px; }
+  .stage .gq-text { min-height: 0; }
+  .stage .gq-actions { margin: 4px 0 0; gap: 6px; }
+  .stage .gq-btn { font-size: .74rem; min-height: 28px; padding: 1px 10px; }
+  .stage .tut-hand::after { left: -55px; top: -50px; width: 56px; height: 51px; }
+}
+@media (max-height: 560px) and (min-width: 761px) {
+  .stage .gq-window { height: 20vh; }
+  .stage .gq-bubble { font-size: .85rem; }
+}
+
+/* Cena aberta: o cartão desce para não ficar embaixo do morto e do balão. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
+  .stage:has(.scene.on) .scene { align-items: start; padding-top: calc(min(22vh, 210px) + 24px); }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+  .stage:has(.scene.on) .scene { align-items: start; padding-top: calc(max(16vh, 124px) + 72px); }
+}
