@@ -1533,6 +1533,32 @@
       "nota": ""
     },
     {
+      "id": "bg_title_mobile",
+      "status": "aprovado",
+      "finalidade": "fundo da tela de título no celular (vertical)",
+      "original": {
+        "arquivo": "arte/recebidas/2026-12-02/bg_title_mobile.png",
+        "dimensoes": [
+          1024,
+          1536
+        ],
+        "sha256": "da730ced8ea3f8738245517465db8abf6ec8f357190c4b2fce17db8681200a65"
+      },
+      "exportacoes": [
+        {
+          "caminho": "src/assets/backgrounds/bg_title_mobile.webp",
+          "dimensoes": [
+            1024,
+            1536
+          ],
+          "bytes": 93136
+        }
+      ],
+      "proveniencia": "ChatGPT Images (OpenAI), gerado pelo Rafael a partir do prompt 87; conferido pela thread de artes",
+      "licenca": "uso no projeto Grave Credit; declarar uso de IA nas lojas",
+      "nota": ""
+    },
+    {
       "id": "end_victory",
       "status": "aprovado",
       "finalidade": "ilustração do fim de partida",
